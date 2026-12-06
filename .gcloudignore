@@ -1,0 +1,15 @@
+# What `gcloud run deploy --source .` leaves out of the upload to Cloud Build.
+# Never: secrets, keys, Downe House's export, local emulator data, build output.
+.gcloudignore
+.git
+.gitignore
+node_modules/
+dist/
+.env
+.env.local
+.env.*.local
+.v7-export/
+local-data/
+*.log
+*service-account*.json
+*-firebase-adminsdk-*.json
