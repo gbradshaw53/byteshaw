@@ -1,0 +1,75 @@
+import express from 'express';
+import compression from 'compression';
+import path from 'path';
+import fs from 'fs';
+import { createServer as createViteServer } from 'vite';
+import dotenv from 'dotenv';
+import { securityHeaders } from './server/securityHeaders';
+import { healthRouter } from './server/routes/healthRoutes';
+import { pageRouter } from './server/routes/pageRoutes';
+import { uploadRouter, uploadServeRouter } from './server/routes/uploadRoutes';
+import { thumbRouter } from './server/routes/thumbRoutes';
+import { siteRouter } from './server/routes/siteRoutes';
+import { vendorFileFilter, vendorRouter } from './server/routes/vendorRoutes';
+import { initFirebaseAdmin } from './server/firebaseAdmin';
+import { initFileStorage } from './server/fileStorage';
+
+dotenv.config();
+initFirebaseAdmin();
+initFileStorage();
+
+async function startServer() {
+  const app = express();
+  // 3001 by default so ByteShaw can run alongside Compshaw (which uses 3000).
+  const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3001;
+  const HMR_PORT = process.env.HMR_PORT ? parseInt(process.env.HMR_PORT, 10) : 24679;
+
+  app.use(compression());
+  // Pages (with all their widgets) are saved in one request: up to ~900 KB.
+  app.use(express.json({ limit: '2mb' }));
+  app.use(securityHeaders);
+
+  app.use('/api', healthRouter);
+  app.use('/api', pageRouter);
+  app.use('/api', uploadRouter);
+  app.use('/api', siteRouter);
+  // Uploaded files, served to everyone at /uploads/<path>.
+  app.use(uploadServeRouter);
+  // Small copies of pictures for widget icons.
+  app.use(thumbRouter);
+  app.use(vendorFileFilter, vendorRouter);
+
+  // Unknown /api/* calls get a JSON 404 instead of the SPA page.
+  app.use('/api/*', (req, res) => {
+    res.status(404).json({ error: `API endpoint ${req.originalUrl} not found` });
+  });
+
+  const isProduction =
+    process.env.NODE_ENV === 'production' ||
+    (typeof __filename !== 'undefined' && __filename.includes('dist')) ||
+    !fs.existsSync(path.join(process.cwd(), 'vite.config.ts'));
+
+  if (!isProduction) {
+    const vite = await createViteServer({
+      // Own live-reload port, so it doesn't clash with Compshaw's (24678).
+      server: { middlewareMode: true, hmr: process.env.DISABLE_HMR === 'true' ? false : { port: HMR_PORT } },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distPath = path.join(process.cwd(), 'dist');
+    app.use(express.static(distPath, { maxAge: '7d', index: false }));
+    app.get('*', (req, res) => {
+      if (/\.(js|css|json|map|png|jpg|jpeg|gif|svg|webp|ico|woff2?|ttf)$/i.test(req.path)) {
+        return res.status(404).type('text/plain').send('Asset not found');
+      }
+      res.sendFile(path.join(distPath, 'index.html'));
+    });
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`[ByteShaw] Server running on http://localhost:${PORT}`);
+  });
+}
+
+startServer();

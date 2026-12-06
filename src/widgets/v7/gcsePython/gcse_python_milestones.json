@@ -1,0 +1,1120 @@
+{
+  "milestones": [
+    {
+      "id": "y10a",
+      "lessonNumber": "Lessons 1\u20133",
+      "title": "Python Introduction, Variables, Input/Output & Arithmetic",
+      "timePlan": "Y10 Wks 1\u20133",
+      "targets": [
+        "Explain what an IDE is and compare development environments (IDLE, VS Code, Thonny)",
+        "Declare and use variables and constants using UPPERCASE naming standards",
+        "Collect and convert user inputs using int(), float(), and str() type casting",
+        "Perform calculations with arithmetic operators: divide (/), floor division (//), modulo (%), and powers (**)",
+        "Apply hardware & system metrics (CPU clock frequency, memory capacity) to calculations",
+        "Design formatted outputs using string concatenation, f-strings, and escape characters"
+      ],
+      "exercises": [
+        {
+          "id": "y10a_ex1",
+          "title": "Hello World & Multi-Line Output",
+          "instructions": "Create a program that prints 'Hello, World!' followed by your name, form group, and favourite computing topic on separate lines using print().",
+          "initialCode": "# Hello World & Output\n# TODO: Output 'Hello, World!'\n# TODO: Print your name, form group (e.g. 10A), and favourite topic\n",
+          "type": "lesson"
+        },
+        {
+          "id": "y10a_ex2",
+          "title": "Greeting & Age Calculator",
+          "instructions": "Ask for the user's name and birth year. Calculate their approximate age (2026 - birth_year) and print: 'Hello <name>, you are roughly <age> years old!'\nRemember to cast the birth year to an integer with int().",
+          "initialCode": "# Greeting and Age\n# TODO: ask for name (str) and birth year (int)\n# TODO: calculate approximate age (2026 - birth_year)\n# TODO: print 'Hello <name>, you are roughly <age> years old!'\n",
+          "type": "lesson"
+        },
+        {
+          "id": "y10a_ex3",
+          "title": "Rectangle Area & Perimeter",
+          "instructions": "Input the length and width of a room as decimals (floats). Calculate and display: Area (length * width) and Perimeter (2 * (length + width)).",
+          "initialCode": "# Rectangle Calculator\n# TODO: input length (float) and width (float)\n# TODO: calculate area and perimeter\n# TODO: display both values clearly\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10a_ex4",
+          "title": "Pizza Slice Sharer (Floor Division & Modulo)",
+          "instructions": "Input total pizza slices and the number of friends sharing. Use whole division (//) to find slices per person, and remainder (%) for leftover slices.",
+          "initialCode": "# Pizza Sharer\nslices = int(input(\"Total slices: \"))\nfriends = int(input(\"Number of friends: \"))\n\n# TODO: use // to find slices per person\n# TODO: use % to find leftover slices\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10a_ex5",
+          "title": "Time Converter (Seconds to Hours, Mins & Secs)",
+          "instructions": "Input total duration in seconds. Use // and % to calculate: whole hours (// 3600), remaining minutes ((% 3600) // 60), and remaining seconds (% 60). Format as 'H hours, M mins, S secs'.",
+          "initialCode": "# Time Breakdown\ntotal_seconds = int(input(\"Enter duration in seconds: \"))\n\n# TODO: calculate hours, minutes, and seconds\n# TODO: print formatted as 'H hours, M mins, S secs'\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10a_ex6",
+          "title": "Cash Machine Note Dispenser",
+          "instructions": "Input a cash withdrawal amount in whole pounds. Calculate how many \u00a320, \u00a310, and \u00a35 notes are needed, plus leftover \u00a31 coins using // and %.",
+          "initialCode": "# Cash Dispenser\namount = int(input(\"Enter total \u00a3 amount: \"))\n\n# TODO: calculate count of \u00a320, \u00a310, \u00a35 notes and \u00a31 coins\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10a_ex7",
+          "title": "Cylinder Volume Calculator (Constants & Powers)",
+          "instructions": "Define a constant PI = 3.14159 in UPPERCASE. Input cylinder radius and height as floats. Calculate volume = PI * (radius ** 2) * height and print rounded to 2 decimal places.",
+          "initialCode": "# Cylinder Volume\nPI = 3.14159\n# TODO: input radius (float) and height (float)\n# TODO: calculate volume using PI * (radius ** 2) * height\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10a_ex8",
+          "title": "Circle Area & Circumference",
+          "instructions": "Define PI = 3.14159. Input circle radius (float). Calculate: (1) Circumference = 2 * PI * radius, (2) Area = PI * (radius ** 2). Output both rounded to 2 decimal places with clear labels.",
+          "initialCode": "# Circle Calculator\nPI = 3.14159\n# TODO: calculate circumference and area\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10a_ex9",
+          "title": "Temperature Converter (Fahrenheit to Celsius)",
+          "instructions": "Input temperature in Fahrenheit as float. Convert to Celsius using the formula: C = (F - 32) * (5 / 9). Print the result rounded to 1 decimal place.",
+          "initialCode": "# Fahrenheit to Celsius Converter\n# TODO: input fahrenheit (float) and convert to celsius\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10a_ex10",
+          "title": "Byte & Megabyte Storage Calculator",
+          "instructions": "Input file size in Megabytes (MB) as float. Calculate: (1) Kilobytes (MB * 1024), (2) Bytes (KB * 1024), (3) Bits (Bytes * 8). Format numbers with commas.",
+          "initialCode": "# Storage Unit Converter\nmb = float(input(\"Enter file size in MB: \"))\n# TODO: calculate KB, Bytes, and Bits\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10a_ex11",
+          "title": "CPU Clock Speed & Instruction Timing",
+          "instructions": "In CPU theory, Clock Cycle Time = 1 / Frequency. Input CPU clock speed in GHz (e.g. 3.2 GHz). Calculate: (1) Frequency in Hz (GHz * 10**9), (2) Single cycle time in nanoseconds, (3) Total instructions executed in 10 seconds assuming 1.2 cycles per instruction.",
+          "initialCode": "# CPU Frequency & Instruction Estimator\nghz = float(input(\"CPU Clock Speed in GHz: \"))\n# TODO: compute Hz, nanoseconds per cycle, and 10-second instruction capacity\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10a_ex12",
+          "title": "Trip Fuel Cost Estimator",
+          "instructions": "A car travels D miles, consuming fuel at MPG (miles per gallon). Fuel costs P pence per litre (1 gallon = 4.546 litres).\nInput distance, MPG, and fuel price per litre. Calculate total fuel in litres needed and total trip cost in \u00a3.",
+          "initialCode": "# Fuel Cost Estimator\nLITRES_PER_GALLON = 4.546\n# TODO: input distance, mpg, price_per_litre\n# TODO: calculate gallons, litres, and total cost in pounds\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10a_ex13_challenge",
+          "title": "Challenge: Receipt with VAT & Multi-Item Discount",
+          "instructions": "Input item 1 (name, price, qty) and item 2 (name, price, qty). Calculate subtotal, apply a 10% discount if subtotal exceeds \u00a350, add 20% VAT, and print a formatted receipt.",
+          "initialCode": "# Challenge: VAT Receipt\nVAT_RATE = 0.20\n# TODO: input details for two items, calculate totals, VAT, and print\n",
+          "type": "challenge"
+        },
+        {
+          "id": "y10a_ex14_ninja",
+          "title": "Ninja Extension: Compound Interest & Savings Growth",
+          "instructions": "Calculate compound savings growth: Total = Principal * ((1 + (Rate / 100)) ** Years). Input principal amount (\u00a3), annual interest rate (%), and number of years (int). Output final balance and total interest earned rounded to 2 d.p.",
+          "initialCode": "# Ninja Extension: Compound Interest\n# TODO: input principal, annual rate, and years\n# TODO: calculate final balance using power operator (**)\n",
+          "type": "challenge"
+        },
+        {
+          "id": "y10a_ex15_review",
+          "title": "Unit 1 Review: School IT Lab Budget Planner",
+          "instructions": "A school buys N desktop computers and M monitors.\nInput: computer count, unit price (\u00a3), monitor count, unit price (\u00a3), delivery fee (\u00a3).\nCalculate: hardware subtotal, 5% educational discount, 20% VAT on discounted subtotal, total expenditure, and average cost per workstation.",
+          "initialCode": "# Unit 1 Comprehensive Review: Budget Planner\nVAT_RATE = 0.20\nDISCOUNT_RATE = 0.05\n# TODO: collect inputs, perform arithmetic with constants, and output detailed summary\n",
+          "type": "challenge"
+        }
+      ],
+      "examQuestions": [
+        {
+          "id": "y10a_eq1",
+          "title": "Exam Question: Fix and Complete Bill Calculator (Q01 Style)",
+          "questionText": "Suggested time: 20 minutes\nA programmer is developing a program to calculate the split bill for a group at a restaurant.\n\nOpen file Q01_Bill.py\nAmend the code to:\n\u2022 fix the syntax error on line 5\n\u2022 fix the NameError on line 11\n\u2022 change the identifier n to a more meaningful name representing the number of people\n\u2022 fix the syntax error on line 23\n\u2022 add a comment on line 27 to describe why float() is needed\n\u2022 prompt the user for the total bill amount and accept input as a decimal\n\u2022 calculate the amount each person pays by dividing the total bill by the number of people\n\u2022 fix the logic error on line 41 so the program calculates individual share correctly.\n\nDo not add any additional functionality.\nSave your amended code as Q01FINISHED.py\n[10 marks]",
+          "initialCode": "# -------------------------------------------------------------------\n# Global variables\n# -------------------------------------------------------------------\n# ===> Fix the syntax error\ntotal_bill == 0.0\n\n# ===> Fix the NameError\npeople_count == 0\nshare = 0.0\n\n# ===> Change the name of the variable 'n' to be more meaningful\nn = 0\n\n# -------------------------------------------------------------------\n# Main program\n# -------------------------------------------------------------------\n# ===> Fix the syntax error\nprint \"--- Restaurant Bill Splitter ---\")\n\n# ===> Add a comment to describe why float() is needed\n\ntotal_bill = float (input (\"Enter total bill amount: \"))\n\n# ===> Ask the user for the number of people and store the value\n#      in your renamed variable\n\n\n# ===> Calculate share by dividing total_bill by the number of people\n\n\n# ===> Fix the logic error on output calculation\nprint (\"Each person pays: \", total_bill * n)\n",
+          "maxMarks": 10,
+          "markScheme": [
+            "1 mark for fixing assignment syntax",
+            "1 mark for meaningful identifier naming",
+            "1 mark for float casting with explanation",
+            "1 mark for integer casting",
+            "2 marks for correct share division arithmetic",
+            "4 marks for execution without errors"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "y10b",
+      "lessonNumber": "Lessons 4\u20136",
+      "title": "Selection \u2014 Making Decisions in Code & Flowcharts",
+      "timePlan": "Y10 Wks 4\u20137",
+      "targets": [
+        "Construct relational expressions using ==, !=, <, >, <=, >=",
+        "Build branching decision trees with if, elif, and else statements",
+        "Combine compound conditions using Boolean operators: AND, OR, and NOT",
+        "Implement nested selection logic with proper Python indentation",
+        "Map and trace flowchart decision diamonds to working Python code"
+      ],
+      "exercises": [
+        {
+          "id": "y10b_ex1",
+          "title": "Odd or Even Number Check",
+          "instructions": "Ask the user for a whole number. Use the modulo operator (%) to check if number % 2 is 0 ('Even') or 1 ('Odd').",
+          "initialCode": "# Odd or Even?\nnumber = int(input(\"Enter a whole number: \"))\n# TODO: if number % 2 is 0, print \"Even\", otherwise print \"Odd\"\n",
+          "type": "lesson"
+        },
+        {
+          "id": "y10b_ex2",
+          "title": "GCSE Grade Boundary Calculator",
+          "instructions": "Ask for an exam mark out of 100. Print 'Grade 9' for 85+, 'Grade 7' for 70-84, 'Grade 5' for 50-69, 'Grade 4' for 40-49, and 'U' for under 40.",
+          "initialCode": "# Grade Calculator\nmark = int(input(\"Enter a mark out of 100: \"))\n# TODO: use if, elif, and else to print the correct grade\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10b_ex3",
+          "title": "Cinema Ticket Discount (OR Operator)",
+          "instructions": "A cinema gives a discounted ticket if you are under 12 OR 65 and over. Ask for an age and print 'Discount Ticket' or 'Standard Ticket'.",
+          "initialCode": "# Cinema Ticket\nage = int(input(\"Enter your age: \"))\n# TODO: use 'or' to check the age rules\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10b_ex4",
+          "title": "Positive, Negative, or Zero",
+          "instructions": "Ask for a number and print whether it is positive (> 0), negative (< 0), or exactly zero (== 0).",
+          "initialCode": "# Positive, Negative, or Zero\nnum = float(input(\"Enter a number: \"))\n# TODO: use if, elif, else to check and print\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10b_ex5",
+          "title": "Driving Licence Eligibility (AND Operator)",
+          "instructions": "To qualify for a full licence, a driver must be 17 or older AND have passed the theory test. Check both conditions and print eligibility.",
+          "initialCode": "# Driving Checker\nage = int(input(\"Enter age: \"))\npassed_theory = input(\"Passed theory test? (y/n): \").lower() == 'y'\n# TODO: check age >= 17 and passed_theory is True\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10b_ex6",
+          "title": "Leap Year Logic (Compound Century Rule)",
+          "instructions": "A year is a leap year if divisible by 4, but century years (divisible by 100) are only leap years if also divisible by 400. Write the logical condition.",
+          "initialCode": "# Leap Year Logic\nyear = int(input(\"Enter a year: \"))\n# TODO: use compound logic ((year % 4 == 0 and year % 100 != 0) or (year % 400 == 0))\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10b_ex7",
+          "title": "Theme Park Ride Height & Adult Supervision",
+          "instructions": "A roller coaster rules: Height >= 140cm: can ride alone. Height 120cm - 139cm: can ride only with an accompanying adult. Height < 120cm: cannot ride.",
+          "initialCode": "# Theme Park Ride Checker\nheight = int(input(\"Enter height in cm: \"))\n# TODO: implement nested conditions checking height and adult supervision\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10b_ex8",
+          "title": "Triangle Inequality & Classifier (Nested IFs)",
+          "instructions": "Input 3 side lengths (a, b, c). First verify triangle validity (a + b > c and a + c > b and b + c > a). If valid, classify as Equilateral, Isosceles, or Scalene.",
+          "initialCode": "# Triangle Classifier\na = float(input(\"Side A: \"))\nb = float(input(\"Side B: \"))\nc = float(input(\"Side C: \"))\n# TODO: check triangle validity then classify shape\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10b_ex9",
+          "title": "Flowchart Selection Mapping: Speed Camera Alert",
+          "instructions": "Map a speed camera flowchart into code:\nSpeed limit = 50 mph. If speed <= 50: 'Within limit'. If 51-59: 'Warning notice'. If 60-75: 'Speed awareness course or \u00a3100 fine'. If > 75: 'Court summons'.",
+          "initialCode": "# Speed Camera Decision Flow\nspeed = int(input(\"Recorded vehicle speed (mph): \"))\n# TODO: translate flowchart decision diamonds into if-elif-else\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10b_ex10",
+          "title": "Shipping Cost Calculator with Weight & Express Options",
+          "instructions": "Calculate parcel delivery cost:\nUnder 1kg: \u00a32.50. 1kg to 5kg: \u00a34.50. Over 5kg: \u00a38.00.\nThen ask if express delivery is requested (adds \u00a33.00) and if insurance is required (adds \u00a31.50).",
+          "initialCode": "# Parcel Shipping Calculator\nweight = float(input(\"Parcel weight in kg: \"))\nexpress = input(\"Express delivery? (y/n): \").lower() == 'y'\ninsurance = input(\"Include insurance? (y/n): \").lower() == 'y'\n# TODO: calculate base cost, then add optional extras\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10b_ex11",
+          "title": "OS Memory Management & RAM Paging Alert",
+          "instructions": "In operating systems, memory management prevents system lockups.\nInput total RAM installed (GB) and current RAM in use (GB).\nCalculate % used. If >= 90%: 'CRITICAL: Trigger Virtual Memory Paging'. If 75-89%: 'WARNING: High RAM usage'. Otherwise: 'HEALTHY: Normal operations'.",
+          "initialCode": "# OS Memory Alert System\ntotal_ram = float(input(\"Total RAM installed (GB): \"))\nused_ram = float(input(\"RAM currently in use (GB): \"))\n# TODO: calculate percentage and output threshold alert\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10b_ex12",
+          "title": "Quadratic Equation Discriminant & Root Classifier",
+          "instructions": "Input coefficients a, b, c for quadratic equation (ax^2 + bx + c = 0).\nCalculate discriminant D = (b**2) - (4*a*c). If D > 0: print 'Two distinct real roots'. If D == 0: print 'One repeated real root'. If D < 0: print 'No real roots (Complex roots)'.",
+          "initialCode": "# Quadratic Root Classifier\na = float(input(\"a: \"))\nb = float(input(\"b: \"))\nc = float(input(\"c: \"))\n# TODO: compute discriminant D = b**2 - 4*a*c and classify roots\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10b_ex13_challenge",
+          "title": "Challenge: Multi-Factor Secure Login System",
+          "instructions": "Implement a 3-step security check:\n(1) Username must equal 'admin'. If wrong, output 'Unknown user'.\n(2) Password must equal 'Secret99'. If wrong, output 'Invalid password'.\n(3) 2FA PIN must equal 4821. If wrong, output '2FA verification failed'.\nIf all 3 pass, output 'Access Granted'.",
+          "initialCode": "# Challenge: Multi-Factor Login\nuser = input(\"Username: \")\npwd = input(\"Password: \")\n# TODO: use nested if statements to test credentials\n",
+          "type": "challenge"
+        },
+        {
+          "id": "y10b_ex14_ninja",
+          "title": "Ninja Extension: Rock Paper Scissors Lizard Spock",
+          "instructions": "Build an extended Rock-Paper-Scissors-Lizard-Spock referee using nested selection rules (Scissors cuts Paper, Paper covers Rock, Rock crushes Lizard, Lizard poisons Spock, Spock smashes Scissors, Scissors decapitates Lizard, Lizard eats Paper, Paper disproves Spock, Spock vaporizes Rock, Rock crushes Scissors).",
+          "initialCode": "# Ninja Extension: RPSLS Referee\np1 = input(\"Player 1 choice: \").lower()\np2 = input(\"Player 2 choice: \").lower()\n# TODO: implement complete rule matrix with selection\n",
+          "type": "challenge"
+        },
+        {
+          "id": "y10b_ex15_review",
+          "title": "Unit 2 Review: Network Firewall Rule Evaluator",
+          "instructions": "Simulate a network packet filter checking 4 rules:\n\u2022 Block if Port == 23 (Telnet - unencrypted) or Port > 65535\n\u2022 Block if Protocol == 'UDP' and Packet Size > 1500 KB (DDoS risk)\n\u2022 Block if Source IP starts with '10.99.' (blacklisted range)\n\u2022 Otherwise print 'PACKET FORWARDED' with destination details.",
+          "initialCode": "# Unit 2 Comprehensive Review: Firewall Rule Evaluator\nip = input(\"Source IP: \")\nport = int(input(\"Port number: \"))\nprotocol = input(\"Protocol (TCP/UDP/ICMP): \").upper()\nsize = float(input(\"Packet size in KB: \"))\n# TODO: implement compound Boolean filtering\n",
+          "type": "challenge"
+        }
+      ],
+      "examQuestions": [
+        {
+          "id": "y10b_eq1",
+          "title": "Exam Question: Item Purchase Calculator with Selection (Q04 Style)",
+          "questionText": "Amend Q04.py: validate category (1 count, 5 weight), cast inputs, compute total cost, check negative values, and output total cost. [10 marks]",
+          "initialCode": "# -------------------------------------------------------------------\n# Constants\n# -------------------------------------------------------------------\nPURCHASE_TYPE_ITEM = 1\nPURCHASE_TYPE_WEIGHT = 5\n\nPRICE_PER_KILOGRAM = 3.45\nPRICE_PER_ITEM = 1.23\n\n# -------------------------------------------------------------------\n# Global variables\n# -------------------------------------------------------------------\nweight = 0.0\ncount = 0\ntotalCost = 0.0\n\n# =====> Create an integer variable named purchaseType and set it to 0\n\n\n# -------------------------------------------------------------------\n# Main program\n# -------------------------------------------------------------------\npurchaseType = int (input (\"Enter a purchase type (1 or 5) \"))\n\n# =====> Complete the line with the correct logical operator and the correct constant\nif ((purchaseType !=         )          (purchaseType != PURCHASE_TYPE_WEIGHT)):\n    print (\"Invalid purchase type\")\n\n# =====> Complete the line with the correct constant\nelif (purchaseType ==         ):\n\n    # =====> Complete the line to accept a real value for the weight in kilograms\n    weight =         (input (\"Enter weight in kilograms \"))\n    if (weight <= 0):\n        print (\"Invalid weight\")\n    else:\n        # =====> Complete the line to calculate the total cost based on weight\n        totalCost = weight      PRICE_PER_KILOGRAM\nelse:\n    count = int (input (\"Enter count of items \"))\n    # =====> Complete the line to check for a 0 or negative count of items\n    if (count         ):\n        print (\"Invalid number of items\")\n    else:\n        totalCost = count * PRICE_PER_ITEM\n\n# =====> Complete the line with the correct relational operator\nif (totalCost          0.0):\n\n    # =====> Add a line to display an informative message and the total cost\n",
+          "maxMarks": 10,
+          "markScheme": [
+            "1 mark for variable initialization",
+            "2 marks for purchase type logical validation",
+            "2 marks for weight float validation and calculation",
+            "2 marks for item count validation and calculation",
+            "3 marks for output matching mark scheme"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "y10c",
+      "lessonNumber": "Lessons 7\u20139",
+      "title": "Iteration \u2014 Repeating Code with Count & Condition Loops",
+      "timePlan": "Y10 Wks 8\u201310",
+      "targets": [
+        "Use count-controlled 'for' loops with range(start, stop, step)",
+        "Use condition-controlled 'while' loops with dynamic stopping conditions",
+        "Maintain running totals, accumulators, loop counters, and averages",
+        "Construct nested loops for coordinate grids, multiplication tables, and ASCII patterns",
+        "Apply loops to binary conversions and media file size calculations",
+        "Trace loop execution variables using manual trace tables"
+      ],
+      "exercises": [
+        {
+          "id": "y10c_ex1",
+          "title": "Counting with for Loops (Range & Steps)",
+          "instructions": "Use a for loop to print numbers 1 to 10. Then write a second loop that prints even numbers from 2 to 20 using range(2, 21, 2).",
+          "initialCode": "# Counting With For Loops\n# TODO: for loop printing 1 to 10\n# TODO: for loop printing even numbers 2 to 20\n",
+          "type": "lesson"
+        },
+        {
+          "id": "y10c_ex2",
+          "title": "Running Total & Average Calculator",
+          "instructions": "Ask how many scores will be entered (N). Use a for loop to input N decimal numbers, calculate the running total, and print the total and mean average.",
+          "initialCode": "# Running Total & Mean\ncount = int(input(\"How many scores? \"))\ntotal = 0.0\n# TODO: loop count times, input score, add to total\n# TODO: print final total and average\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10c_ex3",
+          "title": "Times Table Generator",
+          "instructions": "Ask for a number and print out its multiplication table from 1 to 12 in the format: '5 x 1 = 5'.",
+          "initialCode": "# Times Table\nnumber = int(input(\"Enter a number: \"))\n# TODO: write a for loop to print 1 to 12\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10c_ex4",
+          "title": "Factorial Maths Calculator (N!)",
+          "instructions": "Input a positive integer N. Use a loop to multiply all numbers from 1 up to N together (N!) and display the answer.",
+          "initialCode": "# Factorial Calculator\nn = int(input(\"Enter positive integer: \"))\nfactorial = 1\n# TODO: for loop calculating factorial\nprint(\"Factorial:\", factorial)\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10c_ex5",
+          "title": "Rocket Countdown Timer (While Loop)",
+          "instructions": "Start at 10. Use a while loop to count down to 1, decrementing by 1 each step, then print 'Blast off!'.",
+          "initialCode": "# Countdown Timer\ncount = 10\n# TODO: while loop counting down to 1\nprint(\"Blast off!\")\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10c_ex6",
+          "title": "Sentinel Loop Accumulator (Stop on -1)",
+          "instructions": "Continuously prompt the user for positive exam marks. When the user enters -1, stop the loop and output the count of marks and the highest mark seen.",
+          "initialCode": "# Sentinel Loop\nhighest = 0\ncount = 0\nscore = int(input(\"Enter score (-1 to exit): \"))\n# TODO: while score != -1, update stats and ask for next score\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10c_ex7",
+          "title": "Power of 2 Table Generator",
+          "instructions": "Use a for loop with exponentiation (**) to output a table of powers of 2 from 2^0 up to 2^16 (1, 2, 4, 8, ... 65536).",
+          "initialCode": "# Powers of 2 Table\n# TODO: loop from exponent 0 to 16 and print '2 ^ exp = value'\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10c_ex8",
+          "title": "Nested Loops: Grid Coordinate Matrix",
+          "instructions": "Use nested for loops (rows 1 to 5, columns 1 to 5) to print a coordinate grid in format '(row, col)'.",
+          "initialCode": "# Coordinate Grid Generator\n# TODO: nested loops for row in range(1, 6) and col in range(1, 6)\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10c_ex9",
+          "title": "Fibonacci Sequence Generator",
+          "instructions": "Input N (number of terms, min 3). Use a loop to generate the first N numbers of the Fibonacci sequence (0, 1, 1, 2, 3, 5, 8, 13...).",
+          "initialCode": "# Fibonacci Generator\nn = int(input(\"How many terms? \"))\na = 0\nb = 1\n# TODO: loop n times, print a, and update a, b = b, a + b\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10c_ex10",
+          "title": "Bitmap Image File Size Loop by Color Depth",
+          "instructions": "Formula: File Size (KB) = (width * height * color_depth) / 8 / 1024.\nInput image width and height in pixels. Use a for loop over color depths [1, 8, 16, 24, 32] bpp to output a comparison table of file sizes in KB.",
+          "initialCode": "# Bitmap Size Loop\nwidth = int(input(\"Width (px): \"))\nheight = int(input(\"Height (px): \"))\ncolor_depths = [1, 8, 16, 24, 32]\n# TODO: loop over color_depths and output KB for each\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10c_ex11",
+          "title": "Binary to Denary Place Value Accumulator",
+          "instructions": "Input an 8-bit binary string (e.g. '10110010'). Use a for loop over place values [128, 64, 32, 16, 8, 4, 2, 1] to calculate and print its denary equivalent.",
+          "initialCode": "# Binary to Denary Converter\nbits = input(\"Enter 8-bit binary string: \")\nplace_values = [128, 64, 32, 16, 8, 4, 2, 1]\ntotal = 0\n# TODO: loop over 8 bit positions and accumulate total\nprint(\"Denary:\", total)\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10c_ex12_challenge",
+          "title": "Challenge: Higher/Lower Guessing Game with Limited Attempts",
+          "instructions": "Generate a secret random number between 1 and 100. Give the user exactly 7 attempts using a while loop. Output 'Too High', 'Too Low', or 'Correct!'.",
+          "initialCode": "# Challenge: Guessing Game\nimport random\nsecret = random.randint(1, 100)\nattempts = 0\nMAX = 7\n# TODO: while loop with attempt counter and win condition\n",
+          "type": "challenge"
+        },
+        {
+          "id": "y10c_ex13_ninja",
+          "title": "Ninja Extension: Collatz Conjecture Orbit Tracing (3N + 1)",
+          "instructions": "Input a positive integer N. Follow rules: If N is even, N = N // 2. If N is odd, N = 3*N + 1. Repeat until N == 1. Print every step in the sequence, total step count, and the maximum peak number reached.",
+          "initialCode": "# Ninja Extension: Collatz Conjecture\nn = int(input(\"Enter starting integer: \"))\nsteps = 0\npeak = n\n# TODO: while n != 1, update peak and count steps\n",
+          "type": "challenge"
+        },
+        {
+          "id": "y10c_ex14_review",
+          "title": "Unit 3 Review: Prime Number Sieve & Factor Analysis",
+          "instructions": "Input an integer N > 1. (1) Find and count all factors of N. (2) Check if N is prime (has exactly 2 factors). (3) Use nested loops to find and print all prime numbers between 2 and N.",
+          "initialCode": "# Unit 3 Comprehensive Review: Prime Number Analysis\nn = int(input(\"Enter integer greater than 1: \"))\n# TODO: factor finder, prime tester, and sieve loop up to n\n",
+          "type": "challenge"
+        }
+      ],
+      "examQuestions": [
+        {
+          "id": "y10c_eq1",
+          "title": "Exam Question: Rocket Launch Countdown Loop (Q02 Style)",
+          "questionText": "Amend Q02.py: import time, take integer 1-10, validate range with relational/logical operators, loop down to 1 with time.sleep(1.5), and print 'Ignition - lift off!'. [10 marks]",
+          "initialCode": "# -------------------------------------------------------------------\n# Import libraries\n# -------------------------------------------------------------------\n# =====> Add a line to import the time library\n\n\n# -------------------------------------------------------------------\n# Constants\n# -------------------------------------------------------------------\nWAIT_TIME = 1.5\n\n# -------------------------------------------------------------------\n# Global variables\n# -------------------------------------------------------------------\n# =====> Add a line to create a variable named countDown and\n#        set it to 0\n\n\n# -------------------------------------------------------------------\n# Main program\n# -------------------------------------------------------------------\n\n# =====> Complete the line to take the input from the user and \n#        convert it to an integer\ncountDown = \n\n# =====> Complete the line to ensure the number inputted is valid\n#        Use two relational operators and one logical operator\nif ((countDown        10)         (countDown         0)):\n\n    # =====> Complete the condition to ensure the loop\n    #        stops when it reaches 0\n    while (           ):\n\n        # =====> Add a line to display countDown for the user\n        \n\n        # =====> Complete the line to call a function in the time library\n        #        to pause the program for WAIT_TIME\n        time.\n\n        # =====> Complete the line to reduce countDown by 1\n        countDown = \n\n    # =====> Add a line to display \"Ignition - lift off!\" for the user\n",
+          "maxMarks": 10,
+          "markScheme": [
+            "1 mark for import time",
+            "2 marks for input conversion and validation",
+            "3 marks for condition while loop",
+            "2 marks for time.sleep pause",
+            "2 marks for decrement and lift off message"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "y10d",
+      "lessonNumber": "Lessons 10\u201311",
+      "title": "Validation & Defensive Programming",
+      "timePlan": "Y10 Wks 11\u201312",
+      "targets": [
+        "Understand the purpose of input validation in preventing software crashes",
+        "Construct while loops enforcing range checks, length checks, and lookup checks",
+        "Implement presence checks and whitespace sanitization (.strip())",
+        "Use format validation with .isdigit() and try...except blocks",
+        "Validate complex real-world data formats (IPv4 addresses, calendar dates, bank cards)"
+      ],
+      "exercises": [
+        {
+          "id": "y10d_ex1",
+          "title": "Number Range Validation Loop",
+          "instructions": "Write a while loop that keeps prompting the user until they enter an integer between 1 and 10 inclusive.",
+          "initialCode": "# Range Validation\nvalid = False\nwhile not valid:\n    n = int(input(\"Enter number (1-10): \"))\n    # TODO: check if 1 <= n <= 10\n\nprint(\"Accepted:\", n)\n",
+          "type": "lesson"
+        },
+        {
+          "id": "y10d_ex2",
+          "title": "Password Length & Complexity Check",
+          "instructions": "Ensure a password is at least 8 characters long AND contains at least one numeric digit. Keep asking until valid.",
+          "initialCode": "# Password Length Check\nvalid = False\nwhile not valid:\n    pwd = input(\"Enter password (min 8 chars, 1 digit): \")\n    # TODO: check len(pwd) >= 8 and any(c.isdigit() for c in pwd)\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10d_ex3",
+          "title": "Menu Option Lookup Validation",
+          "instructions": "Ask the user to choose 'A' (Add), 'D' (Delete), or 'Q' (Quit). Keep asking until one of the valid options is provided (case-insensitive).",
+          "initialCode": "# Lookup Check\nchoice = \"\"\n# TODO: while choice not in ['A', 'D', 'Q'], prompt user\nprint(\"Option selected:\", choice)\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10d_ex4",
+          "title": "Exam Mark Range Checker (0\u2013100)",
+          "instructions": "Continuously prompt for an exam percentage mark until a value between 0.0 and 100.0 is entered.",
+          "initialCode": "# Exam Mark Range\nmark = -1.0\n# TODO: while loop until 0.0 <= mark <= 100.0\nprint(\"Recorded mark:\", mark)\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10d_ex5",
+          "title": "4-Digit PIN Code Check with .isdigit()",
+          "instructions": "A bank PIN must be exactly 4 characters long and only contain digits. Validate with len(pin) == 4 and pin.isdigit().",
+          "initialCode": "# PIN Validator\npin = \"\"\n# TODO: while not (len(pin) == 4 and pin.isdigit()): prompt for PIN\nprint(\"PIN Verified\")\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10d_ex6",
+          "title": "Presence Check & Non-Blank Stripping",
+          "instructions": "Ensure a student surname is not blank and does not contain only spaces using .strip().",
+          "initialCode": "# Presence Check\nsurname = \"\"\n# TODO: while surname.strip() == \"\": prompt for surname\nprint(\"Surname:\", surname.strip())\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10d_ex7",
+          "title": "Crash-Proof Integer Parsing with try-except",
+          "instructions": "Prevent program crashes when a user types letters instead of numbers. Use try...except ValueError inside a while True loop.",
+          "initialCode": "# Crash-Proof Input\nwhile True:\n    try:\n        num = int(input(\"Enter a number: \"))\n        break\n    except ValueError:\n        print(\"Error: digits only please!\")\n\nprint(\"Valid integer:\", num)\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10d_ex8",
+          "title": "IPv4 Address Format Validator",
+          "instructions": "An IPv4 address has 4 numbers separated by dots (e.g. 192.168.1.1). Verify there are 4 parts and each part is 0-255.",
+          "initialCode": "# IP Validator\nip_str = input(\"Enter IPv4 address: \")\nparts = ip_str.split('.')\n# TODO: validate 4 parts and each integer between 0 and 255\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10d_ex9",
+          "title": "Calendar Date Validator",
+          "instructions": "Input day (1-31), month (1-12), and year. Verify the day is valid for the given month (accounting for 30-day months and Feb 28/29).",
+          "initialCode": "# Date Validation\nday = int(input(\"Day: \"))\nmonth = int(input(\"Month: \"))\nyear = int(input(\"Year: \"))\n# TODO: validate date according to calendar rules\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10d_ex10",
+          "title": "UK Postcode Format Checker",
+          "instructions": "Validate basic UK postcode structure: Length must be between 6 and 8 characters with a space. Must start with 1-2 letters and end with 1 digit followed by 2 letters.",
+          "initialCode": "# Postcode Validator\npostcode = input(\"Enter UK Postcode: \").strip().upper()\n# TODO: validate basic length and structure\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10d_ex11_challenge",
+          "title": "Challenge: Safe Theme Park Ticketing",
+          "instructions": "Prompt for visitor age, enforcing range 1 to 120 with validation. Then prompt for ride tier ('Standard' or 'FastTrack'). Calculate final price and display ticket confirmation.",
+          "initialCode": "# Challenge: Ticket Validator\n# TODO: validate age (1-120) and ride tier\n# TODO: compute price (\u00a310 child, \u00a318 adult, FastTrack +\u00a38)\n",
+          "type": "challenge"
+        },
+        {
+          "id": "y10d_ex12_ninja",
+          "title": "Ninja Extension: Luhn Algorithm Bank Card Checksum",
+          "instructions": "Implement the Luhn Checksum algorithm on a 16-digit card number: (1) Double every second digit from right to left, (2) If doubled value > 9, subtract 9, (3) Sum all digits, (4) If sum % 10 == 0, card number is VALID.",
+          "initialCode": "# Ninja Extension: Luhn Checksum\ncard_number = input(\"Enter 16-digit card number: \").replace(\" \", \"\")\n# TODO: implement Luhn formula verification\n",
+          "type": "challenge"
+        },
+        {
+          "id": "y10d_ex13_review",
+          "title": "Unit 4 Review: Bank ATM Defensive Cash Withdrawal",
+          "instructions": "Simulate an ATM cash withdrawal. Balance = \u00a3500.00, Daily Limit = \u00a3300.00.\nValidation rules: (1) Must be positive, (2) Multiple of \u00a310, (3) <= Balance, (4) <= Daily Limit. Keep prompting until valid, then update and print new balance.",
+          "initialCode": "# Unit 4 Comprehensive Review: ATM Cash Withdrawal\nbalance = 500.00\nDAILY_LIMIT = 300.00\n# TODO: defensive validation loop for withdrawal\n",
+          "type": "challenge"
+        }
+      ],
+      "examQuestions": [
+        {
+          "id": "y10d_eq1",
+          "title": "Exam Question: Prism Volume and Input Validation (Q05 Style)",
+          "questionText": "Amend Q05.py: input base, height, length as floats; validate all > 0; compute area (0.5*b*h) and volume (A*l); format volume in 8 columns with 2 d.p. followed by 'cubic units'; always print goodbye message. [15 marks]",
+          "initialCode": "# -------------------------------------------------------------------\n# Global variables\n# -------------------------------------------------------------------\n# =====> Write your code here\nb = 0.0\nh = 0.0\nl = 0.0\nA = 0.0\nV = 0.0\n\n# -------------------------------------------------------------------\n# Main program\n# -------------------------------------------------------------------\n# =====> Write your code here\n# Take three decimal inputs from the user\n\n# Check for invalid inputs, using relational and logical operators\n\n# Display an error message if any input is invalid\n# Invalid input should not be processed\n\n# Process all valid inputs\n# Calculate the area of the triangle\n\n# Display the area of the triangle, rounded to two decimal places\n\n# Calculate the volume of the prism\n\n# Display the volume of the prism using the <string>.format() function\n# in eight columns with two decimal places\n\n# In all cases, display a goodbye message just before terminating\n",
+          "maxMarks": 15,
+          "markScheme": [
+            "3 marks for float inputs and compound validation",
+            "3 marks for rejecting negative/zero values",
+            "3 marks for area and volume calculations",
+            "3 marks for {:8.2f} string formatting",
+            "3 marks for unconditional exit message"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "y10e",
+      "lessonNumber": "Lessons 12\u201315",
+      "title": "Strings \u2014 Slicing, Methods & Cryptography (7 Weeks Extended)",
+      "timePlan": "Y10 Wks 13\u201320",
+      "targets": [
+        "Extract characters and slices using index notation [start:stop:step]",
+        "Transform text using built-in methods: .upper(), .lower(), .strip(), .replace(), .find()",
+        "Parse multi-field text records with .split() and join strings with .join()",
+        "Encode and decode ASCII characters using ord() and chr()",
+        "Implement Caesar cipher, anagram testing, and Run-Length string compression",
+        "Complete Mid-Year Examination & Revision"
+      ],
+      "exercises": [
+        {
+          "id": "y10e_ex1",
+          "title": "String Indexing & Slicing",
+          "instructions": "Given phrase = 'Computer Science', print: (1) First char, (2) Last char using [-1], (3) First 8 chars [:8], (4) 'Science' using [9:].",
+          "initialCode": "# String Slicing\nphrase = \"Computer Science\"\n# TODO: print first, last, first 8, and 'Science'\n",
+          "type": "lesson"
+        },
+        {
+          "id": "y10e_ex2",
+          "title": "Case Methods & Length",
+          "instructions": "Input a phrase. Print it in UPPERCASE, lowercase, and display its total character length with len().",
+          "initialCode": "# String Methods\ntext = input(\"Enter a phrase: \")\n# TODO: print .upper(), .lower(), and len()\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10e_ex3",
+          "title": "Vowel Counter with Loop",
+          "instructions": "Ask for a sentence. Use a for loop to check each character and count how many vowels (a, e, i, o, u) it contains.",
+          "initialCode": "# Vowel Counter\nsentence = input(\"Enter sentence: \").lower()\nvowels = 0\n# TODO: loop over sentence and count vowels\nprint(\"Total vowels:\", vowels)\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10e_ex4",
+          "title": "String Reverser & Palindrome Checker",
+          "instructions": "Ask for a word. Reverse it using slice [::-1]. Check if the word is a palindrome (e.g. 'radar').",
+          "initialCode": "# Palindrome Checker\nword = input(\"Enter word: \").lower()\nreversed_word = word[::-1]\n# TODO: check if word == reversed_word\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10e_ex5",
+          "title": "ASCII Code Converter (ord & chr)",
+          "instructions": "Input a single letter and print its ASCII integer code using ord(). Then loop from 65 to 90 and print the uppercase alphabet using chr().",
+          "initialCode": "# ASCII Explorer\nchar_in = input(\"Enter letter: \")\n# TODO: print ord(char_in)\n# TODO: loop 65 to 90 with chr()\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10e_ex6",
+          "title": "Word Count & Longest Word (.split)",
+          "instructions": "Input a sentence. Split into words using .split(), print total word count, and find the longest word.",
+          "initialCode": "# Word Analysis\nsentence = input(\"Enter sentence: \")\nwords = sentence.split()\n# TODO: find word count and longest word\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10e_ex7",
+          "title": "Search & Replace (.find & .replace)",
+          "instructions": "Given a sentence, search for a target word using .find(). If found, replace it with another word using .replace() and display the result.",
+          "initialCode": "# Search and Replace\ntext = \"The quick brown fox jumps over the lazy dog\"\n# TODO: find position of 'fox' and replace with 'cat'\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10e_ex8",
+          "title": "Caesar Cipher Encryptor (+3 Shift)",
+          "instructions": "Encrypt an uppercase message by shifting each letter forward by 3 positions using ord() and chr(). Wrap 'Z' to 'C' with modulo. Leave spaces unchanged.",
+          "initialCode": "# Caesar Cipher (+3)\nmsg = input(\"Enter uppercase message: \").upper()\nencrypted = \"\"\n# TODO: shift letters using ord/chr\nprint(\"Encrypted:\", encrypted)\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10e_ex9",
+          "title": "Network Packet Header Parser",
+          "instructions": "Given packet = 'SRC:192.168.1.5|DST:10.0.0.1|PORT:80|LEN:256', split by '|' and display each field labeled cleanly.",
+          "initialCode": "# Packet Header Parser\npacket = \"SRC:192.168.1.5|DST:10.0.0.1|PORT:80|LEN:256\"\n# TODO: parse and display fields\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10e_ex10",
+          "title": "Anagram Verifier",
+          "instructions": "Input two words. Ignore case and spaces. Check if they are Anagrams (contain the exact same letters in a different order, e.g. 'listen' and 'silent').",
+          "initialCode": "# Anagram Checker\nword1 = input(\"Word 1: \").lower().replace(\" \", \"\")\nword2 = input(\"Word 2: \").lower().replace(\" \", \"\")\n# TODO: check if sorted(word1) == sorted(word2)\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10e_ex11",
+          "title": "Scrabble Word Score Calculator",
+          "instructions": "Calculate Scrabble score for an input word:\n1 pt: E,A,I,O,N,R,T,L,S,U | 2 pts: D,G | 3 pts: B,C,M,P | 4 pts: F,H,V,W,Y | 5 pts: K | 8 pts: J,X | 10 pts: Q,Z.",
+          "initialCode": "# Scrabble Score\nword = input(\"Word: \").upper()\nscore = 0\n# TODO: loop over letters and accumulate score\nprint(\"Score:\", score)\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10e_ex12",
+          "title": "DNA Base-Pair Complement Generator",
+          "instructions": "In bioinformatics, DNA strands pair: 'A' <-> 'T' and 'C' <-> 'G'.\nInput a DNA strand (e.g. 'ATTGCAT'). Generate and display its complementary strand ('TAACGTA').",
+          "initialCode": "# DNA Complement\nstrand = input(\"DNA Strand (A, T, C, G): \").upper()\ncomplement = \"\"\n# TODO: map base pairs to complement\nprint(\"Complement:\", complement)\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10e_ex13",
+          "title": "Leetspeak Encoder",
+          "instructions": "Translate a message into Leetspeak by substituting letters: 'A'->'4', 'E'->'3', 'I'->'1', 'O'->'0', 'S'->'5', 'T'->'7'.",
+          "initialCode": "# Leetspeak Translator\nmsg = input(\"Message: \").upper()\n# TODO: replace characters according to leet mapping\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10e_ex14",
+          "title": "Run-Length Encoding (RLE) String Compressor",
+          "instructions": "In data compression, RLE compresses repeated characters: 'AAAAABBBCCDAA' -> '5A3B2C1D2A'.\nWrite a loop to calculate and output the RLE compressed string.",
+          "initialCode": "# RLE Compression\nraw_text = input(\"Raw string to compress: \")\ncompressed = \"\"\n# TODO: implement RLE compression loop\nprint(\"Compressed:\", compressed)\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10e_ex15_challenge",
+          "title": "Challenge: School Username Generator",
+          "instructions": "Input surname, firstname, and admission year. Create username: first 3 letters of surname in UPPERCASE + first letter of firstname in lowercase + last 2 digits of year. Output in 10-char field.",
+          "initialCode": "# Challenge: Username Generator\nsurname = input(\"Surname: \")\nfirstname = input(\"Firstname: \")\nyear = input(\"Year: \")\n# TODO: slice, format cases, and assemble\n",
+          "type": "challenge"
+        },
+        {
+          "id": "y10e_ex16_ninja",
+          "title": "Ninja Extension: Vigen\u00e8re Polyalphabetic Cipher",
+          "instructions": "Implement a full Vigen\u00e8re Cipher using a repeating keyword (e.g. key = 'KEY'). Shift each character of plaintext by the corresponding key letter's alphabetical offset (0-25).",
+          "initialCode": "# Ninja Extension: Vigenere Cipher\nplaintext = input(\"Plaintext (UPPERCASE): \").upper().replace(\" \", \"\")\nkey = input(\"Keyword: \").upper()\n# TODO: implement polyalphabetic shift\n",
+          "type": "challenge"
+        },
+        {
+          "id": "y10e_ex17_review",
+          "title": "Unit 5 Review: Steganography Secret Message Decoder",
+          "instructions": "A secret word is hidden in a sentence by taking the 1st letter of word 1, 2nd letter of word 2, 3rd letter of word 3, etc.\nWrite a loop to extract and print the hidden message string.",
+          "initialCode": "# Unit 5 Comprehensive Review: Steganography Decoder\nsentence = input(\"Enter sentence: \")\nwords = sentence.split()\nhidden = \"\"\n# TODO: extract secret message\nprint(\"Secret:\", hidden)\n",
+          "type": "challenge"
+        }
+      ],
+      "examQuestions": [
+        {
+          "id": "y10e_eq1",
+          "title": "Exam Question: Student ID Formatter & String Slicer (Exam Spec Style)",
+          "questionText": "Amend Q_Strings.py: input credentials, check len(year)==4 and len(surname)>=3, generate ID (surname[:3].upper() + firstname[0].lower() + year[-2:]), format in 10-character field width. [10 marks]",
+          "initialCode": "# -------------------------------------------------------------------\n# Global variables\n# -------------------------------------------------------------------\nsurname = \"\"\nfirstname = \"\"\nyear = \"\"\nlogonID = \"\"\n\n# -------------------------------------------------------------------\n# Main program\n# -------------------------------------------------------------------\nsurname = input (\"Enter surname: \")\nfirstname = input (\"Enter firstname: \")\nyear = input (\"Enter 4-digit admission year: \")\n\n# =====> Add validation to ensure year is 4 characters and surname >= 3 characters\nif (                                      ):\n    print (\"Invalid credentials entered\")\nelse:\n    # =====> Extract first 3 letters of surname in uppercase\n    part1 = \n    # =====> Extract first letter of firstname in lowercase\n    part2 = \n    # =====> Extract last 2 digits of year\n    part3 = \n    \n    logonID = part1 + part2 + part3\n    \n    # =====> Display logonID in a field width of 10 characters\n    print (                                   )\n",
+          "maxMarks": 10,
+          "markScheme": [
+            "2 marks for input length validation",
+            "3 marks for slicing surname, firstname, and year",
+            "2 marks for case formatting",
+            "3 marks for {:10} output field width formatting"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "y10f",
+      "lessonNumber": "Lessons 16\u201320",
+      "title": "Functions & Structured Programming",
+      "timePlan": "Y10 Wks 21\u201322",
+      "targets": [
+        "Define subroutines using def and understand procedural abstraction",
+        "Pass parameters and arguments into functions",
+        "Return calculated values to the main program using return",
+        "Differentiate between local and global variable scope",
+        "Decompose monolithic programs into modular architectures with a main() loop"
+      ],
+      "exercises": [
+        {
+          "id": "y10f_ex1",
+          "title": "Your First Custom Function",
+          "instructions": "Define a procedure greet(name) that prints a personalized greeting. Call it with three different names.",
+          "initialCode": "# First Function\ndef greet(name):\n    # TODO: print greeting\n    pass\n\n# TODO: call greet 3 times\n",
+          "type": "lesson"
+        },
+        {
+          "id": "y10f_ex2",
+          "title": "Returning Calculated Values (Square)",
+          "instructions": "Write a function square(number) that returns number * number. Capture the return value in a variable and print it.",
+          "initialCode": "# Return Values\ndef square(number):\n    # TODO: return square\n    pass\n\nval = float(input(\"Enter number: \"))\nresult = square(val)\nprint(\"Square:\", result)\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10f_ex3",
+          "title": "Area of Rectangle Function",
+          "instructions": "Write a function calculate_area(width, length) that returns width * length. Handle float values.",
+          "initialCode": "# Area Function\ndef calculate_area(width, length):\n    # TODO: return area\n    pass\n\nprint(\"Area:\", calculate_area(4.5, 6.0))\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10f_ex4",
+          "title": "Finding Maximum of 3 Numbers",
+          "instructions": "Write a function get_max(a, b, c) that returns the largest number using if/elif/else without using built-in max().",
+          "initialCode": "# Maximum Function\ndef get_max(a, b, c):\n    # TODO: return largest value\n    pass\n\nprint(\"Max:\", get_max(15, 82, 44))\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10f_ex5",
+          "title": "Currency Exchange with Default Parameter",
+          "instructions": "Write gbp_to_usd(gbp, rate=1.28) that converts GBP to USD rounded to 2 d.p. Test with default rate and custom rate.",
+          "initialCode": "# Currency Converter\ndef gbp_to_usd(gbp, rate=1.28):\n    # TODO: return converted amount\n    pass\n\nprint(\"USD:\", gbp_to_usd(100))\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10f_ex6",
+          "title": "Predicate Boolean Function (is_even)",
+          "instructions": "Write is_even(n) returning True if even, False if odd. Use it in the main program to filter numbers.",
+          "initialCode": "# Predicate Function\ndef is_even(n):\n    # TODO: return boolean\n    pass\n\nnum = int(input(\"Enter number: \"))\nif is_even(num):\n    print(\"Even\")\nelse:\n    print(\"Odd\")\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10f_ex7",
+          "title": "Network Download Time Function Suite",
+          "instructions": "Define: (1) mb_to_bits(mb) -> returns mb * 8, (2) calc_download_time(mb, speed_mbps) -> returns seconds. Test with a 4500 MB file at 50 Mbps.",
+          "initialCode": "# Download Calculator Module\ndef mb_to_bits(mb):\n    return mb * 8\n\ndef calc_download_time(mb, speed_mbps):\n    # TODO: return download duration\n    pass\n\nprint(\"Seconds:\", calc_download_time(4500, 50))\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10f_ex8",
+          "title": "Multi-Return Tuple Function (calc_stats)",
+          "instructions": "Write calc_stats(a, b, c) returning a tuple (sum, mean, range). Unpack the tuple in main program.",
+          "initialCode": "# Multi-Return Stats\ndef calc_stats(a, b, c):\n    # TODO: return total, mean, range_val\n    pass\n\ns, m, r = calc_stats(10, 25, 40)\nprint(f\"Sum: {s}, Mean: {m}, Range: {r}\")\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10f_ex9",
+          "title": "Menu-Driven Parameterised Function Dispatcher",
+          "instructions": "Build a modular calculator with functions add(a,b), subtract(a,b), multiply(a,b), divide(a,b). Use a menu loop to dispatch.",
+          "initialCode": "# Menu Dispatcher\ndef add(a, b): return a + b\ndef subtract(a, b): return a - b\ndef multiply(a, b): return a * b\ndef divide(a, b): return a / b if b != 0 else 0\n\n# TODO: interactive menu\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10f_ex10",
+          "title": "3D Geometry Function Library",
+          "instructions": "Define functions: sphere_volume(r), cone_volume(r, h), cylinder_volume(r, h). Create a test menu allowing users to compute 3D shapes.",
+          "initialCode": "# 3D Geometry Suite\nPI = 3.14159\ndef sphere_volume(r): return (4/3) * PI * (r**3)\ndef cone_volume(r, h): return (1/3) * PI * (r**2) * h\ndef cylinder_volume(r, h): return PI * (r**2) * h\n# TODO: interactive test harness\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10f_ex11_challenge",
+          "title": "Challenge: Structured Top-Down Program with def main()",
+          "instructions": "Refactor a monolithic quiz program into discrete functions: display_menu(), get_user_choice(), check_answer(), calc_score(), and def main().",
+          "initialCode": "# Challenge: Structured Program\ndef display_menu(): pass\ndef get_user_choice(): pass\ndef check_answer(user_ans, correct): pass\ndef main(): pass\n\nif __name__ == '__main__':\n    main()\n",
+          "type": "challenge"
+        },
+        {
+          "id": "y10f_ex12_ninja",
+          "title": "Ninja Extension: Recursive Factorial & Fibonacci Functions",
+          "instructions": "Implement recursive functions in Python:\n(1) factorial_rec(n): if n <= 1 return 1, else return n * factorial_rec(n - 1)\n(2) fib_rec(n): if n <= 1 return n, else return fib_rec(n-1) + fib_rec(n-2).",
+          "initialCode": "# Ninja Extension: Recursion\ndef factorial_rec(n):\n    # TODO: base case and recursive call\n    pass\n\ndef fib_rec(n):\n    # TODO: base case and recursive call\n    pass\n",
+          "type": "challenge"
+        },
+        {
+          "id": "y10f_ex13_review",
+          "title": "Unit 6 Review: Modular E-Commerce Shopping Cart System",
+          "instructions": "Build an e-commerce checkout with modular functions:\n\u2022 display_catalog()\n\u2022 calculate_subtotal(items, prices)\n\u2022 apply_promo_discount(subtotal, promo_code)\n\u2022 add_vat_and_delivery(net_subtotal, country)\nAssemble in main().",
+          "initialCode": "# Unit 6 Comprehensive Review: Modular Checkout\n# TODO: implement modular shopping cart functions and main workflow\n",
+          "type": "challenge"
+        }
+      ],
+      "examQuestions": [
+        {
+          "id": "y10f_eq1",
+          "title": "Exam Question: Bus Fare Calculator Subroutines (Q03 Style)",
+          "questionText": "Amend Q03.py: order constants, format fare with {:4.2f}, complete getUserChoice() with while validation, complete calcFare(category) conditional blocks, and assemble main loop until 'Q'. [15 marks]",
+          "initialCode": "# -------------------------------------------------------------------\n# Constants\n# -------------------------------------------------------------------\n# ===> Order the jumbled lines\nCONCESSION = RETIRED * 2 / 10 * 4\nFULL_FARE = 1.50\nRETIRED = 2 * STUDENT\nSTUDENT = 0.25\nCHILD = 0.0\n# Finished jumbled lines\n\n# -------------------------------------------------------------------\n# Global variables\n# -------------------------------------------------------------------\n# ===> Choose one line\n# layout = \"Your fare is {:4.2f}\"\n# layout = \"Your fare is {:4.4f}\"\n\nchoice = \"\"\nfare = 0.0\n\n# -------------------------------------------------------------------\n# Subprograms\n# -------------------------------------------------------------------\ndef showMenu ():\n    print (\"----- Fares -----\")\n    print (\"A - Full fare\")\n    print (\"B - Student fare (8 - 16 years)\")\n    print (\"C - Child fare (0 - 7 years)\")\n    print (\"D - Retired (65+ years)\")\n    print (\"E - Other concession\")\n    print (\"Q - Quit\")\n\ndef getUserChoice ():\n    userChoice = \"\"\n    validChoice = False\n\n    # ===> Choose one line\n    #while (validChoice):\n    #while (not validChoice):\n        userChoice = input (\"Please choose a fare: \")\n        userChoice = userChoice.upper ()\n        # ===> Choose one long statement of 3 lines\n        #if ((userChoice != \"Q\") and (userChoice != \"A\") and\n        #        (userChoice != \"B\") and (userChoice != \"C\") and\n        #        (userChoice != \"D\") and (userChoice != \"E\")):\n        #if ((userChoice == \"Q\") or (userChoice == \"A\") or\n        #        (userChoice == \"B\") or (userChoice == \"C\") or\n        #        (userChoice == \"D\") or (userChoice == \"E\")):\n            print (\"Invalid entry\")\n        else:\n            # Choose one line\n            #validChoice = False\n            #validChoice = True\n\n    return (userChoice)\n\ndef calcFare (pCategory):\n    theFare = 0.0\n\n    # ===> Order and indent the jumbled lines\n    else:\n    elif (pCategory == \"C\"):\n    if (pCategory == \"A\"):\n    elif (pCategory == \"B\"):\n    elif (pCategory == \"D\"):\n    theFare = CONCESSION * FULL_FARE\n    theFare = STUDENT * FULL_FARE\n    theFare = FULL_FARE\n    theFare = CHILD * FULL_FARE\n    theFare = RETIRED * FULL_FARE\n    # Finished jumbled lines\n\n    return (theFare)\n\n# -------------------------------------------------------------------\n# Main program\n# -------------------------------------------------------------------\n# ===> Order the lines by moving them into their correct location\n",
+          "maxMarks": 15,
+          "markScheme": [
+            "2 marks for constant dependency order",
+            "4 marks for subroutine design and return values",
+            "3 marks for loop validation logic",
+            "3 marks for {:4.2f} layout format",
+            "3 marks for main loop control and exit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "y10g",
+      "lessonNumber": "Lessons 21\u201324",
+      "title": "Lists, Data Structures & Searching/Sorting Algorithms (8 Weeks Extended)",
+      "timePlan": "Y10 Wks 23\u201330",
+      "targets": [
+        "Declare lists and access elements with zero-based indexing and negative indices",
+        "Mutate lists dynamically with .append(), .pop(), .insert(), and len()",
+        "Implement and trace Linear Search algorithms across datasets",
+        "Implement and trace Binary Search algorithms on sorted lists",
+        "Implement Bubble Sort and compare algorithm time complexity (O(N) vs O(N^2))",
+        "Manipulate 2D grids/matrices and sit GCSE Summer Examinations"
+      ],
+      "exercises": [
+        {
+          "id": "y10g_ex1",
+          "title": "Your First List & Indexing",
+          "instructions": "Create a list of 5 computing terms. Print the first element (index 0), the last element (index -1), and iterate through all elements using a for loop.",
+          "initialCode": "# Your First List\nterms = [\"CPU\", \"RAM\", \"ALU\", \"Register\", \"Bus\"]\n# TODO: print first, last, and loop through all\n",
+          "type": "lesson"
+        },
+        {
+          "id": "y10g_ex2",
+          "title": "Adding, Inserting & Removing (.append, .insert, .pop)",
+          "instructions": "Start with an empty list items = []. Collect 3 items using .append(), insert 'VIP' at index 0 using .insert(0, 'VIP'), and remove the last item using .pop().",
+          "initialCode": "# List Operations\nitems = []\n# TODO: append 3 items, insert at 0, pop last item\nprint(\"Final list:\", items)\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10g_ex3",
+          "title": "Manual List Statistics (Sum, Min, Max, Mean)",
+          "instructions": "Given scores = [45, 82, 91, 63, 77, 88], write a loop to calculate sum, lowest score, and highest score without using sum(), min(), or max().",
+          "initialCode": "# Manual List Stats\nscores = [45, 82, 91, 63, 77, 88]\n# TODO: loop to compute sum, min, max, average\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10g_ex4",
+          "title": "Linear Search Implementation",
+          "instructions": "Input a target name. Iterate through names = ['Alice', 'Bob', 'Charlie', 'David', 'Emma'] to find its index. If not found, output 'Not found'.",
+          "initialCode": "# Linear Search\nnames = [\"Alice\", \"Bob\", \"Charlie\", \"David\", \"Emma\"]\ntarget = input(\"Enter name to find: \")\n# TODO: linear search implementation\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10g_ex5",
+          "title": "Binary Search with Comparison Counter",
+          "instructions": "Implement Binary Search on numbers = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]. Count how many comparisons it takes to find the target number.",
+          "initialCode": "# Binary Search\nnumbers = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]\ntarget = int(input(\"Target number: \"))\nlow = 0\nhigh = len(numbers) - 1\n# TODO: binary search loop with comparisons counter\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10g_ex6",
+          "title": "Linear Search Collecting All Matches",
+          "instructions": "Given data = [12, 45, 67, 12, 89, 12, 34], search for a target number and return a list of all index positions where it appears.",
+          "initialCode": "# Multiple Match Search\ndata = [12, 45, 67, 12, 89, 12, 34]\ntarget = int(input(\"Number: \"))\nmatches = []\n# TODO: collect all matching indices\nprint(\"Matching indices:\", matches)\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10g_ex7",
+          "title": "Optimized Bubble Sort with Early Exit Flag",
+          "instructions": "Implement Bubble Sort on a list of integers. Include a 'swapped' boolean flag to exit early if the list becomes sorted before all passes finish.",
+          "initialCode": "# Optimized Bubble Sort\nitems = [64, 34, 25, 12, 22, 11, 90]\n# TODO: nested loops with swapped flag\nprint(\"Sorted:\", items)\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10g_ex8",
+          "title": "2D Grid Matrix & Tic-Tac-Toe Board",
+          "instructions": "Create a 3x3 grid as a list of lists. Print each row. Allow the user to place an 'X' at row, col and re-display the updated grid.",
+          "initialCode": "# 2D Matrix Grid\ngrid = [\n    [' ', ' ', ' '],\n    [' ', ' ', ' '],\n    [' ', ' ', ' ']\n]\n# TODO: print grid and update position\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10g_ex9",
+          "title": "Merge Two Sorted Lists Routine",
+          "instructions": "Given list1 = [3, 8, 15, 22] and list2 = [2, 9, 14, 28, 35], merge them into a single sorted list using two pointer indices in O(N) time.",
+          "initialCode": "# Merge Sorted Lists\nlist1 = [3, 8, 15, 22]\nlist2 = [2, 9, 14, 28, 35]\nmerged = []\n# TODO: two-pointer merge\nprint(\"Merged:\", merged)\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10g_ex10",
+          "title": "List Deduplication Routine (Preserving Order)",
+          "instructions": "Given raw_items = [4, 7, 2, 4, 9, 7, 1, 2, 8], create a new list containing only unique items while preserving their first occurrence order.",
+          "initialCode": "# List Deduplication\nraw_items = [4, 7, 2, 4, 9, 7, 1, 2, 8]\nunique_items = []\n# TODO: loop and append only non-duplicates\nprint(\"Unique:\", unique_items)\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10g_ex11",
+          "title": "Card Deck Shuffler (Fisher-Yates Algorithm)",
+          "instructions": "Create a 52-card deck (e.g. ['AS', '2S'...'KH']). Implement the Fisher-Yates shuffle algorithm by swapping each element with a random index from 0 to i.",
+          "initialCode": "# Fisher-Yates Shuffler\nimport random\ndeck = [f\"{r}{s}\" for s in ['H', 'D', 'C', 'S'] for r in ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']]\n# TODO: implement in-place shuffle\nprint(\"Shuffled top 5:\", deck[:5])\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10g_ex12",
+          "title": "Frequency Distribution Histogram Printer",
+          "instructions": "Given grades = ['A', 'B', 'A', 'C', 'A', 'B', 'U', 'B', 'A'], count occurrences of each grade and print a text bar chart using asterisks (e.g. 'A: ****').",
+          "initialCode": "# Histogram Printer\ngrades = ['A', 'B', 'A', 'C', 'A', 'B', 'U', 'B', 'A']\n# TODO: count unique grades and print asterisk bar chart\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10g_ex13",
+          "title": "Matrix Transposition (2D List Flip)",
+          "instructions": "Given a 3x3 matrix, transpose it so that rows become columns: trans[col][row] = matrix[row][col]. Print original and transposed matrices.",
+          "initialCode": "# Matrix Transpose\nmatrix = [\n    [1, 2, 3],\n    [4, 5, 6],\n    [7, 8, 9]\n]\n# TODO: compute transpose matrix\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10g_ex14_challenge",
+          "title": "Challenge: Alphabetical Surnames Bubble Sort",
+          "instructions": "Sort a list of student surnames alphabetically using Bubble Sort. Display the list state after each outer pass.",
+          "initialCode": "# Challenge: String Bubble Sort\nsurnames = [\"Smith\", \"Adams\", \"Taylor\", \"Brown\", \"Clark\", \"Evans\"]\n# TODO: Bubble Sort with pass output\nprint(\"Alphabetical:\", surnames)\n",
+          "type": "challenge"
+        },
+        {
+          "id": "y10g_ex15_ninja",
+          "title": "Ninja Extension: Connect-4 Horizontal & Vertical Line Detector",
+          "instructions": "Given a 6-row by 7-column Connect-4 grid, write an algorithm to detect if 4 consecutive identical counters ('X' or 'O') exist in any horizontal row or vertical column.",
+          "initialCode": "# Ninja Extension: Connect-4 Line Detector\ngrid = [\n    ['.', '.', '.', '.', '.', '.', '.'],\n    ['.', '.', '.', '.', '.', '.', '.'],\n    ['.', 'X', 'X', 'X', 'X', '.', '.'],\n    ['.', 'O', 'O', '.', '.', '.', '.'],\n    ['.', '.', '.', '.', '.', '.', '.'],\n    ['.', '.', '.', '.', '.', '.', '.']\n]\n# TODO: check horizontal and vertical 4-in-a-row lines\n",
+          "type": "challenge"
+        },
+        {
+          "id": "y10g_ex16_review",
+          "title": "Unit 7 Review: High-Scores Leaderboard & Rank Search",
+          "instructions": "Manage a leaderboard of players and scores.\nFunctions:\n(1) add_player(name, score)\n(2) sort_leaderboard_descending() using Bubble Sort\n(3) find_rank_by_score(score) using Binary Search\n(4) display_top_5() with medals.",
+          "initialCode": "# Unit 7 Comprehensive Review: Leaderboard Manager\nleaderboard = [\n    [\"Alice\", 850],\n    [\"Bob\", 620],\n    [\"Charlie\", 940],\n    [\"David\", 410],\n    [\"Emma\", 780]\n]\n# TODO: sort, search, and display top 5\n",
+          "type": "challenge"
+        }
+      ],
+      "examQuestions": [
+        {
+          "id": "y10g_eq1",
+          "title": "Exam Question: Pasta Shapes List & Menu Subprograms (Q06 Style)",
+          "questionText": "Amend Q06.py: complete getChoice() menu input, complete getShape(list) picking random index, complete addShape(list) appending string, and manage loop until option 4. [15 marks]",
+          "initialCode": "# -------------------------------------------------------------------\n# Import libraries\n# -------------------------------------------------------------------\nimport random\n\n# -------------------------------------------------------------------\n# Constants\n# -------------------------------------------------------------------\nGET = 1\nADD = 2\nSHOW = 3\nEXIT = 4\n\n# -------------------------------------------------------------------\n# Global variables\n# -------------------------------------------------------------------\npastaShapes = [\"Bigoli\", \"Strozzapreti\", \"Trofie\", \"Gigli\", \"Chitarra\",\n               \"Penne\", \"Orecchiette\", \"Tagliatelle\", \"Chonchiglie\",\n               \"Fusilli\"]\n\nshape = \"\"\nchoice = 0\n\n# -------------------------------------------------------------------\n# Subprograms\n# -------------------------------------------------------------------\n# Get a menu item from the user\ndef getChoice ():\n    print (\"1 - get a shape\")\n    print (\"2 - add a shape\")\n    print (\"3 - show the shapes\")\n    print (\"4 - exit program\")\n    # =====> Write your code here\n\n# Display all the shapes\ndef showShapes (pTable):\n    for pasta in pTable:\n        print (pasta)\n\n# Get a random shape\ndef getShape (pTable):\n    # =====> Write your code here\n    pass\n\n# Add a shape\ndef addShape (pTable):\n    # =====> Write your code here\n    pass\n\n# -------------------------------------------------------------------\n# Main program\n# -------------------------------------------------------------------\nchoice = getChoice ()\n# =====> Complete main loop and dispatch logic\n",
+          "maxMarks": 15,
+          "markScheme": [
+            "2 marks for getChoice return value",
+            "3 marks for random index pick with getShape",
+            "3 marks for list append in addShape",
+            "4 marks for loop dispatch logic",
+            "3 marks for error handling on invalid choice"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "y10h",
+      "lessonNumber": "Lessons 25\u201328",
+      "title": "Saving Data (File Handling) & Year 10 Capstone Project",
+      "timePlan": "Y10 Wks 31\u201333",
+      "targets": [
+        "Open, read ('r'), write ('w'), and append ('a') data to permanent text files",
+        "Parse and generate CSV (Comma-Separated Values) records with .split(',')",
+        "Manage file streams safely and close all open handles properly",
+        "Integrate subroutines, lists, validation, and file persistence into unified software",
+        "Complete the Year 10 GCSE Mini-Project Tournament Management System"
+      ],
+      "exercises": [
+        {
+          "id": "y10h_ex1",
+          "title": "Passing Lists to Functions",
+          "instructions": "Write a function find_highest(scores) that iterates through a list parameter and returns the maximum value. Test with test_scores = [45, 88, 72, 95, 63].",
+          "initialCode": "# Passing Lists to Functions\ndef find_highest(scores):\n    # TODO: return max value\n    pass\n\ntest_scores = [45, 88, 72, 95, 63]\nprint(\"Highest:\", find_highest(test_scores))\n",
+          "type": "lesson"
+        },
+        {
+          "id": "y10h_ex2",
+          "title": "Filtering Lists in Functions",
+          "instructions": "Write get_evens(numbers) that takes a list and returns a new list containing only the even numbers.",
+          "initialCode": "# List Filtering\ndef get_evens(numbers):\n    # TODO: return evens list\n    pass\n\nprint(\"Evens:\", get_evens([1, 2, 3, 4, 5, 6]))\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10h_ex3",
+          "title": "Writing and Reading Text Files ('w' and 'r')",
+          "instructions": "Write 3 lines of notes to 'notes.txt' using write mode ('w'). Close the file, then open it in read mode ('r') and print its contents.",
+          "initialCode": "# Basic File I/O\n# TODO: write to 'notes.txt' and close\n# TODO: read from 'notes.txt', print, and close\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10h_ex4",
+          "title": "Appending to Log Files ('a' Mode)",
+          "instructions": "Open 'log.txt' in append mode ('a') so existing data is preserved. Prompt for a log message and write it with a newline '\\n'.",
+          "initialCode": "# Appending to Files\nevent = input(\"Enter log message: \")\n# TODO: open in 'a' mode, write event + '\\n', close\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10h_ex5",
+          "title": "Parsing CSV Records with .split(',')",
+          "instructions": "Given record = 'Alice,85,Pass', split by comma, cast the score to integer, and print a formatted summary.",
+          "initialCode": "# CSV Parsing\nrecord = \"Alice,85,Pass\"\n# TODO: split record and display fields\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10h_ex6",
+          "title": "Counting Non-Blank File Lines",
+          "instructions": "Read a multi-line text file, count how many lines contain non-whitespace text, and calculate total character count.",
+          "initialCode": "# File Line Counter\n# TODO: read 'data.txt' and count non-blank lines\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10h_ex7",
+          "title": "CSV Gradebook & Average Score Calculator",
+          "instructions": "Simulate reading a CSV gradebook: 'Alice,88\\nBob,74\\nCharlie,95\\nDavid,62'. Calculate total students, class average, and top student name.",
+          "initialCode": "# CSV Gradebook Analyzer\ncsv_data = \"\"\"Alice,88\\nBob,74\\nCharlie,95\\nDavid,62\"\"\"\n# TODO: parse CSV lines, compute stats, output summary\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10h_ex8",
+          "title": "File-Backed User Authentication Store",
+          "instructions": "Implement: (1) register_user(user, pwd) -> appends 'user,pwd\\n' to 'users.txt', (2) login_user(user, pwd) -> reads 'users.txt' and returns True if match found.",
+          "initialCode": "# User Authentication File Store\ndef register_user(user, pwd): pass\ndef login_user(user, pwd): pass\n\n# TODO: test registration and login\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10h_ex9",
+          "title": "Web Server Access Log Status Counter",
+          "instructions": "Given server log lines, parse HTTP response status codes (200, 404, 500) and count the frequency of each error type.",
+          "initialCode": "# Log Status Counter\nlogs = \"\"\"192.168.1.1 - 200\\n10.0.0.4 - 404\\n172.16.0.2 - 200\\n192.168.1.5 - 500\"\"\"\n# TODO: count status code occurrences\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10h_ex10",
+          "title": "Inventory Stock File Manager (Updating CSV in place)",
+          "instructions": "Manage store inventory in 'stock.csv' ('Item,Price,Quantity'). Write a function update_quantity(item_name, delta_qty) that reads the file, updates the item's count, and writes back the updated records.",
+          "initialCode": "# Inventory File Updater\ndef update_quantity(item_name, delta_qty):\n    # TODO: parse, update count, and save\n    pass\n",
+          "type": "exercise"
+        },
+        {
+          "id": "y10h_ex11_challenge",
+          "title": "Challenge: Student Marksheet File Manager",
+          "instructions": "Build a menu-driven file system: (1) Add student record to 'scores.txt', (2) View all saved records, (3) Calculate and display class average and highest mark.",
+          "initialCode": "# Challenge: Marksheet System\n# TODO: implement file-backed menu system\n",
+          "type": "challenge"
+        },
+        {
+          "id": "y10h_ex12_ninja",
+          "title": "Ninja Extension: JSON Data Serialization with json.dump/load",
+          "instructions": "In modern software development, structured data is stored as JSON.\nWrite functions save_game(state_dict, filename) using json.dump(), and load_game(filename) returning the dictionary using json.load().",
+          "initialCode": "# Ninja Extension: JSON Persistence\nimport json\n\ndef save_game(state, filename=\"save.json\"):\n    # TODO: write dictionary as json\n    pass\n\ndef load_game(filename=\"save.json\"):\n    # TODO: read and return json dictionary\n    pass\n",
+          "type": "challenge"
+        },
+        {
+          "id": "y10h_ex13_review",
+          "title": "Unit 8 Capstone: Year 10 GCSE Mini-Project \u2014 Tournament Manager",
+          "instructions": "Build the grand end-of-year Tournament Management System:\n1. Modular subroutines (display_menu, add_team, record_score, sort_teams, save_results)\n2. Lists for team rosters and scores\n3. Validation loops for score entry (0-100)\n4. Bubble Sort to rank teams by points\n5. Binary Search to look up a team's final rank\n6. File I/O writing standings to 'tournament_results.txt'.",
+          "initialCode": "# Year 10 Grand Capstone: Tournament Manager\n# TODO: assemble complete tournament management suite with file persistence\n",
+          "type": "challenge"
+        }
+      ],
+      "examQuestions": [
+        {
+          "id": "y10h_eq1",
+          "title": "Exam Question: Student Scores File Manager & Subroutines (Exam Spec Style)",
+          "questionText": "Amend Q_FileManager.py: complete loadScores(file) reading integer list, complete calcStats(list) returning average and maximum, complete writeSummary(file, avg, max) writing results in 8 columns using explicit open() and close() operations. [15 marks]",
+          "initialCode": "# -------------------------------------------------------------------\n# Subprograms\n# -------------------------------------------------------------------\ndef loadScores (pFilename):\n    scores = []\n    # =====> Open file in read mode ('r')\n    # =====> Read lines, strip line breaks, cast to int and append to scores\n    # =====> Close file and return scores\n    return scores\n\ndef calcStats (pList):\n    avgScore = 0.0\n    maxScore = 0\n    # =====> Calculate average and find highest score\n    return avgScore, maxScore\n\ndef writeSummary (pFilename, pAvg, pHigh):\n    # =====> Open file in write mode ('w')\n    # =====> Write formatted summary in 8 columns\n    # =====> Close file\n    pass\n\n# -------------------------------------------------------------------\n# Main program\n# -------------------------------------------------------------------\n# =====> Complete main execution sequence: load data, compute metrics, export summary\n",
+          "maxMarks": 15,
+          "markScheme": [
+            "3 marks for file reading, line casting, and closing file correctly",
+            "4 marks for average and maximum calculations",
+            "3 marks for opening in 'w' mode, formatting string {:8.2f}, and writing output",
+            "2 marks for explicit .close() calls on all file streams",
+            "3 marks for overall pipeline orchestration"
+          ]
+        }
+      ]
+    }
+  ],
+  "timePlan": [
+    {
+      "wk": "1\u20133",
+      "unit": "Python Introduction, Variables, Input/Output & Arithmetic",
+      "target": "Master IDEs, variables, constants, type casting (int, float), arithmetic operators (// and %), and I/O formatting.",
+      "checkpoint": "Bill Calculator (y10a_eq1)"
+    },
+    {
+      "wk": "4\u20137",
+      "unit": "Selection \u2014 Making Decisions in Code & Flowcharts",
+      "target": "Implement if/elif/else, comparison operators, compound logic (AND/OR/NOT), nested decisions, and flowchart mapping.",
+      "checkpoint": "Item Purchase Calculator (y10b_eq1)"
+    },
+    {
+      "wk": "8\u201310",
+      "unit": "Iteration \u2014 Repeating Code with Count & Condition Loops",
+      "target": "Use for loops with range(), while loops, accumulators, running totals, binary conversions, and nested grid patterns.",
+      "checkpoint": "Rocket Launch Countdown Loop (y10c_eq1)"
+    },
+    {
+      "wk": "11\u201312",
+      "unit": "Validation & Defensive Programming",
+      "target": "Build defensive loops enforcing range, length, presence, format (.isdigit), try-except parsing, and IP checks.",
+      "checkpoint": "Prism Volume and Input Validation (y10d_eq1)"
+    },
+    {
+      "wk": "13\u201320",
+      "unit": "Strings \u2014 Slicing, Methods & Cryptography (7 Weeks Extended)",
+      "target": "Master string slicing, string methods (.upper, .strip, .replace, .split), ASCII codes (ord/chr), Caesar ciphers, and mock exams.",
+      "checkpoint": "Student ID Formatter & String Slicer (y10e_eq1)"
+    },
+    {
+      "wk": "21\u201322",
+      "unit": "Functions & Structured Programming",
+      "target": "Decompose programs using def, pass parameters, return values, manage local/global scope, and design modular architectures.",
+      "checkpoint": "Bus Fare Calculator Subroutines (y10f_eq1)"
+    },
+    {
+      "wk": "23\u201330",
+      "unit": "Lists, Data Structures & Searching/Sorting Algorithms (8 Weeks Extended)",
+      "target": "Manipulate 1D/2D lists (.append, .pop, .insert), implement Linear & Binary Search, program Bubble Sort, and sit summer exams.",
+      "checkpoint": "Pasta Shapes List & Menu Subprograms (y10g_eq1)"
+    },
+    {
+      "wk": "31\u201333",
+      "unit": "Saving Data (File Handling) & Year 10 Capstone Project",
+      "target": "Persist data with text files ('w', 'r', 'a'), parse CSV records, and build the Year 10 Tournament Manager Capstone.",
+      "checkpoint": "Student Scores File Manager & Subroutines (y10h_eq1)"
+    }
+  ],
+  "exportedAt": 1788095747041,
+  "schoolId": "downe-house-school"
+}

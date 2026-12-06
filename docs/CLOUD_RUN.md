@@ -1,0 +1,59 @@
+# Putting ByteShaw on Cloud Run (London)
+
+ByteShaw runs as one Cloud Run service in **`europe-west2` (London)**: the Express server serves the built site and the
+API. Firestore (`byteshaw`) and the uploads bucket (`byteshaw-site-uploads`) are already in London.
+
+Run these commands from the `byteshaw` folder. Every command names `--project byteshaw-site`, because
+gcloud's default project on this computer is a different one.
+
+## 1. Once: a service account for the site
+
+On Cloud Run the server signs in as this account, so **no key file is uploaded**.
+
+```
+gcloud iam service-accounts create byteshaw-run --display-name "ByteShaw (Cloud Run)" --project byteshaw-site
+gcloud projects add-iam-policy-binding byteshaw-site --member serviceAccount:byteshaw-run@byteshaw-site.iam.gserviceaccount.com --role roles/datastore.user
+gcloud storage buckets add-iam-policy-binding gs://byteshaw-site-uploads --member serviceAccount:byteshaw-run@byteshaw-site.iam.gserviceaccount.com --role roles/storage.objectAdmin
+```
+
+When the AI route is added (Vertex AI in an EU region), also give it `roles/aiplatform.user`.
+
+## 2. Each time: deploy
+
+```
+gcloud run deploy byteshaw --source . --region europe-west2 --project byteshaw-site --service-account byteshaw-run@byteshaw-site.iam.gserviceaccount.com --allow-unauthenticated --memory 1Gi --max-instances 3 --set-env-vars FIREBASE_PROJECT_ID=byteshaw-site,FIRESTORE_DATABASE_ID=byteshaw,STORAGE_BUCKET=byteshaw-site-uploads
+```
+
+- `--source .` builds the `Dockerfile` with Cloud Build and keeps the image in Artifact Registry in europe-west2.
+  The first time, gcloud asks to enable the Cloud Run, Cloud Build and Artifact Registry APIs: answer yes.
+- The browser's Firebase settings come from `.env.production`. They are public, so they are safe to commit.
+  `.env` and keys are never sent.
+- `ADMIN_EMAILS` isn't needed: admins are the accounts whose `users/{uid}` document has the `admin` role.
+  To add one with an env var instead, add `,ADMIN_EMAILS=you@example.com` to `--set-env-vars`.
+- `--max-instances 3` caps the cost. With no minimum, the first visit after a quiet spell takes a few seconds.
+  Adding `--min-instances 1` removes that wait but costs more.
+
+The command prints the address, such as `https://byteshaw-xxxxx-nw.a.run.app`.
+
+## 3. Once: allow sign-in on the new address
+
+Go to Firebase console → *Authentication* → *Settings* → *Authorised domains* and add the `run.app` address,
+and later your own domain. Without this, admin sign-in fails on the live site.
+
+## 4. Your own domain (e.g. byteshaw.co.uk)
+
+Cloud Run's simple "domain mapping" feature isn't offered in europe-west2. There are two ways to do it instead:
+
+- **Firebase Hosting in front** (cheap): a `firebase.json` `hosting` rewrite of `**` to the Cloud Run service
+  `byteshaw` in `europe-west2`. Firebase Hosting is a global CDN, so pages pass through it, but nothing is stored
+  except cached public files.
+- **A global external Application Load Balancer** with a serverless network endpoint group pointing at the service.
+  This costs roughly £15–20 a month.
+
+Either way, the server and all data stay in London.
+
+## Checking it
+
+- Logs: Cloud Run → `byteshaw` → *Logs*. The `_Default` sink sends them to the London log bucket `byteshaw-london`.
+- A healthy start logs `[Firebase Admin] Project byteshaw-site, Firestore database "byteshaw"` and
+  `[Storage] Uploads go to bucket "byteshaw-site-uploads"`.

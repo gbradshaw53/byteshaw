@@ -1,0 +1,19 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+!.env.production
+
+# Firebase service-account keys - never commit
+*service-account*.json
+*-firebase-adminsdk-*.json
+
+# Local emulator data (npm run dev:local)
+/local-data/
+
+# Read-only export of Downe House's curriculum from Compshaw (import input; not ours to publish)
+/.v7-export/

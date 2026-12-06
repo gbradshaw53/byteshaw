@@ -1,0 +1,107 @@
+import { BLOCK_FIELDS, BLOCK_TYPES, MAX_CODE_FILES, isValidCodeFileName, type CurriculumBlock } from '../../src/content/types';
+
+const MAX_BLOCKS = 200;
+/** Firestore documents are capped at 1 MiB; leave room for the page fields. */
+const MAX_PAGE_BYTES = 900 * 1024;
+
+export class ValidationError extends Error {}
+
+function cleanText(value: unknown, max: number): string {
+  return typeof value === 'string' ? value.slice(0, max) : '';
+}
+
+export function cleanTitle(value: unknown): string {
+  return cleanText(value, 160).trim();
+}
+
+export function cleanSummary(value: unknown): string {
+  return cleanText(value, 400).trim();
+}
+
+export function cleanSection(value: unknown): string {
+  return cleanText(value, 100).trim();
+}
+
+/** HTML widget files: a plain { name: text } map with safe names. */
+function cleanCodeFiles(value: unknown, widget: number): Record<string, string> | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== 'object' || Array.isArray(value)) throw new ValidationError(`Widget ${widget} has invalid files.`);
+  const entries = Object.entries(value as Record<string, unknown>);
+  if (entries.length > MAX_CODE_FILES) throw new ValidationError(`Widget ${widget} has more than ${MAX_CODE_FILES} files.`);
+  const out: Record<string, string> = {};
+  for (const [name, text] of entries) {
+    if (!isValidCodeFileName(name) || typeof text !== 'string') {
+      throw new ValidationError(`Widget ${widget} has a file with an invalid name ("${name.slice(0, 60)}").`);
+    }
+    out[name] = text;
+  }
+  return entries.length ? out : undefined;
+}
+
+/** HTML widget uploads: { filename, url, size, contentType } pointing into /uploads/widgets/. */
+function cleanAssets(value: unknown, widget: number): CurriculumBlock['htmlImages'] {
+  if (value === undefined || value === null) return undefined;
+  if (!Array.isArray(value) || value.length > 1000) throw new ValidationError(`Widget ${widget} has an invalid file list.`);
+  const out = value.map((raw) => {
+    const a = (raw ?? {}) as Record<string, unknown>;
+    const filename = typeof a.filename === 'string' ? a.filename : '';
+    const url = typeof a.url === 'string' ? a.url : '';
+    if (!isValidCodeFileName(filename) || !/^\/uploads\/widgets\/[^?#]+$/.test(url) || url.includes('..')) {
+      throw new ValidationError(`Widget ${widget} has an invalid uploaded file ("${filename.slice(0, 60)}").`);
+    }
+    return {
+      filename,
+      url,
+      ...(typeof a.size === 'number' ? { size: a.size } : {}),
+      ...(typeof a.contentType === 'string' ? { contentType: a.contentType.slice(0, 100) } : {}),
+    };
+  });
+  return out.length ? out : undefined;
+}
+
+/** Keeps only known widget types and fields; throws if the page is too big. */
+export function cleanBlocks(input: unknown): CurriculumBlock[] {
+  if (!Array.isArray(input)) throw new ValidationError('blocks must be a list.');
+  if (input.length > MAX_BLOCKS) throw new ValidationError(`A page can have at most ${MAX_BLOCKS} widgets.`);
+  const seen = new Set<string>();
+  const blocks = input.map((raw, i) => {
+    if (!raw || typeof raw !== 'object') throw new ValidationError(`Widget ${i + 1} is not valid.`);
+    const b = raw as Record<string, unknown>;
+    if (typeof b.type !== 'string' || !(BLOCK_TYPES as readonly string[]).includes(b.type)) {
+      throw new ValidationError(`Widget ${i + 1} has an unknown type.`);
+    }
+    const id = cleanText(b.id, 80);
+    if (!id || seen.has(id)) throw new ValidationError(`Widget ${i + 1} has a missing or repeated id.`);
+    seen.add(id);
+    const out: Record<string, unknown> = {};
+    for (const key of BLOCK_FIELDS) if (b[key] !== undefined) out[key] = b[key];
+    out.id = id;
+    out.title = cleanText(b.title, 200);
+    out.content = cleanText(b.content, 100_000);
+    out.locked = b.locked === true;
+    const codeFiles = cleanCodeFiles(b.codeFiles, i + 1);
+    if (codeFiles) out.codeFiles = codeFiles;
+    else delete out.codeFiles;
+    const assets = cleanAssets(b.htmlImages, i + 1);
+    if (assets) out.htmlImages = assets;
+    else delete out.htmlImages;
+    return out as unknown as CurriculumBlock;
+  });
+  const size = Buffer.byteLength(JSON.stringify(blocks), 'utf8');
+  if (size > MAX_PAGE_BYTES) {
+    throw new ValidationError(`This page is too large to save (${Math.round(size / 1024)} KB, limit 900 KB). Split it into two pages.`);
+  }
+  return blocks;
+}
+
+/** Turns a title into a URL-safe slug, e.g. "Binary & Hex!" -> "binary-hex". */
+export function slugify(title: string): string {
+  const slug = title
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+  return slug || 'page';
+}

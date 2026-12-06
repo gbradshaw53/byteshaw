@@ -1,0 +1,70 @@
+import { useCallback } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { isStage, type Page } from '../content/types';
+import { STAGES } from '../data/stages';
+import { usePage, useStagePages } from '../hooks/usePages';
+import { usePageDraft } from '../hooks/usePageDraft';
+import { useAdmin } from '../admin/AdminContext';
+import StageSidebar from '../components/learn/StageSidebar';
+import StorageNotice from '../components/learn/StorageNotice';
+import { BlockEditor, BlockView } from '../components/learn/BlockList';
+import PageEditorBar from '../components/admin/PageEditorBar';
+import NotFoundPage from './NotFoundPage';
+import { ThemedArea } from '../components/theme/ThemedArea';
+
+export default function LessonPage() {
+  const { stage = '', slug = '' } = useParams();
+  if (!isStage(stage)) return <NotFoundPage />;
+  return <Lesson key={`${stage}/${slug}`} stage={stage} slug={slug} />;
+}
+
+function Lesson({ stage, slug }: { stage: Parameters<typeof usePage>[0]; slug: string }) {
+  const { adminMode } = useAdmin();
+  const page = usePage(stage, slug);
+  const list = useStagePages(stage);
+  const { setData: setPage } = page;
+  const { reload: reloadList } = list;
+
+  const onSaved = useCallback(
+    (saved: Page) => {
+      setPage(saved);
+      reloadList();
+    },
+    [setPage, reloadList],
+  );
+  const draft = usePageDraft(page.data, onSaved);
+  const info = STAGES.find((s) => s.id === stage)!;
+  const shown = adminMode ? draft.draft : page.data;
+
+  return (
+    <ThemedArea theme={shown?.theme}>
+    <section className="section pt-8">
+      <div className="wrap grid items-start gap-7 lg:grid-cols-[250px_minmax(0,1fr)]">
+        <div className="order-2 lg:order-1">
+          <StageSidebar stage={stage} pages={list.data} />
+        </div>
+        <article className="order-1 min-w-0 lg:order-2">
+          <nav aria-label="Breadcrumb" className="mb-3 text-sm text-muted">
+            <Link to={`/learn/${stage}`} className="hover:text-ink">{info.tabLabel}</Link>
+            {shown && <> › <span className="text-ink">{shown.title}</span></>}
+          </nav>
+
+          {page.loading && !page.data && <p className="text-muted">Loading…</p>}
+          {page.error && <StorageNotice error={page.error} onRetry={page.reload} />}
+
+          {shown && (
+            <>
+              {adminMode && <PageEditorBar draft={draft} />}
+              <header className="mb-7">
+                <h1 className="mt-0 mb-2 text-[clamp(30px,4vw,44px)] leading-[1.05] tracking-tight">{shown.title || 'Untitled page'}</h1>
+                {shown.summary && <p className="m-0 text-lg text-muted">{shown.summary}</p>}
+              </header>
+              {adminMode ? <BlockEditor draft={draft} /> : <BlockView blocks={shown.blocks} layout={shown.layout} />}
+            </>
+          )}
+        </article>
+      </div>
+    </section>
+    </ThemedArea>
+  );
+}

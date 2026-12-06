@@ -1,0 +1,10 @@
+rules_version = '2';
+// ByteShaw's files are read and written only by its server (Admin SDK), which
+// serves them at /uploads/... Browsers get no direct access.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,256 @@
+/**
+ * Content model shared by the browser and the server (server/ imports this
+ * file too). A page is a list of blocks ("widgets"). Block fields follow
+ * CompshawV7's CurriculumBlock names (content, youtubeId, quizData,
+ * dictionaryData, webLinks, binaryConverterData, ...) so V7 widgets can be
+ * ported across without reshaping their data.
+ */
+
+export const STAGE_IDS = ['ks3', 'gcse', 'alevel'] as const;
+export type StageKey = (typeof STAGE_IDS)[number];
+
+import type { PageCard } from './pageCard';
+import type { PageTheme } from './pageTheme';
+
+export const BLOCK_TYPES = [
+  'text',
+  'image',
+  'youtube',
+  'divider',
+  'callout',
+  'quiz',
+  'code',
+  'dictionary',
+  'links',
+  'bubble_sort',
+  'binary_converter',
+  'logic_gate_builder',
+  'html',
+  'block_coding_intro',
+  'space_platform_jump',
+  'hero',
+  'spotlight',
+  'activities',
+  'resources',
+  'card_container',
+  'computational_thinking',
+  'ai',
+  'recursion',
+  'py_basics',
+  'gcse_python',
+] as const;
+export type BlockType = (typeof BLOCK_TYPES)[number];
+
+export interface QuizQuestion {
+  id: string;
+  question: string;
+  options: string[];
+  correctAnswer: number;
+  explanation: string;
+}
+
+export interface QuizData {
+  title: string;
+  questions: QuizQuestion[];
+}
+
+export interface DictionaryTerm {
+  id: string;
+  term: string;
+  definition: string;
+  category?: string;
+}
+
+export interface DictionaryData {
+  title: string;
+  description: string;
+  terms: DictionaryTerm[];
+}
+
+export interface WebLinkItem {
+  id: string;
+  title: string;
+  url: string;
+  description: string;
+  badge: string;
+}
+
+export type CodeLanguage = 'python' | 'csharp' | 'pseudo';
+
+export interface CodeData {
+  language: CodeLanguage;
+  code: string;
+  /** Shown when the reader presses Run (ByteShaw doesn't execute code). */
+  output: string;
+  fileName?: string;
+}
+
+export interface ImageData {
+  url: string;
+  alt: string;
+  caption?: string;
+}
+
+export interface CalloutData {
+  tone: 'info' | 'tip' | 'warning' | 'exam';
+}
+
+export interface BubbleSortData {
+  title: string;
+  values?: number[];
+}
+
+export interface BinaryConverterData {
+  title?: string;
+  bitWidth: 8 | 16;
+  bits: boolean[];
+}
+
+export interface LogicGateBuilderData {
+  title?: string;
+  gate: 'AND' | 'OR' | 'NOT' | 'XOR' | 'NAND' | 'NOR' | 'XNOR';
+  inputCount: number;
+}
+
+export interface HtmlAppData {
+  html?: string;
+  /** Frame height in pixels. */
+  height?: number;
+  /** Readers get the full-window view straight away (like V7's "Open full screen by default"). */
+  defaultFullWindow?: boolean;
+  /** Storage folder for this widget's uploaded files, e.g. "widgets/<id>" (served at /uploads/widgets/<id>/). */
+  assetFolder?: string;
+}
+
+/** V7 "Tech spotlight" banner. imageTopic picks the colour (cyber_security, computer_network, artificial_intelligence, quantum_physics). */
+export interface SpotlightData {
+  title: string;
+  techTag: string;
+  description: string;
+  imageTopic: string;
+  activityIdea: string;
+}
+
+/** V7 checklist of activities; points are shown as a target, not recorded. */
+export interface ActivityItem {
+  id: string;
+  text: string;
+  points: number;
+}
+export interface ActivityData {
+  title: string;
+  items: ActivityItem[];
+}
+
+/** V7 resource link: type is video, website, pdf, document or other. */
+export interface ResourceItem {
+  id: string;
+  title: string;
+  type: string;
+  url: string;
+  description: string;
+}
+
+/** Lesson cards (V7's card container), each linking to a ByteShaw page, grouped into units. */
+export interface CardContainerData {
+  units: { id: string; name: string }[];
+  cards: { id: string; title: string; summary?: string; href: string; unitId?: string; /** Small picture (a /thumbs/ address). */ picture?: string }[];
+}
+
+/** A file of an HTML widget kept in file storage (V7's htmlImages entries). */
+export interface HtmlAsset {
+  /** Path relative to the widget's folder, as the HTML refers to it, e.g. "img/logo.png". */
+  filename: string;
+  /** Where it's served, e.g. "/uploads/widgets/<id>/img/logo.png". */
+  url: string;
+  size?: number;
+  contentType?: string;
+}
+
+export interface CurriculumBlock {
+  id: string;
+  type: BlockType;
+  title: string;
+  /** Markdown text (text and callout widgets). */
+  content: string;
+  /** A locked widget can't be deleted until it's unlocked (enforced by the server too). */
+  locked?: boolean;
+  imageData?: ImageData;
+  youtubeId?: string;
+  calloutData?: CalloutData;
+  quizData?: QuizData;
+  codeData?: CodeData;
+  dictionaryData?: DictionaryData;
+  webLinks?: WebLinkItem[];
+  bubbleSortData?: BubbleSortData;
+  binaryConverterData?: BinaryConverterData;
+  logicGateBuilderData?: LogicGateBuilderData;
+  htmlAppData?: HtmlAppData;
+  /** HTML widget: extra files by name (style.css, script.js, logo.png as a data: URL…). index.html is htmlAppData.html. */
+  codeFiles?: Record<string, string>;
+  /** HTML widget: uploaded files (pictures, sound, fonts…) in file storage. */
+  htmlImages?: HtmlAsset[];
+  spotlight?: SpotlightData;
+  activities?: ActivityData;
+  resources?: ResourceItem[];
+  cardContainerData?: CardContainerData;
+  /** GCSE Python Milestone Labs: a school's own units and time plan (V7's gcse_python config); default units when absent. */
+  gcsePythonData?: { milestones?: unknown[]; timePlan?: unknown[] };
+}
+
+/** HTML widget extra files: at most this many, named like "style.css" or "images/logo.png". */
+export const MAX_CODE_FILES = 60;
+export const CODE_FILE_NAME = /^(?:[A-Za-z0-9_][A-Za-z0-9 _.-]*\/)*[A-Za-z0-9_][A-Za-z0-9 _.-]*$/;
+
+export function isValidCodeFileName(name: string): boolean {
+  return name.length <= 120 && name !== 'index.html' && CODE_FILE_NAME.test(name);
+}
+
+/** Every block field the server keeps; anything else sent is dropped. */
+export const BLOCK_FIELDS: (keyof CurriculumBlock)[] = [
+  'id', 'type', 'title', 'content', 'locked', 'imageData', 'youtubeId', 'calloutData', 'quizData', 'codeData',
+  'dictionaryData', 'webLinks', 'bubbleSortData', 'binaryConverterData', 'logicGateBuilderData', 'htmlAppData',
+  'codeFiles', 'htmlImages', 'spotlight', 'activities', 'resources', 'cardContainerData', 'gcsePythonData',
+];
+
+export interface PageSummary {
+  id: string;
+  stage: StageKey;
+  slug: string;
+  title: string;
+  summary: string;
+  /** Heading the page is listed under on its stage, e.g. "Year 7: Digital Citizens" (V7's year group). */
+  section?: string;
+  /** Not listed on the stage page or sidebar: reached from a lesson-card widget instead (e.g. one lesson of a series). */
+  unlisted?: boolean;
+  /** Picture and counts for the page's card on its stage (see pageCard.ts). */
+  card?: PageCard;
+  order: number;
+  updatedAt?: string;
+}
+
+/** Pages listed under their section headings, keeping page order. */
+export function groupBySection<T extends { section?: string }>(pages: T[]): { section: string; pages: T[] }[] {
+  const groups: { section: string; pages: T[] }[] = [];
+  for (const p of pages) {
+    const section = p.section || '';
+    const last = groups[groups.length - 1];
+    if (last && last.section === section) last.pages.push(p);
+    else groups.push({ section, pages: [p] });
+  }
+  return groups;
+}
+
+export interface Page extends PageSummary {
+  blocks: CurriculumBlock[];
+  /** How readers see the widgets: as icon tiles that open when clicked (the default, like CompshawV7), or all at full size. */
+  layout?: PageLayout;
+  /** The page's theme (background, moving emoji, fonts, panel look), like CompshawV7's page themes. */
+  theme?: PageTheme;
+}
+
+export type PageLayout = 'icons' | 'full';
+
+export function isStage(value: unknown): value is StageKey {
+  return typeof value === 'string' && (STAGE_IDS as readonly string[]).includes(value);
+}

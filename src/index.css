@@ -1,0 +1,227 @@
+@import "tailwindcss";
+
+/*
+ * `dark:` follows the device setting, except inside a widget that picks its
+ * own theme with a `.light` or `.dark` wrapper (the apps ported from V7 do).
+ */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:not(:where(.light, .light *)) {
+      @slot;
+    }
+  }
+  &:where(.dark, .dark *) {
+    @slot;
+  }
+}
+
+/*
+ * ByteShaw theme. These @theme tokens are the Tailwind config (Tailwind 4 is
+ * CSS-first): `bg-navy`, `text-teal`, `border-line`, `font-mono` and so on.
+ * Dark mode follows the device setting: the tokens that change are
+ * redefined in the prefers-color-scheme block below, so components never
+ * need `dark:` variants for these colours.
+ */
+@theme {
+  --font-sans: 'Nunito', ui-rounded, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --color-navy: #0f2342;
+  --color-navy2: #162f57;
+  --color-teal: #0e8a7b;
+  --color-teal-dark: #0a6b5e;
+  --color-amber: #e9a426;
+  --color-amber-soft: #fdf0d3;
+  --color-amber-ink: #8a5f00;
+  --color-coral: #e85d3f;
+  --color-coral-soft: #fde8e2;
+  --color-gcse-soft: #e0f2ef;
+  --color-gcse-ink: #0a6b5e;
+  --color-correct: #e6f4f1;
+  --color-correct-ink: #0a4d43;
+
+  /* Warm "paper" neutrals: a classroom exercise book rather than an office. */
+  --color-page: #fffbf3;
+  --color-surface: #f8f1e4;
+  --color-surface2: #f1e7d5;
+  --color-ink: #1c2840;
+  --color-muted: #5c6475;
+  --color-line: #e7dcc8;
+  --color-card: #ffffff;
+  --color-dot: #eadfca;
+  --color-amber-dark: #b97c0c;
+  --color-sky: #2f7fd8;
+  --color-sky-soft: #e3effc;
+  --color-code: #0d1b31;
+  --color-code-line: #1d3358;
+  --color-on-navy: #c2cfe2;
+
+  --radius-card: 18px;
+
+  /* The mockup's two layout breakpoints (861px and 901px), in rem so Tailwind
+     orders them correctly against sm:/md:. Use `nav:` and `wide:`. */
+  --breakpoint-nav: 53.8125rem;
+  --breakpoint-wide: 56.3125rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-page: #0c182c;
+    --color-surface: #12233f;
+    --color-surface2: #182c4d;
+    --color-ink: #eef3f8;
+    --color-muted: #a9b8cc;
+    --color-line: #243656;
+    --color-card: #12233f;
+    --color-amber-soft: #2e2410;
+    --color-amber-ink: #f3c264;
+    --color-coral-soft: #331a14;
+    --color-gcse-soft: #12332e;
+    --color-gcse-ink: #5ee0cf;
+    --color-correct: #12332e;
+    --color-correct-ink: #9ff0e2;
+    --color-dot: #1a2c4a;
+    --color-sky-soft: #15305a;
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 84px;
+  }
+  body {
+    @apply bg-page text-ink font-sans antialiased;
+    line-height: 1.6;
+    /* Dotted exercise-book paper. */
+    background-image: radial-gradient(var(--color-dot) 1.2px, transparent 1.3px);
+    background-size: 24px 24px;
+  }
+  button {
+    cursor: pointer;
+    min-height: 44px;
+  }
+  h1, h2, h3, h4, h5 {
+    font-weight: 900;
+    letter-spacing: -0.01em;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-amber);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[1180px] px-5;
+  }
+  /* Chunky, pressable buttons (a raised edge that pushes down when clicked). */
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border-2 border-transparent px-5 py-3 text-[15px] font-extrabold transition-[transform,box-shadow,background-color];
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: none;
+  }
+  .btn-teal {
+    @apply bg-teal text-white hover:bg-teal-dark;
+    box-shadow: 0 4px 0 var(--color-teal-dark);
+  }
+  .btn-navy {
+    @apply bg-navy text-white;
+    box-shadow: 0 4px 0 #07142a;
+  }
+  .btn-amber {
+    @apply bg-amber text-[#1a1400] hover:brightness-105;
+    box-shadow: 0 4px 0 var(--color-amber-dark);
+  }
+  .btn-outline {
+    @apply border-line bg-card hover:bg-surface;
+    box-shadow: 0 3px 0 var(--color-line);
+  }
+  .chip {
+    @apply inline-block rounded-full border-2 border-line bg-card px-3 py-1.5 text-[13px] font-bold;
+  }
+  /* Section labels: a friendly coloured tag, not shouty spaced capitals. */
+  .kicker {
+    @apply inline-flex w-fit items-center gap-1.5 rounded-full bg-gcse-soft px-3 py-1 text-[13px] font-extrabold text-gcse-ink;
+  }
+  .section {
+    @apply py-14;
+  }
+}
+
+/* Prism syntax colours for the code lab (dark code panel). */
+.code-panel .token.comment { color: #7a8da6; }
+.code-panel .token.keyword,
+.code-panel .token.boolean { color: #ffcb6b; }
+.code-panel .token.string { color: #a8e07a; }
+.code-panel .token.function,
+.code-panel .token.builtin,
+.code-panel .token.class-name { color: #6fd3e7; }
+.code-panel .token.number { color: #ff9e7a; }
+.code-panel .token.operator,
+.code-panel .token.punctuation { color: #c8d5e6; }
+/* HTML, CSS and JavaScript tokens (HTML widget code editor). */
+.code-panel .token.tag,
+.code-panel .token.selector { color: #ff8fa3; }
+.code-panel .token.attr-name,
+.code-panel .token.property { color: #ffcb6b; }
+.code-panel .token.attr-value { color: #a8e07a; }
+.code-panel .token.doctype,
+.code-panel .token.prolog,
+.code-panel .token.cdata { color: #7a8da6; }
+.code-panel .token.entity,
+.code-panel .token.atrule { color: #c792ea; }
+.code-panel textarea { outline: none; caret-color: #f8fafc; }
+.code-panel textarea::selection { background: rgba(111, 211, 231, 0.35); }
+
+/* Robot Space Jump (block-coding game) animations, ported from CompshawV7.
+   --jump-dx / --jump-dy / --jump-height and the duration are set per hop. */
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+.animate-gentle-float { animation: gentleFloat 2.4s ease-in-out infinite; }
+
+@keyframes spaceJumpArc {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  35% { transform: translate(calc(var(--jump-dx, 0px) * 0.45), calc(var(--jump-dy, 0px) * 0.45 - var(--jump-height, 34px))) rotate(10deg) scale(1.12); }
+  100% { transform: translate(var(--jump-dx, 0px), var(--jump-dy, 0px)) rotate(0deg) scale(1); }
+}
+.animate-space-jump-arc {
+  animation-name: spaceJumpArc;
+  animation-timing-function: cubic-bezier(0.33, 0, 0.2, 1);
+  animation-fill-mode: both;
+}
+
+@keyframes spaceJumpThruster {
+  0% { transform: translateY(0) scale(1); opacity: 0.9; }
+  100% { transform: translateY(14px) scale(0.3); opacity: 0; }
+}
+.animate-space-jump-thruster { animation: spaceJumpThruster 0.35s ease-out forwards; }
+
+@keyframes spaceJumpDust {
+  0% { transform: scale(0.3); opacity: 0.7; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+.animate-space-jump-dust { animation: spaceJumpDust 0.4s ease-out forwards; }
+
+@keyframes spaceJumpFall {
+  0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+  100% { transform: translateY(70px) rotate(280deg) scale(0.4); opacity: 0; }
+}
+.animate-space-jump-fall { animation: spaceJumpFall 0.7s ease-in forwards; }
+
+@keyframes spaceJumpShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+.animate-space-jump-shake { animation: spaceJumpShake 0.4s ease-in-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-gentle-float, .animate-space-jump-shake { animation: none; }
+}
