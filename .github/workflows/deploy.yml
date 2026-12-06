@@ -1,0 +1,47 @@
+# Every push to main: check the code, then rebuild and redeploy ByteShaw on Cloud Run (London).
+# Signs in to Google with workload identity federation: no keys or passwords are stored in GitHub.
+# Google only accepts this repository's main branch (see docs/CLOUD_RUN.md).
+name: Deploy to Cloud Run
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One deploy at a time; a newer push waits for the one in progress.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Type check
+        run: |
+          npm ci
+          npm run lint
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/1040062440087/locations/global/workloadIdentityPools/github/providers/byteshaw-repo
+          service_account: github-deploy@byteshaw-site.iam.gserviceaccount.com
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      # Builds the Dockerfile with Cloud Build in europe-west2. Settings not named here
+      # (environment variables, service account, memory, limits) stay as they are.
+      - name: Deploy
+        run: gcloud run deploy byteshaw --source . --region europe-west2 --project byteshaw-site --quiet

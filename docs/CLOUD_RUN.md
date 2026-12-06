@@ -38,6 +38,19 @@ gcloud run deploy byteshaw --source . --region europe-west2 --project byteshaw-s
 
 The command prints the address, such as `https://byteshaw-xxxxx-nw.a.run.app`.
 
+## Automatic deploys from GitHub
+
+Every push to `main` on GitHub (`gbradshaw53/byteshaw`) runs `.github/workflows/deploy.yml`. It type-checks the
+code, then runs `gcloud run deploy byteshaw --source .` in europe-west2, keeping the service's settings. GitHub signs
+in to Google with workload identity federation, so no keys are stored in GitHub:
+
+- pool `github`, provider `byteshaw-repo`, which only accepts this repository's `main` branch;
+- service account `github-deploy`, which can deploy from source (`roles/run.sourceDeveloper`) and act as
+  `byteshaw-run` and the build account, and nothing else.
+
+Progress is shown in the repository's *Actions* tab. If a build fails, the site keeps the previous version.
+Firebase Hosting (`firebase.json`) is not part of it: after changing that, run `firebase deploy --only hosting --project byteshaw-site`.
+
 ## 3. Once: allow sign-in on the new address
 
 Go to Firebase console → *Authentication* → *Settings* → *Authorised domains* and add the `run.app` address,
