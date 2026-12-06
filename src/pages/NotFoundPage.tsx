@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export default function NotFoundPage() {
+  usePageTitle('Page not found');
   return (
     <section className="section">
       <div className="wrap max-w-[560px] text-center">

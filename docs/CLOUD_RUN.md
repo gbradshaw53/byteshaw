@@ -24,6 +24,9 @@ When the AI route is added (Vertex AI in an EU region), also give it `roles/aipl
 gcloud run deploy byteshaw --source . --region europe-west2 --project byteshaw-site --service-account byteshaw-run@byteshaw-site.iam.gserviceaccount.com --allow-unauthenticated --memory 1Gi --max-instances 3 --set-env-vars FIREBASE_PROJECT_ID=byteshaw-site,FIRESTORE_DATABASE_ID=byteshaw,STORAGE_BUCKET=byteshaw-site-uploads
 ```
 
+- Once the site has its own domain, add `,SITE_URL=https://your-domain` to `--set-env-vars`. Search engines,
+  `sitemap.xml` and link previews then always use that address, even when someone opens the `run.app` one.
+
 - `--source .` builds the `Dockerfile` with Cloud Build and keeps the image in Artifact Registry in europe-west2.
   The first time, gcloud asks to enable the Cloud Run, Cloud Build and Artifact Registry APIs: answer yes.
 - The browser's Firebase settings come from `.env.production`. They are public, so they are safe to commit.

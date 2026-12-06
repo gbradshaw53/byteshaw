@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import { isStage } from "../content/types";
 import { STAGES } from "../data/stages";
+import { usePageTitle } from "../hooks/usePageTitle";
 import { useStagePages } from "../hooks/usePages";
 import { useAdmin } from "../admin/AdminContext";
 import StagePageManager from "../components/admin/StagePageManager";
@@ -22,6 +23,7 @@ function StageContents({
   const { adminMode } = useAdmin();
   const info = STAGES.find((s) => s.id === stage)!;
   const pages = useStagePages(stage);
+  usePageTitle(`${info.tabLabel} Computer Science`);
 
   return (
     <>

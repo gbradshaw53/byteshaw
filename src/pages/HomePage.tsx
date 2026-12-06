@@ -1,3 +1,4 @@
+import { usePageTitle } from '../hooks/usePageTitle';
 import Hero from '../components/home/Hero';
 import StagesSection from '../components/home/StagesSection';
 import Journey from '../components/home/Journey';
@@ -8,6 +9,7 @@ import ResourcesAndTeachers from '../components/home/ResourcesAndTeachers';
 import Faq from '../components/home/Faq';
 
 export default function HomePage() {
+  usePageTitle();
   return (
     <>
       <Hero />

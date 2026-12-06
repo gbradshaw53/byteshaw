@@ -12,11 +12,19 @@ import { thumbRouter } from './server/routes/thumbRoutes';
 import { siteRouter } from './server/routes/siteRoutes';
 import { vendorFileFilter, vendorRouter } from './server/routes/vendorRoutes';
 import { initFirebaseAdmin } from './server/firebaseAdmin';
+import { injectMeta, metaFor, seoRouter, siteUrl } from './server/seo';
 import { initFileStorage } from './server/fileStorage';
 
 dotenv.config();
 initFirebaseAdmin();
 initFileStorage();
+
+/** index.html with this address's title, description and preview tags (server/seo.ts); 404 for no such page. */
+async function pageHtml(template: string, req: express.Request): Promise<{ html: string; status: number }> {
+  const base = siteUrl(req);
+  const meta = await metaFor(req.path, base);
+  return { html: injectMeta(template, meta, base, req.path), status: meta.notFound ? 404 : 200 };
+}
 
 async function startServer() {
   const app = express();
@@ -38,6 +46,7 @@ async function startServer() {
   // Small copies of pictures for widget icons.
   app.use(thumbRouter);
   app.use(vendorFileFilter, vendorRouter);
+  app.use(seoRouter);
 
   // Unknown /api/* calls get a JSON 404 instead of the SPA page.
   app.use('/api/*', (req, res) => {
@@ -53,17 +62,30 @@ async function startServer() {
     const vite = await createViteServer({
       // Own live-reload port, so it doesn't clash with Compshaw's (24678).
       server: { middlewareMode: true, hmr: process.env.DISABLE_HMR === 'true' ? false : { port: HMR_PORT } },
-      appType: 'spa',
+      appType: 'custom',
     });
     app.use(vite.middlewares);
+    app.get('*', async (req, res, next) => {
+      try {
+        const template = await vite.transformIndexHtml(req.originalUrl, fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf8'));
+        const page = await pageHtml(template, req);
+        res.status(page.status).type('html').send(page.html);
+      } catch (err) {
+        next(err);
+      }
+    });
   } else {
     const distPath = path.join(process.cwd(), 'dist');
+    const template = fs.readFileSync(path.join(distPath, 'index.html'), 'utf8');
     app.use(express.static(distPath, { maxAge: '7d', index: false }));
     app.get('*', (req, res) => {
       if (/\.(js|css|json|map|png|jpg|jpeg|gif|svg|webp|ico|woff2?|ttf)$/i.test(req.path)) {
         return res.status(404).type('text/plain').send('Asset not found');
       }
-      res.sendFile(path.join(distPath, 'index.html'));
+      pageHtml(template, req).then(
+        (page) => res.status(page.status).setHeader('Cache-Control', 'no-cache').type('html').send(page.html),
+        () => res.sendFile(path.join(distPath, 'index.html')),
+      );
     });
   }
 

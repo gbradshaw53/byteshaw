@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { isStage, type Page } from '../content/types';
 import { STAGES } from '../data/stages';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { usePage, useStagePages } from '../hooks/usePages';
 import { usePageDraft } from '../hooks/usePageDraft';
 import { useAdmin } from '../admin/AdminContext';
@@ -35,6 +36,7 @@ function Lesson({ stage, slug }: { stage: Parameters<typeof usePage>[0]; slug: s
   const draft = usePageDraft(page.data, onSaved);
   const info = STAGES.find((s) => s.id === stage)!;
   const shown = adminMode ? draft.draft : page.data;
+  usePageTitle(shown?.title ? `${shown.title} — ${info.tabLabel}` : page.error && !page.loading ? "Page not found" : info.tabLabel);
 
   return (
     <ThemedArea theme={shown?.theme}>
