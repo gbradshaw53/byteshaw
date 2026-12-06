@@ -11,6 +11,7 @@ export type StageKey = (typeof STAGE_IDS)[number];
 
 import type { PageCard } from './pageCard';
 import type { PageTheme } from './pageTheme';
+import type { FlowchartData } from './flowchart';
 
 export const BLOCK_TYPES = [
   'text',
@@ -38,6 +39,8 @@ export const BLOCK_TYPES = [
   'recursion',
   'py_basics',
   'gcse_python',
+  'flowchart',
+  'system_flowchart',
 ] as const;
 export type BlockType = (typeof BLOCK_TYPES)[number];
 
@@ -196,6 +199,8 @@ export interface CurriculumBlock {
   cardContainerData?: CardContainerData;
   /** GCSE Python Milestone Labs: a school's own units and time plan (V7's gcse_python config); default units when absent. */
   gcsePythonData?: { milestones?: unknown[]; timePlan?: unknown[] };
+  /** Flowchart designers (V7's `data`): the starting diagram pupils see. */
+  data?: FlowchartData;
 }
 
 /** HTML widget extra files: at most this many, named like "style.css" or "images/logo.png". */
@@ -210,7 +215,7 @@ export function isValidCodeFileName(name: string): boolean {
 export const BLOCK_FIELDS: (keyof CurriculumBlock)[] = [
   'id', 'type', 'title', 'content', 'locked', 'imageData', 'youtubeId', 'calloutData', 'quizData', 'codeData',
   'dictionaryData', 'webLinks', 'bubbleSortData', 'binaryConverterData', 'logicGateBuilderData', 'htmlAppData',
-  'codeFiles', 'htmlImages', 'spotlight', 'activities', 'resources', 'cardContainerData', 'gcsePythonData',
+  'codeFiles', 'htmlImages', 'spotlight', 'activities', 'resources', 'cardContainerData', 'gcsePythonData', 'data',
 ];
 
 export interface PageSummary {

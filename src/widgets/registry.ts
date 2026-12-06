@@ -22,6 +22,7 @@ import { activitiesWidget } from './v7/ActivitiesWidget';
 import { resourcesWidget } from './v7/ResourcesWidget';
 import { cardContainerWidget } from './v7/CardContainerWidget';
 import { aiAcademyWidget, computationalThinkingWidget, gcsePythonWidget, pyBasicsWidget, recursionWidget } from './v7/AppWidgets';
+import { flowchartWidget, systemFlowchartWidget } from './v7/FlowchartWidgets';
 
 /**
  * Every widget type ByteShaw knows. To add one: make a file exporting a
@@ -52,6 +53,8 @@ export const WIDGETS: WidgetDefinition[] = [
   recursionWidget,
   pyBasicsWidget,
   gcsePythonWidget,
+  flowchartWidget,
+  systemFlowchartWidget,
   blockCodingWidget,
   spaceJumpWidget,
 ];
