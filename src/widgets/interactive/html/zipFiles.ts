@@ -7,6 +7,7 @@
 import { MAX_CODE_FILES, isValidCodeFileName, type HtmlAsset } from '../../../content/types';
 import { MAX_UPLOAD_BYTES, uploadTypeOf } from '../../../content/uploads';
 import { INDEX_FILE, isDataUrl, isImageName, languageOf } from './htmlDocument';
+import { LINKS_FILE, bundleSiteLinks, unbundleSiteLinks } from './zipLinks';
 
 const MIME: Record<string, string> = {
   png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp',
@@ -60,8 +61,13 @@ export async function importZip(blob: Blob, toStorage = false): Promise<ImportRe
   const files: Record<string, string> = {};
   const uploads: ImportResult['uploads'] = [];
   const notes: string[] = [];
+  // A zip downloaded from ByteShaw: its unchanged byteshaw-lib/ files become links again.
+  const linksEntry = zip.file(base + LINKS_FILE);
+  const { drop, rewrite } = linksEntry
+    ? await unbundleSiteLinks(await linksEntry.async('string'), async (p) => (await zip.file(base + p)?.async('arraybuffer')) ?? null)
+    : { drop: new Set<string>(), rewrite: (_n: string, t: string) => t };
   for (const entry of entries) {
-    if (!entry.name.startsWith(base)) continue;
+    if (!entry.name.startsWith(base) || drop.has(entry.name.slice(base.length))) continue;
     const rel = entry.name === pages[0].name ? INDEX_FILE : safeFileName(entry.name.slice(base.length));
     const lang = languageOf(rel);
     if (toStorage && rel !== INDEX_FILE && !isCode(rel)) {
@@ -90,7 +96,7 @@ export async function importZip(blob: Blob, toStorage = false): Promise<ImportRe
       }
       files[rel] = await readAsDataUrl(new Blob([bytes as BlobPart], { type: mimeOf(rel) }));
     } else {
-      files[rel] = await entry.async('string');
+      files[rel] = rewrite(rel, await entry.async('string'));
     }
   }
   return { files, uploads, notes };
@@ -103,10 +109,14 @@ export async function downloadZip(files: Record<string, string>, title: string, 
     const res = await fetch(a.url);
     if (res.ok) zip.file(a.filename, await res.blob());
   }
-  for (const [name, text] of Object.entries(files)) {
+  // Files the lesson loads from ByteShaw (shared scripts, libraries, fonts) go in too, so it works offline.
+  const bundled = await bundleSiteLinks(files);
+  for (const [name, text] of Object.entries(bundled.files)) {
     if (isDataUrl(text) && isImageName(name)) zip.file(name, text.slice(text.indexOf(',') + 1), { base64: true });
     else zip.file(name, text);
   }
+  for (const [name, data] of Object.entries(bundled.extra)) zip.file(name, data);
+  if (bundled.links) zip.file(LINKS_FILE, JSON.stringify(bundled.links, null, 2));
   const blob = await zip.generateAsync({ type: 'blob' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);

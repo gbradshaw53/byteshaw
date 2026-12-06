@@ -109,7 +109,8 @@ uploadServeRouter.get(
     const etag = `"${meta.etag ?? meta.generation}"`;
     res.setHeader('Content-Type', uploadTypeOf(path)!);
     res.setHeader('ETag', etag);
-    res.setHeader('Cache-Control', 'public, max-age=300');
+    // Shared scripts are named by their content, so they never change: browsers keep them.
+    res.setHeader('Cache-Control', path.startsWith('widgets/shared/') ? 'public, max-age=31536000, immutable' : 'public, max-age=300');
     res.setHeader('Accept-Ranges', 'bytes');
     // HTML widgets run in a sandboxed (opaque-origin) frame and may fetch() these or load them as modules/fonts.
     res.setHeader('Access-Control-Allow-Origin', '*');
