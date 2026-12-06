@@ -5,6 +5,7 @@ import { useGcsePythonRunner } from './useGcsePythonRunner';
 import PathPanel from './PathPanel';
 import MilestonesPanel from './MilestonesPanel';
 import { GcsePythonHeader } from './GcsePythonHeader';
+import ProgressBackupBar from '../progress/ProgressBackupBar';
 
 const THEME_KEY = 'gcse_python_theme';
 /** There are no pupil accounts on ByteShaw: progress is kept in this browser under this name. */
@@ -71,6 +72,9 @@ export default function GcsePythonApp({ block }: { block: CurriculumBlock }) {
     <div className={theme}>
       <section className={`gcsepy-widget w-full font-sans ${theme === 'light' ? 'gcsepy-light text-slate-900' : 'gcsepy-dark text-white'}`}>
         <div className={`${theme === 'light' ? 'border-slate-300 bg-slate-50' : 'border-[#1E293B] bg-[#0B1220]'} overflow-hidden rounded-2xl border`}>
+          <div className="px-4 pt-4">
+            <ProgressBackupBar />
+          </div>
           <GcsePythonHeader
             isTeacher={false}
             externalIsTeacherMode={false}

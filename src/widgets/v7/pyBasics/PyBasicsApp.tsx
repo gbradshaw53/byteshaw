@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { PyBasicsStudentView } from './PyBasicsStudentView';
+import ProgressBackupBar from '../progress/ProgressBackupBar';
 
 const THEME_KEY = 'pyBasicsTheme';
 
@@ -29,6 +30,7 @@ export default function PyBasicsApp({ instanceId }: { instanceId: string }) {
   return (
     <div className={theme}>
       <div className="rounded-2xl bg-white p-4 text-slate-900 sm:p-5 dark:bg-slate-950 dark:text-white">
+        <ProgressBackupBar />
         <div className="mb-3 flex justify-end">
           <button
             type="button"
