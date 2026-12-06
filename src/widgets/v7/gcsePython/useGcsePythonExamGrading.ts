@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { getSchoolId } from './gcsePythonUtils';
-import { GradingResult } from './PathPanel';
+import type { GradingResult } from './taskCheck';
 import { Exercise, ExamQuestion, Milestone, Submission } from './curriculumData';
 
 interface UseGcsePythonExamGradingParams {
