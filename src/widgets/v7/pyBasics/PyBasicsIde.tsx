@@ -276,7 +276,7 @@ export function PyBasicsIde({ instanceId, item, initialCode, onCodeChange, onPas
       </div>
 
       {/* Feedback and help together, straight under the code: the mascot's
-          reaction to the last run, then hints and the AI helper. */}
+          reaction to the last run, then hints. */}
       <MascotCharacter mood={mood} message={mascotMessage} />
 
       <div className="flex items-start flex-wrap gap-3">

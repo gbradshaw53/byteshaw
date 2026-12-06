@@ -15,7 +15,7 @@ const STEPS = [
   { icon: BookOpen, text: 'Read the instructions, then write your own code in the editor.' },
   { icon: Play, text: 'Click Run to see what your code actually does.' },
   { icon: Star, text: "Pass an exercise to earn stars — finish a whole week's work to unlock its badge." },
-  { icon: Lightbulb, text: "Stuck? Reveal a hint, or ask the AI helper underneath the editor." },
+  { icon: Lightbulb, text: "Stuck? Reveal a hint underneath the editor." },
 ];
 
 /** A short, one-time "how this works" overlay for a Year 8 pupil's first
