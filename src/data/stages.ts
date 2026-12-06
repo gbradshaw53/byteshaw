@@ -1,4 +1,4 @@
-import type { Stage, StageId, StageTopics } from '../types';
+import type { Stage, StageId, StageTopics } from './types';
 
 export const STAGES: Stage[] = [
   {

@@ -1,7 +1,7 @@
 import Prism from 'prismjs';
 import 'prismjs/components/prism-python';
 import 'prismjs/components/prism-csharp';
-import type { CodeLang } from '../types';
+import type { CodeLang } from '../data/types';
 
 // Exam-style pseudocode (OCR / Edexcel / AQA flavoured).
 Prism.languages.pseudo = {

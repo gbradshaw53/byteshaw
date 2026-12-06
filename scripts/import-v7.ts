@@ -19,7 +19,7 @@ import { readFileSync } from 'node:fs';
 import type { CollectionReference, DocumentData } from 'firebase-admin/firestore';
 import { initFirebaseAdmin, getDb } from '../server/firebaseAdmin';
 import { initFileStorage, getBucket } from '../server/fileStorage';
-import { cleanBlocks, slugify } from '../server/lib/pageValidation';
+import { cleanBlocks, slugify } from '../server/pageValidation';
 import type { CurriculumBlock } from '../src/content/types';
 import { uploadTypeOf } from '../src/content/uploads';
 import { widgetPicture } from '../src/widgets/shared/widgetPicture';

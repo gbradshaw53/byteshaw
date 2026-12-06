@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Play } from 'lucide-react';
-import type { CodeLang } from '../../../types';
+import type { CodeLang } from '../../../data/types';
 import { CODE_SAMPLES } from '../../../data/lessons';
 import { highlight } from '../../../lib/highlight';
 

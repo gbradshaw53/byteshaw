@@ -1,4 +1,4 @@
-import { BLOCK_FIELDS, BLOCK_TYPES, MAX_CODE_FILES, isValidCodeFileName, type CurriculumBlock } from '../../src/content/types';
+import { BLOCK_FIELDS, BLOCK_TYPES, MAX_CODE_FILES, isValidCodeFileName, type CurriculumBlock } from '../src/content/types';
 
 const MAX_BLOCKS = 200;
 /** Firestore documents are capped at 1 MiB; leave room for the page fields. */

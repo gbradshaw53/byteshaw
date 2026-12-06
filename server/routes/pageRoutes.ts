@@ -5,7 +5,7 @@ import { FieldValue, type CollectionReference, type DocumentData } from 'firebas
 import { getDb, storageProblem } from '../firebaseAdmin';
 import { readUser, requireAdmin } from '../auth';
 import { uploadsProblem } from '../fileStorage';
-import { cleanBlocks, cleanSection, cleanSummary, cleanTitle, slugify, ValidationError } from '../lib/pageValidation';
+import { cleanBlocks, cleanSection, cleanSummary, cleanTitle, slugify, ValidationError } from '../pageValidation';
 import { isStage, type CurriculumBlock, type Page, type PageSummary } from '../../src/content/types';
 
 /**

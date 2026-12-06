@@ -17,6 +17,6 @@ edited in the browser by admins. To connect Firebase and make yourself an admin,
 - `npm run build` — builds the site into `dist/` and bundles the server into `dist/server.cjs`.
 - `npm start` (or `npm run start:windows` on Windows).
 - Or `docker build -t byteshaw .` then `docker run -p 8080:8080 byteshaw`.
-- Hosting must be in London (UK DPA): e.g. `gcloud run deploy byteshaw --source . --region europe-west2`. See "UK data location" in [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md).
+- Hosting is Cloud Run in London (UK DPA, `europe-west2`): see [docs/CLOUD_RUN.md](docs/CLOUD_RUN.md).
 
 Project rules: see [GEMINI.md](GEMINI.md).

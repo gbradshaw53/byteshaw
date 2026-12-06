@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { StageId } from '../../types';
+import type { StageId } from '../../data/types';
 import { STAGES } from '../../data/stages';
 import SectionHead from './SectionHead';
 import TopicExplorer from './TopicExplorer';

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { QuizQuestion } from '../../../types';
+import type { QuizQuestion } from '../../../data/types';
 
 export default function QuickCheck({ quiz }: { quiz: QuizQuestion }) {
   const [picked, setPicked] = useState<number | null>(null);

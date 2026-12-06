@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { StageId } from '../../types';
+import type { StageId } from '../../data/types';
 import { STAGES, STAGE_TOPICS } from '../../data/stages';
 
 interface Props {

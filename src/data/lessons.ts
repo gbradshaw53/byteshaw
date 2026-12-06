@@ -1,4 +1,4 @@
-import type { CodeLang, CodeSample, Lesson } from '../types';
+import type { CodeLang, CodeSample, Lesson } from './types';
 
 /** The four sample lessons in "Inside a lesson"; each has its own quick check. */
 export const LESSONS: Lesson[] = [
