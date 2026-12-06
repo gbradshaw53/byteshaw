@@ -9,10 +9,33 @@
     "rules": "storage.rules"
   },
   "emulators": {
-    "firestore": { "port": 8181 },
-    "auth": { "port": 9199 },
-    "storage": { "port": 9299 },
-    "ui": { "enabled": false },
+    "firestore": {
+      "port": 8181
+    },
+    "auth": {
+      "port": 9199
+    },
+    "storage": {
+      "port": 9299
+    },
+    "ui": {
+      "enabled": false
+    },
     "singleProjectMode": true
+  },
+  "hosting": {
+    "public": "hosting",
+    "ignore": [
+      "**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "run": {
+          "serviceId": "byteshaw",
+          "region": "europe-west2"
+        }
+      }
+    ]
   }
 }

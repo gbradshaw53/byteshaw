@@ -36,7 +36,9 @@ export function siteUrl(req: Request): string {
   const fromEnv = (process.env.SITE_URL || '').trim().replace(/\/+$/, '');
   if (fromEnv) return fromEnv;
   const proto = String(req.headers['x-forwarded-proto'] || req.protocol).split(',')[0];
-  return `${proto}://${req.get('host')}`;
+  // Behind Firebase Hosting (your own domain), the address visitors used arrives as x-forwarded-host.
+  const host = String(req.headers['x-forwarded-host'] || req.get('host')).split(',')[0].trim();
+  return `${proto}://${host}`;
 }
 
 interface PageInfo { title: string; summary: string; section: string; card?: PageCard; updatedAt?: string }
