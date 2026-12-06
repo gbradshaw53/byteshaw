@@ -17,7 +17,7 @@ const SITE_NAME = 'ByteShaw';
 const HOME_TITLE = 'ByteShaw — free KS3, GCSE & A Level Computer Science';
 const HOME_DESCRIPTION =
   'Free Computer Science lessons for Years 7 to 13: interactive slide decks, Python coding labs that run in the browser, visualisers and exam practice for KS3, GCSE and A Level.';
-const DEFAULT_IMAGE = '/images/hero-classroom.webp';
+const DEFAULT_IMAGE = '/images/hero-coding-pupils.webp';
 
 const STAGE_NAME: Record<StageKey, string> = { ks3: 'Key Stage 3', gcse: 'GCSE', alevel: 'A Level' };
 

@@ -35,19 +35,12 @@ export default function Hero() {
 
           <div className="relative">
             <img
-              src="/images/hero-classroom.webp"
-              alt="A computer science classroom, with students coding on laptops at their desks"
-              className="aspect-[4/3] w-full rounded-[22px] border border-line object-cover"
+              src="/images/hero-coding-pupils.webp"
+              alt="Illustration of five pupils in school blazers coding together on laptops around a classroom table"
+              className="aspect-[16/9] w-full rounded-[22px] border border-line object-cover"
               fetchPriority="high"
             />
-            <div className="absolute top-2.5 right-3 w-[200px] rounded-[14px] border border-line bg-card px-3.5 py-3 text-[13px] shadow-[0_16px_32px_rgba(15,35,66,.16)] sm:-top-3.5">
-              <strong>Year 10 · Topic 1</strong>
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface2">
-                <i className="block h-full w-[72%] rounded-full bg-teal" />
-              </div>
-              <small className="text-muted">Computational Thinking — 72% complete</small>
-            </div>
-            <div className="absolute bottom-5.5 -left-2.5 hidden max-w-[270px] rounded-[14px] border border-line bg-card px-3.5 py-3 text-[13px] shadow-[0_16px_32px_rgba(15,35,66,.16)] sm:block">
+            <div className="absolute -bottom-12 right-4 hidden max-w-[270px] rounded-[14px] border border-line bg-card px-3.5 py-3 text-[13px] shadow-[0_16px_32px_rgba(15,35,66,.16)] sm:block">
               <strong className="font-mono text-teal">›_ live_code.py</strong>
               <pre className="mt-1.5 font-mono text-xs leading-normal whitespace-pre-wrap">
                 <span className="text-[#c792ea]">for</span> i <span className="text-[#c792ea]">in</span> range(5):{'\n'}

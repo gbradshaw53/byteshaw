@@ -82,7 +82,7 @@ export const imageWidget: WidgetDefinition = {
   description: 'A picture with a caption.',
   category: 'Basics',
   icon: ImageIcon,
-  create: () => ({ title: '', content: '', imageData: { url: '/images/hero-classroom.webp', alt: 'Pupils coding in a computer science classroom', caption: '' } }),
+  create: () => ({ title: '', content: '', imageData: { url: '/images/hero-coding-pupils.webp', alt: 'Illustration of pupils coding together on laptops', caption: '' } }),
   View,
   Editor,
 };
