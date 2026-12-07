@@ -5,6 +5,7 @@ import { FieldValue, type CollectionReference, type DocumentData } from 'firebas
 import { getDb, storageProblem } from '../firebaseAdmin';
 import { readUser, requireAdmin } from '../auth';
 import { uploadsProblem } from '../fileStorage';
+import { clearWidgetIndex } from './widgetRoutes';
 import { cleanBlocks, cleanSection, cleanSummary, cleanTitle, slugify, ValidationError } from '../pageValidation';
 import { isStage, type CurriculumBlock, type Page, type PageSummary } from '../../src/content/types';
 
@@ -91,6 +92,7 @@ pageRouter.post('/pages', requireAdmin, wrap(async (req, res) => {
   const now = new Date().toISOString();
   const data = { stage, slug, title, summary: cleanSummary(req.body?.summary), section: cleanSection(req.body?.section), order, blocks: [], updatedAt: now, updatedBy: req.user!.email };
   const ref = await col.add(data);
+  clearWidgetIndex();
   res.status(201).json({ ...toSummary(ref.id, data), blocks: [] } satisfies Page);
 }));
 
@@ -116,6 +118,7 @@ pageRouter.put('/pages/:id', requireAdmin, wrap(async (req, res) => {
   const updatedAt = new Date().toISOString();
   const card = pageCard(blocks);
   const theme = cleanTheme(req.body?.theme);
+  clearWidgetIndex();
   await ref.update({ title, summary: cleanSummary(req.body?.summary), blocks, layout, card, theme: theme ?? FieldValue.delete(), updatedAt, updatedBy: req.user!.email });
   res.json({ ...toSummary(ref.id, { ...current.data(), title, summary: cleanSummary(req.body?.summary), card, updatedAt }), blocks, layout, ...(theme ? { theme } : {}) } satisfies Page);
 }));
@@ -144,6 +147,7 @@ pageRouter.delete('/pages/:id', requireAdmin, wrap(async (req, res) => {
     return res.status(409).json({ error: 'This page has locked widgets. Unlock them before deleting the page.' });
   }
   await ref.delete();
+  clearWidgetIndex();
   res.json({ ok: true });
 }));
 

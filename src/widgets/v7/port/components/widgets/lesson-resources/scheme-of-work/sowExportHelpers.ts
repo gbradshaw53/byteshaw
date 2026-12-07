@@ -5,6 +5,7 @@
 
 import { CurriculumBlock, SchemeOfWorkLesson } from '../../../../types';
 import { NormalizedLink } from './types';
+import { widgetShortLink } from '../../../../../widgetWhere';
 import { 
   ClipboardList, HelpCircle, Code, Table, RefreshCw, GitBranch, PenTool, Sparkles, 
   Presentation, AppWindow, Brain, ArrowUpDown, Network, Award, Globe, Download, 
@@ -28,12 +29,9 @@ export function getSchoolBranding(): { name?: string; logoUrl?: string; useCusto
 
 // Builds an in-site deep link to a widget block, honouring whatever host/path the
 // site is currently served from (dev, staging, prod) instead of a hardcoded domain.
-export function buildWidgetDeepLink(blockId: string, opts?: { sowId?: string; sowEdit?: boolean }): string {
-  const path = window.location.pathname === '/index.html' ? '/' : window.location.pathname;
-  const activeTheme = localStorage.getItem('cs_theme_mode') || 'light';
-  const sowSuffix = opts?.sowId ? `&sowId=${opts.sowId}` : '';
-  const sowEditSuffix = opts?.sowId && opts?.sowEdit ? '&sowEdit=true' : '';
-  return `${window.location.origin}${path}?widget=${blockId}&theme=${activeTheme}${sowSuffix}${sowEditSuffix}`;
+// ByteShaw: /w/<id> opens the widget on whichever page it is on.
+export function buildWidgetDeepLink(blockId: string, _opts?: { sowId?: string; sowEdit?: boolean; edit?: boolean }): string {
+  return widgetShortLink(blockId);
 }
 
 // Escapes text for safe inline HTML use without any markdown/list

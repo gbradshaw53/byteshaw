@@ -1,3 +1,4 @@
+import { widgetShortLink } from '../../../../../widgetWhere';
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { X, Check, Sparkles, Globe, ExternalLink } from 'lucide-react';
@@ -144,7 +145,7 @@ export function LessonDetailsModal({ data }: { data: StudentWeeklyPlannerData })
                             type="button"
                             onClick={() => {
                               const activeTheme = localStorage.getItem('cs_theme_mode') || 'light';
-                              const url = `${window.location.origin}${window.location.pathname === '/index.html' ? '/' : window.location.pathname}?widget=${link.linkToBlockId}&theme=${activeTheme}`;
+                              const url = widgetShortLink(link.linkToBlockId);
                               window.open(url, '_blank');
                             }}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"

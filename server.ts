@@ -10,6 +10,7 @@ import { pageRouter } from './server/routes/pageRoutes';
 import { uploadRouter, uploadServeRouter } from './server/routes/uploadRoutes';
 import { thumbRouter } from './server/routes/thumbRoutes';
 import { siteRouter } from './server/routes/siteRoutes';
+import { widgetRouter, widgetShortLinkRouter } from './server/routes/widgetRoutes';
 import { vendorFileFilter, vendorRouter } from './server/routes/vendorRoutes';
 import { initFirebaseAdmin } from './server/firebaseAdmin';
 import { injectMeta, metaFor, seoRouter, siteUrl } from './server/seo';
@@ -41,6 +42,9 @@ async function startServer() {
   app.use('/api', pageRouter);
   app.use('/api', uploadRouter);
   app.use('/api', siteRouter);
+  app.use('/api', widgetRouter);
+  // /w/<widget id>: short links to a widget wherever it is.
+  app.use(widgetShortLinkRouter);
   // Uploaded files, served to everyone at /uploads/<path>.
   app.use(uploadServeRouter);
   // Small copies of pictures for widget icons.

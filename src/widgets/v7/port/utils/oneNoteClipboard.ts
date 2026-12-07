@@ -1,4 +1,5 @@
 import { appAlert } from './appDialog';
+import { widgetShortLink } from '../../widgetWhere';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -43,9 +44,5 @@ export function escapeHtml(s: string | undefined | null): string {
  * (AdminControlsBar.tsx) generates, for exports that want to embed a
  * clickable "open this widget" link alongside their content. */
 export function buildWidgetDeepLink(blockId: string): string {
-  const rawPath = typeof window !== 'undefined' ? window.location.pathname : '/';
-  const pathname = rawPath === '/index.html' ? '/' : rawPath;
-  const cleanPath = pathname.endsWith('/') ? pathname : `${pathname}/`;
-  const origin = typeof window !== 'undefined' ? window.location.origin : '';
-  return `${origin}${cleanPath}?widget=${blockId}`;
+  return widgetShortLink(blockId);
 }

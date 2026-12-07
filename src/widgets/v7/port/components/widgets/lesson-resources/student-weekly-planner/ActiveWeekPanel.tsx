@@ -1,3 +1,4 @@
+import { widgetShortLink } from '../../../../../widgetWhere';
 import React from 'react';
 import { Compass, BookOpen, FileText, Check, Eye, Globe, ExternalLink } from 'lucide-react';
 import RichTextRenderer from '../../../../utils/formatRenderer';
@@ -151,7 +152,7 @@ export function ActiveWeekPanel({ data }: { data: StudentWeeklyPlannerData }) {
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   const activeTheme = localStorage.getItem('cs_theme_mode') || 'light';
-                                  const url = `${window.location.origin}${window.location.pathname === '/index.html' ? '/' : window.location.pathname}?widget=${link.linkToBlockId}&theme=${activeTheme}`;
+                                  const url = widgetShortLink(link.linkToBlockId);
                                   window.open(url, '_blank');
                                 }}
                                 className="p-1 hover:bg-indigo-200/80 text-indigo-600 rounded-lg transition-colors cursor-pointer"

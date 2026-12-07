@@ -1,3 +1,4 @@
+import { widgetShortLink } from '../../../../../widgetWhere';
 import React from 'react';
 import { ArrowDown, ArrowUp, ExternalLink, Folder, Globe, Link2, Plus, Trash2, X } from 'lucide-react';
 import { WeeklyPlannerItem } from '../../../../types';
@@ -196,7 +197,7 @@ export function WeeklyPlannerEditableItemsList({
                                  const cleanPath = pathname.endsWith('/') ? pathname : `${pathname}/`;
                                  const origin = typeof window !== 'undefined' ? window.location.origin : '';
                                  const activeTheme = localStorage.getItem("cs_theme_mode") || "light";
-                                  const url = `${origin}${cleanPath}?widget=${link.linkToBlockId}&theme=${activeTheme}`;
+                                  const url = widgetShortLink(link.linkToBlockId);
                                 window.open(url, '_blank');
                               }}
                               className="text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 p-1 rounded transition-colors cursor-pointer"
