@@ -10,6 +10,7 @@ import StageSidebar from '../components/learn/StageSidebar';
 import StorageNotice from '../components/learn/StorageNotice';
 import { BlockEditor, BlockView } from '../components/learn/BlockList';
 import PageEditorBar from '../components/admin/PageEditorBar';
+import { PageBlocksContext } from '../widgets/pageBlocks';
 import NotFoundPage from './NotFoundPage';
 import { ThemedArea } from '../components/theme/ThemedArea';
 
@@ -61,7 +62,9 @@ function Lesson({ stage, slug }: { stage: Parameters<typeof usePage>[0]; slug: s
                 <h1 className="mt-0 mb-2 text-[clamp(30px,4vw,44px)] leading-[1.05] tracking-tight">{shown.title || 'Untitled page'}</h1>
                 {shown.summary && <p className="m-0 text-lg text-muted">{shown.summary}</p>}
               </header>
-              {adminMode ? <BlockEditor draft={draft} /> : <BlockView blocks={shown.blocks} layout={shown.layout} />}
+              <PageBlocksContext.Provider value={shown.blocks}>
+                {adminMode ? <BlockEditor draft={draft} /> : <BlockView blocks={shown.blocks} layout={shown.layout} />}
+              </PageBlocksContext.Provider>
             </>
           )}
         </article>

@@ -14,6 +14,7 @@ import { bubbleSortWidget } from './interactive/BubbleSortWidget';
 import { binaryConverterWidget } from './interactive/BinaryConverterWidget';
 import { logicGateWidget } from './interactive/LogicGateWidget';
 import { htmlWidget } from './interactive/HtmlWidget';
+import { tabbedHtmlWidget } from './interactive/TabbedHtmlWidget';
 import { blockCodingWidget } from './scratch/BlockCodingWidget';
 import { spaceJumpWidget } from './scratch/SpaceJumpWidget';
 import { heroWidget } from './v7/HeroWidget';
@@ -23,6 +24,8 @@ import { resourcesWidget } from './v7/ResourcesWidget';
 import { cardContainerWidget } from './v7/CardContainerWidget';
 import { aiAcademyWidget, computationalThinkingWidget, gcsePythonWidget, pyBasicsWidget, recursionWidget } from './v7/AppWidgets';
 import { flowchartWidget, systemFlowchartWidget } from './v7/FlowchartWidgets';
+import { lessonWidgets } from './v7/PortedLessonWidgets';
+import { classWidgets } from './v7/PortedClassWidgets';
 
 /**
  * Every widget type ByteShaw knows. To add one: make a file exporting a
@@ -48,6 +51,7 @@ export const WIDGETS: WidgetDefinition[] = [
   binaryConverterWidget,
   logicGateWidget,
   htmlWidget,
+  tabbedHtmlWidget,
   computationalThinkingWidget,
   aiAcademyWidget,
   recursionWidget,
@@ -57,9 +61,11 @@ export const WIDGETS: WidgetDefinition[] = [
   systemFlowchartWidget,
   blockCodingWidget,
   spaceJumpWidget,
+  ...lessonWidgets,
+  ...classWidgets,
 ];
 
-export const WIDGET_CATEGORIES: WidgetCategory[] = ['Basics', 'Learning', 'Interactive', 'Block coding'];
+export const WIDGET_CATEGORIES: WidgetCategory[] = ['Basics', 'Learning', 'Interactive', 'Block coding', 'Classroom', 'Games', 'Teacher planning'];
 
 const BY_TYPE = new Map<BlockType, WidgetDefinition>(WIDGETS.map((w) => [w.type, w]));
 

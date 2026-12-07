@@ -94,6 +94,16 @@ function assetMap(files: Record<string, string>, assets?: WidgetAssets): Record<
 // "#section" links would leave the page: scroll to the target instead.
 const HASH_LINK_SCRIPT = `<script data-byteshaw-hash-links>document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented)return;e.preventDefault();var id=decodeURIComponent(a.getAttribute('href').slice(1));var t=id&&(document.getElementById(id)||document.getElementsByName(id)[0]);if(t)t.scrollIntoView({behavior:'smooth'});else if(!id)window.scrollTo({top:0,behavior:'smooth'});});</script>`;
 
+// The frame is sandboxed (its own origin), so pictures from ByteShaw's uploads count as cross-origin: a lesson that
+// draws them into a canvas or a 3D texture is refused unless they were requested with CORS (uploads allow it).
+// Pictures that were inline data: URLs in V7 became upload links on import, so this asks for CORS on every upload picture.
+const corsImagesScript = () => `<script data-byteshaw-cors-images>(function(){var O=${JSON.stringify(origin())},P=HTMLImageElement.prototype,d=Object.getOwnPropertyDescriptor(P,'src'),sa=Element.prototype.setAttribute;function fix(img,v){try{var u=new URL(String(v),document.baseURI);if(!img.hasAttribute('crossorigin')&&u.origin===O&&u.pathname.indexOf('/uploads/')===0)img.crossOrigin='anonymous'}catch(e){}}Object.defineProperty(P,'src',{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){fix(this,v);d.set.call(this,v)}});Element.prototype.setAttribute=function(n,v){if(this instanceof HTMLImageElement&&String(n).toLowerCase()==='src')fix(this,v);return sa.call(this,n,v)}})();</script>`;
+
+/** <img> tags in the page itself that load an upload: ask for CORS too (see corsImagesScript). */
+function corsUploadImgTags(html: string): string {
+  return html.replace(/<img(?![^>]*crossorigin)(?=[^>]*src=["'][^"']*\/uploads\/)/gi, '<img crossorigin="anonymous"');
+}
+
 function addToHead(html: string, snippet: string): string {
   if (/<head\b[^>]*>/i.test(html)) return html.replace(/<head\b[^>]*>/i, (m) => `${m}\n${snippet}`);
   if (/<html\b[^>]*>/i.test(html)) return html.replace(/<html\b[^>]*>/i, (m) => `${m}\n<head>${snippet}</head>`);
@@ -137,13 +147,14 @@ export function buildHtmlDocument(files: Record<string, string>, extraScript = '
     return `<script${before}${after} data-file="${name}">\n${js}\n</script>`;
   });
 
-  html = replaceAssetRefs(html, map, false);
+  html = corsUploadImgTags(replaceAssetRefs(html, map, false));
 
   // Anything else relative (sounds a script loads, fonts, files in subfolders) resolves from the widget's storage folder.
   if (assets?.folder && SAFE_FOLDER.test(assets.folder) && assets.list?.length) {
     const base = `<base href="${origin()}/uploads/${assets.folder}/">`;
     html = addToHead(html.replace(/<base\b[^>]*>/gi, ''), `${base}\n${HASH_LINK_SCRIPT}`);
   }
+  html = addToHead(html, corsImagesScript());
 
   if (!extraScript) return html;
   return /<\/body>/i.test(html) ? html.replace(/<\/body>(?![\s\S]*<\/body>)/i, `${extraScript}\n</body>`) : `${html}\n${extraScript}`;

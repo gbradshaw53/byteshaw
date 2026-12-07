@@ -224,7 +224,7 @@ export function sortPlans() {
 const PAGE_BUDGET = 850_000; // ByteShaw refuses pages over 900 KB
 
 /**
- * A page too big to save gives its biggest HTML widgets pages of their own,
+ * A page too big to save gives its biggest HTML (and tabbed HTML) widgets pages of their own,
  * with lesson cards linking to them in their place.
  */
 export function splitLargePages() {
@@ -233,12 +233,13 @@ export function splitLargePages() {
     if (size() <= PAGE_BUDGET) continue;
     const group = p.key.split('/')[0];
     const moved: string[] = [];
-    const big = p.blocks.filter((b) => b.type === 'html').sort((a, b) => JSON.stringify(b).length - JSON.stringify(a).length);
+    const big = p.blocks.filter((b) => b.type === 'html' || b.type === 'tabbed_html').sort((a, b) => JSON.stringify(b).length - JSON.stringify(a).length);
     for (const b of big) {
       if (size() <= PAGE_BUDGET - 20_000) break;
       p.blocks.splice(p.blocks.indexOf(b), 1);
       const key = `${group}/lesson/${b.id}`;
-      const pictures = [...p.pictures].filter(([folder]) => folder === `widgets/${b.id.replace(/[^A-Za-z0-9_-]/g, '_')}`);
+      const own = `widgets/${b.id.replace(/[^A-Za-z0-9_-]/g, '_')}`;
+      const pictures = [...p.pictures].filter(([folder]) => folder === own || folder.startsWith(`${own}-`)); // tabbed lessons: one folder per tab
       plans.push({ key, stage: p.stage, section: p.section, title: b.title?.trim() || 'Lesson', blocks: [{ ...b, title: '' }], pictures: new Map(pictures), remote: p.remote });
       lessonPages.set(b.id, key);
       moved.push(b.id);

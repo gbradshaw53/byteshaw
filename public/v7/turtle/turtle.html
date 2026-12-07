@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro-Turtle | Animated Colorful Studio</title>
+    <link rel="stylesheet" href="turtle.css">
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <h1>Turtle Studio</h1>
+            <span class="badge">Animation Edition</span>
+        </div>
+        <div class="controls">
+            <select id="avatarSelect" onchange="updateMascot()" style="border-color: var(--accent-loop);">
+                <option value="turtle">🐢 Classic Turtle</option>
+                <option value="rocket">🚀 Space Rocket</option>
+                <option value="magic">🪄 Magic Wand</option>
+                <option value="bug">🐛 Code Bug</option>
+                <option value="python">🐍 Python Mascot</option>
+                <option value="robot">🤖 Bot Companion</option>
+            </select>
+
+            <select id="bgSelect" onchange="changeBackgroundTheme()" style="border-color: var(--accent-move);">
+                <option value="dark">🌌 Dark Stage</option>
+                <option value="grid">📐 Coordinate Grid</option>
+                <option value="/v7/turtle/computing_world_map_bg.jpg">🗺️ Computing Map</option>
+                <option value="/v7/turtle/pirate_treasure_map_bg.jpg">🏴‍☠️ Pirate Treasure</option>
+                <option value="/v7/turtle/volcano_dragon_map_bg.jpg">🌋 Volcano Island</option>
+                <option value="/v7/turtle/cyberpunk_game_map_bg.jpg">🤖 Cyberpunk City</option>
+                <option value="/v7/turtle/blue_cpu_world_map_bg.jpg">💻 CPU Chip Matrix</option>
+            </select>
+
+            <select class="challenge-select" id="challengeSelect" onchange="loadChallenge()">
+                <optgroup label="Phase 1: Sequential Steps">
+                    <option value="0">1.1 - The Square</option>
+                    <option value="1">1.2 - The Rectangle</option>
+                </optgroup>
+                <optgroup label="Phase 2: Angles & Geometry">
+                    <option value="2">2.1 - The Triangle Trap</option>
+                    <option value="3">2.2 - The Pentagon</option>
+                </optgroup>
+                <optgroup label="Phase 3: Automation (Loops)">
+                    <option value="4">3.1 - Efficient Hexagon</option>
+                </optgroup>
+                <optgroup label="Phase 4: Pen Control">
+                    <option value="5">4.1 - Dashed Line</option>
+                    <option value="6">4.2 - Jump & Draw</option>
+                </optgroup>
+                <optgroup label="Phase 5: Colour & Fill">
+                    <option value="7">5.1 - Filled Square</option>
+                    <option value="8">5.2 - Filled Star</option>
+                </optgroup>
+                <optgroup label="Phase 6: Complex Loops">
+                    <option value="9">6.1 - Nested Loop Blossom</option>
+                </optgroup>
+                <optgroup label="Phase 7: Mastery">
+                    <option value="10">7.1 - Sandbox / Star</option>
+                </optgroup>
+            </select>
+            <button class="btn btn-clear" onclick="clearWorkspace()">Clear</button>
+            <button class="btn btn-run" onclick="runCode()">▶ Run Code</button>
+        </div>
+    </header>
+
+    <div class="progress-strip">
+        <span class="progress-label" id="progressLabel">🏅 0 / 10 Challenges Complete</span>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <button class="progress-reset" onclick="resetProgress()">Reset progress</button>
+    </div>
+
+    <div class="app-container">
+        <!-- Left Sidebar (Toolbox + Live Python Code) -->
+        <div class="left-sidebar">
+            <div class="panel toolbox">
+                <div class="panel-header">Toolbox</div>
+                <div class="toolbox-content">
+                    <div class="block-category">
+                        <h3>Movement</h3>
+                        <div class="block block-move" draggable="true" data-type="forward">
+                            <span class="block-icon">⬆️</span><span>forward(</span><input type="number" value="100" min="10" max="300"><span>)</span>
+                        </div>
+                    </div>
+                    <div class="block-category">
+                        <h3>Angles & Turns</h3>
+                        <div class="block block-turn" draggable="true" data-type="right">
+                            <span class="block-icon">↻</span><span>right(</span><input type="number" value="90" min="1" max="360"><span>°)</span>
+                        </div>
+                        <div class="block block-turn" draggable="true" data-type="left">
+                            <span class="block-icon">↺</span><span>left(</span><input type="number" value="90" min="1" max="360"><span>°)</span>
+                        </div>
+                    </div>
+                    <div class="block-category">
+                        <h3>Control Flow</h3>
+                        <div class="block block-loop" draggable="true" data-type="repeat">
+                            <span class="block-icon">🔁</span><span>for _ in range(</span><input type="number" value="4" min="2" max="36"><span>):</span>
+                        </div>
+                    </div>
+                    <div class="block-category">
+                        <h3>Pen Control</h3>
+                        <div class="block block-pen" draggable="true" data-type="penup">
+                            <span class="block-icon">✋</span><span>penup()</span>
+                        </div>
+                        <div class="block block-pen" draggable="true" data-type="pendown">
+                            <span class="block-icon">✏️</span><span>pendown()</span>
+                        </div>
+                    </div>
+                    <div class="block-category">
+                        <h3>Colour &amp; Fill</h3>
+                        <div class="block block-pen" draggable="true" data-type="color">
+                            <span class="block-icon">🎨</span><span>color(</span>
+                            <select>
+                                <option value="#3b82f6" style="color:#3b82f6; font-weight:bold;">Blue</option>
+                                <option value="#10b981" style="color:#10b981; font-weight:bold;">Green</option>
+                                <option value="#ef4444" style="color:#ef4444; font-weight:bold;">Red</option>
+                                <option value="#eab308" style="color:#eab308; font-weight:bold;">Yellow</option>
+                                <option value="#d946ef" style="color:#d946ef; font-weight:bold;">Pink</option>
+                                <option value="rainbow" class="rainbow-text">🌈 Rainbow!</option>
+                            </select>
+                            <span>)</span>
+                        </div>
+                        <div class="block block-pen" draggable="true" data-type="begin_fill">
+                            <span class="block-icon">🪣</span><span>begin_fill()</span>
+                        </div>
+                        <div class="block block-pen" draggable="true" data-type="end_fill">
+                            <span class="block-icon">🖌️</span><span>end_fill()</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="python-output">
+                <div class="panel-header" style="padding: 8px 16px;">
+                    <span>Live Python Code</span>
+                    <div style="display:flex; gap:6px;">
+                        <button class="screenshot-btn" id="copyTextBtn" onclick="copyCodeText()" title="Copy as Text">
+                            <span id="copyTextBtnLabel">📝</span>
+                        </button>
+                        <button class="screenshot-btn" id="copyScreenshotBtn" onclick="copyCodeScreenshot()" title="Copy as Image">
+                            <span id="screenshotBtnLabel">📋</span>
+                        </button>
+                    </div>
+                </div>
+                <pre id="codeView"><span class="py-keyword">import</span> turtle
+t = turtle.Turtle()
+<span class="py-comment"># Build blocks to generate code!</span></pre>
+            </div>
+        </div>
+
+        <div class="panel workspace">
+            <div class="panel-header">Program Workspace</div>
+            <div class="workspace-content">
+                <div class="drop-zone" id="mainWorkspace">
+                    <div class="empty-state" id="emptyState">
+                        Drag blocks from the toolbox here.<br>Order matters!
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="output-panel">
+            <div class="stage">
+                <div class="challenge-toast" id="challengeToast">🎉 PERFECT! YOU DID IT! 🎉</div>
+                <canvas id="turtleCanvas" width="450" height="350"></canvas>
+                <canvas id="fxCanvas" width="450" height="350"></canvas>
+            </div>
+            
+            <div class="tutor-box">
+                <div class="tutor-header">
+                    <span id="tutTitle">Challenge Title</span>
+                    <span style="font-size:1.2rem;">💡</span>
+                </div>
+                <div class="tutor-content">
+                    <div class="tutor-visual-row">
+                        <div class="tutor-mascot" id="tutorMascot">🐢</div>
+                        <span class="tutor-visual-label">Goal<br>shape →</span>
+                        <div class="target-shape" id="targetShape"></div>
+                    </div>
+                    <p id="tutDesc">Description goes here.</p>
+                    <div class="sandbox-gallery" id="sandboxVisuals" style="display:none;">
+                        <div class="sandbox-card">
+                            <svg viewBox="0 0 100 100"><polygon points="50,8 61,38 93,38 67,57 77,88 50,69 23,88 33,57 7,38 39,38" fill="none" stroke="#facc15" stroke-width="4" stroke-linejoin="round"/></svg>
+                            <span>5-Point Star · turn 144°</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="copy-modal-overlay" id="copyModalOverlay">
+        <div class="copy-modal">
+            <h4>📝 Select the code below, then press Ctrl+C (or Cmd+C) to copy</h4>
+            <textarea id="copyModalText" readonly></textarea>
+            <div class="copy-modal-actions">
+                <button class="screenshot-btn" onclick="closeCopyModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="medal-modal-overlay" id="medalModalOverlay">
+        <div class="medal-modal">
+            <div class="medal-icon" id="medalIcon">🥉</div>
+            <h3 id="medalTitle">Bronze Medal!</h3>
+            <p id="medalSubtitle">You've completed 3 challenges!</p>
+            <button class="screenshot-btn" onclick="closeMedalModal()">Keep Going! 🚀</button>
+        </div>
+    </div>
+
+    <script src="turtleData.js"></script>
+    <script src="turtleEngine.js"></script>
+    <script src="turtleUI.js"></script>
+</body>
+</html>

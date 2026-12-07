@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { BLOCK_FIELDS, BLOCK_TYPES, type CurriculumBlock, type StageKey } from '../src/content/types';
 import type { Picture } from './v7Lessons';
 import { removeEmails, type RemoteFile } from './v7Assets';
-import { convertHtml } from './v7Html';
+import { convertHtml, convertTabs, rehostData } from './v7Html';
 
 export type V7Block = Record<string, unknown> & { id: string; type: string; title?: string; content?: string; subSection?: string };
 
@@ -69,6 +69,13 @@ function convert(raw: V7Block, plan: PagePlan): CurriculumBlock | null {
   if (b.type === 'html') {
     return htmlBlock(b, plan);
   }
+  if (b.type === 'tabbed_html') {
+    const r = convertTabs(b);
+    for (const [folder, pictures] of r.folders) plan.pictures.set(folder, pictures);
+    plan.remote.push(...r.remote);
+    missingFiles.push(...r.missing.map((m) => `${b.title || b.id}: ${m}`));
+    return r.block;
+  }
   if (b.type === 'card_container') decks.set(b.id, b.cardContainerData as DeckSource);
   const { subSection: _s, gridColSpan: _g, gridRowSpan: _r, ...rest } = b;
   const clean = JSON.parse(removeEmails(JSON.stringify(rest))) as CurriculumBlock;
@@ -78,7 +85,10 @@ function convert(raw: V7Block, plan: PagePlan): CurriculumBlock | null {
     const { milestones, timePlan } = JSON.parse(removeEmails(readFileSync(config, 'utf8')));
     clean.gcsePythonData = { milestones, timePlan };
   }
-  return { ...clean, title: clean.title ?? '', content: clean.content ?? '' };
+  const r = rehostData({ ...clean, title: clean.title ?? '', content: clean.content ?? '' });
+  if (r.pictures.length) plan.pictures.set(r.folder, r.pictures);
+  missingFiles.push(...r.missing.map((m) => `${b.title || b.id}: ${m}`));
+  return r.block;
 }
 
 /** Same kind and title: V7 copies of one widget (e.g. a lesson copied to another class's page) count as one. */

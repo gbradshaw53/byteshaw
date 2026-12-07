@@ -59,6 +59,31 @@ function cleanAssets(value: unknown, widget: number): CurriculumBlock['htmlImage
   return out.length ? out : undefined;
 }
 
+/** Tabbed HTML lesson tabs: each an HTML activity, checked like an HTML widget. */
+function cleanTabs(value: unknown, widget: number): CurriculumBlock['tabbedHtmlTabs'] {
+  if (value === undefined || value === null) return [];
+  if (!Array.isArray(value) || value.length > 30) throw new ValidationError(`Widget ${widget} has an invalid list of tabs.`);
+  return value.map((raw, n) => {
+    const t = (raw ?? {}) as Record<string, unknown>;
+    const data = t.htmlAppData && typeof t.htmlAppData === 'object' ? (t.htmlAppData as Record<string, unknown>) : {};
+    const tab: NonNullable<CurriculumBlock['tabbedHtmlTabs']>[number] = {
+      id: cleanText(t.id, 80) || `tab-${n + 1}`,
+      label: cleanText(t.label, 120),
+      htmlAppData: {
+        html: cleanText(data.html, 2_000_000),
+        ...(typeof data.height === 'number' ? { height: data.height } : {}),
+        ...(data.defaultFullWindow === true ? { defaultFullWindow: true } : {}),
+        ...(typeof data.assetFolder === 'string' && /^widgets\/[A-Za-z0-9_-]+$/.test(data.assetFolder) ? { assetFolder: data.assetFolder } : {}),
+      },
+    };
+    const files = cleanCodeFiles(t.codeFiles, widget);
+    if (files) tab.codeFiles = files;
+    const assets = cleanAssets(t.htmlImages, widget);
+    if (assets) tab.htmlImages = assets;
+    return tab;
+  });
+}
+
 /** Keeps only known widget types and fields; throws if the page is too big. */
 export function cleanBlocks(input: unknown): CurriculumBlock[] {
   if (!Array.isArray(input)) throw new ValidationError('blocks must be a list.');
@@ -85,6 +110,7 @@ export function cleanBlocks(input: unknown): CurriculumBlock[] {
     const assets = cleanAssets(b.htmlImages, i + 1);
     if (assets) out.htmlImages = assets;
     else delete out.htmlImages;
+    if (b.type === 'tabbed_html') out.tabbedHtmlTabs = cleanTabs(b.tabbedHtmlTabs, i + 1);
     return out as unknown as CurriculumBlock;
   });
   const size = Buffer.byteLength(JSON.stringify(blocks), 'utf8');

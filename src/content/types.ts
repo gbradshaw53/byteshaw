@@ -12,6 +12,7 @@ export type StageKey = (typeof STAGE_IDS)[number];
 import type { PageCard } from './pageCard';
 import type { PageTheme } from './pageTheme';
 import type { FlowchartData } from './flowchart';
+import { V7_BLOCK_TYPES, V7_DATA_FIELDS, type V7WidgetFields } from './v7Fields';
 
 export const BLOCK_TYPES = [
   'text',
@@ -41,6 +42,7 @@ export const BLOCK_TYPES = [
   'gcse_python',
   'flowchart',
   'system_flowchart',
+  ...V7_BLOCK_TYPES,
 ] as const;
 export type BlockType = (typeof BLOCK_TYPES)[number];
 
@@ -170,7 +172,16 @@ export interface HtmlAsset {
   contentType?: string;
 }
 
-export interface CurriculumBlock {
+/** One tab of a tabbed HTML lesson: an HTML activity of its own (same fields as the HTML widget). */
+export interface TabbedHtmlTab {
+  id: string;
+  label: string;
+  htmlAppData?: HtmlAppData;
+  codeFiles?: Record<string, string>;
+  htmlImages?: HtmlAsset[];
+}
+
+export interface CurriculumBlock extends V7WidgetFields {
   id: string;
   type: BlockType;
   title: string;
@@ -201,6 +212,8 @@ export interface CurriculumBlock {
   gcsePythonData?: { milestones?: unknown[]; timePlan?: unknown[] };
   /** Flowchart designers (V7's `data`): the starting diagram pupils see. */
   data?: FlowchartData;
+  /** Tabbed HTML lesson (V7's tabbed_html): its tabs. */
+  tabbedHtmlTabs?: TabbedHtmlTab[];
 }
 
 /** HTML widget extra files: at most this many, named like "style.css" or "images/logo.png". */
@@ -216,6 +229,7 @@ export const BLOCK_FIELDS: (keyof CurriculumBlock)[] = [
   'id', 'type', 'title', 'content', 'locked', 'imageData', 'youtubeId', 'calloutData', 'quizData', 'codeData',
   'dictionaryData', 'webLinks', 'bubbleSortData', 'binaryConverterData', 'logicGateBuilderData', 'htmlAppData',
   'codeFiles', 'htmlImages', 'spotlight', 'activities', 'resources', 'cardContainerData', 'gcsePythonData', 'data',
+  ...V7_DATA_FIELDS,
 ];
 
 export interface PageSummary {

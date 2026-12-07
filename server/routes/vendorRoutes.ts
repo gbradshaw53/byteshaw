@@ -15,6 +15,8 @@ export const VENDOR_FONTS = [
   // Page-theme fonts (src/theme/themeFonts.ts).
   'cinzel-decorative', 'uncial-antiqua', 'medievalsharp', 'im-fell-english-sc', 'cinzel', 'creepster', 'bangers', 'caveat',
   'lora', 'im-fell-english', 'patrick-hand', 'special-elite',
+  // Ported V7 widgets (Hex Clash game, planner exports).
+  'share-tech-mono', 'plus-jakarta-sans',
 ] as const;
 
 export const vendorRouter = Router();
@@ -41,10 +43,20 @@ vendorRouter.use(
   express.static(path.join(process.cwd(), 'node_modules', 'skulpt', 'dist'), { maxAge: '30d', index: false, fallthrough: false }),
 );
 
+/** three.js (r128) for the Hex Clash game, instead of a CDN. */
+vendorRouter.use(
+  '/vendor/three',
+  express.static(path.join(process.cwd(), 'node_modules', 'three', 'build'), { maxAge: '30d', index: false, fallthrough: false }),
+);
+
 /** Blocks anything under /vendor that isn't a stylesheet, font or (for Skulpt) script. */
 export function vendorFileFilter(req: express.Request, res: express.Response, next: express.NextFunction) {
   if (!req.path.startsWith('/vendor/')) return next();
-  const ok = req.path.startsWith('/vendor/skulpt/') ? /^\/vendor\/skulpt\/skulpt(-stdlib|\.min)\.js$/.test(req.path) : /\.(css|woff2?)$/i.test(req.path);
+  const ok = req.path.startsWith('/vendor/skulpt/')
+    ? /^\/vendor\/skulpt\/skulpt(-stdlib|\.min)\.js$/.test(req.path)
+    : req.path.startsWith('/vendor/three/')
+      ? req.path === '/vendor/three/three.min.js'
+      : /\.(css|woff2?)$/i.test(req.path);
   if (!ok) return res.status(404).end();
   next();
 }

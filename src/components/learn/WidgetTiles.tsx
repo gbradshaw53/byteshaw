@@ -12,6 +12,9 @@ const CATEGORY_COLOUR: Record<WidgetCategory, string> = {
   Learning: 'bg-amber text-[#1a1400]',
   Interactive: 'bg-coral',
   'Block coding': 'bg-navy',
+  Classroom: 'bg-sky text-[#06141f]',
+  Games: 'bg-coral',
+  'Teacher planning': 'bg-teal-dark',
 };
 
 /** HTML activities say what kind of activity they are from their title (V7 had a card type for this). */

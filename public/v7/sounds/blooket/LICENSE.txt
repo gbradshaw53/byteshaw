@@ -1,0 +1,9 @@
+Sound effects in this directory are by Kenney (www.kenney.nl), released under
+CC0 1.0 Universal (public domain) — https://creativecommons.org/publicdomain/zero/1.0/
+
+Attribution is not required by the license; credited here anyway as good practice.
+
+Source packs:
+- "Music Jingles" (mode-cafe.ogg, mode-factory.ogg, mode-space.ogg, mode-ocean.ogg, correct.ogg)
+- "Interface Sounds" (incorrect.ogg, click.ogg)
+- "Casino Audio" (purchase.ogg)

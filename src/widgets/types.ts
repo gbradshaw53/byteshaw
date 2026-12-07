@@ -15,7 +15,7 @@ export interface WidgetEditorProps {
   onChange: (block: CurriculumBlock) => void;
 }
 
-export type WidgetCategory = 'Basics' | 'Learning' | 'Interactive' | 'Block coding';
+export type WidgetCategory = 'Basics' | 'Learning' | 'Interactive' | 'Block coding' | 'Classroom' | 'Games' | 'Teacher planning';
 
 export interface WidgetDefinition {
   type: BlockType;
