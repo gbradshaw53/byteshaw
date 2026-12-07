@@ -34,6 +34,8 @@ const V7 = args.find((a) => !a.startsWith('--')) ?? 'E:/CompshawV7-main';
 const RETITLE = args.includes('--retitle');
 const SCHOOL = args.find((a) => a.startsWith('--school='))?.slice(9);
 const refreshArg = args.find((a) => a.startsWith('--refresh='))?.slice(10) ?? '';
+/** --only-types=assessment,quiz: add only widgets of these types (no new pages without them, nothing else changed). */
+const ONLY = new Set((args.find((a) => a.startsWith('--only-types='))?.slice(13) ?? '').split(',').filter(Boolean));
 const REFRESH = new Set((refreshArg.startsWith('@') ? readFileSync(refreshArg.slice(1), 'utf8') : refreshArg).split(/[,\s]+/).filter(Boolean));
 
 /** Existing ByteShaw pages that stand in for a V7 sub-section. */
@@ -95,6 +97,7 @@ async function main() {
   plans.splice(0, plans.length, ...plans.filter((p) => !empty.includes(p)));
 
   for (const p of plans) {
+    if (ONLY.size && !p.blocks.some((b) => ONLY.has(b.type))) continue;
     let doc = (await col.where('v7Key', '==', p.key).limit(1).get()).docs[0];
     const stand = EXISTING[p.key];
     if (!doc && stand) doc = (await col.where('stage', '==', stand.stage).where('slug', '==', stand.slug).limit(1).get()).docs[0];
@@ -147,6 +150,7 @@ async function main() {
     uploaded++;
   };
   for (const p of plans) {
+    if (!pageIds.has(p.key)) continue;
     const { id } = pageIds.get(p.key)!;
     for (const [folder, pics] of p.pictures) {
       for (const pic of pics) await saveOnce(`${folder}/${pic.filename}`, pic.contentType, async () => pic.bytes);
@@ -154,18 +158,23 @@ async function main() {
     for (const r of p.remote) {
       await saveOnce(r.path, uploadTypeOf(r.path)!, () => download(r.url)).catch((e) => failed.push(`${r.url} (${(e as Error).message})`));
     }
-    if (DRY) {
+    if (DRY && !ONLY.size) {
       console.log(`  ${p.key}: ${p.blocks.length} widgets`);
       continue;
     }
     const ref = col.doc(id);
-    const current = (await ref.get()).data() as DocumentData;
+    const current = (id.startsWith('dry-') ? { blocks: [] } : (await ref.get()).data()) as DocumentData;
     const kept = ((current.blocks ?? []) as CurriculumBlock[]).filter((b) => !REFRESH.has(b.id));
     const haveIds = new Set(kept.map((b) => b.id));
     const havePrints = new Set(kept.map(fingerprint));
-    const add = p.blocks.filter((b) => !haveIds.has(b.id) && !havePrints.has(fingerprint(b)) && !kept.some((k) => sameWidget(k, b)));
+    const add = p.blocks.filter((b) => (!ONLY.size || ONLY.has(b.type)) && !haveIds.has(b.id) && !havePrints.has(fingerprint(b)) && !kept.some((k) => sameWidget(k, b)));
     // Pages a lesson card links to are reached from the cards, not listed on the stage page.
-    const patch: Record<string, unknown> = { v7Key: p.key, section: RETITLE || !current.section ? p.section : current.section, unlisted: linked.has(p.key) };
+    if (ONLY.size && !add.length) continue;
+    if (DRY) {
+      console.log(`  ${p.key}: would add ${add.map((b) => `${b.type} “${b.title}”`).join(', ')}`);
+      continue;
+    }
+    const patch: Record<string, unknown> = ONLY.size ? {} : { v7Key: p.key, section: RETITLE || !current.section ? p.section : current.section, unlisted: linked.has(p.key) };
     if (RETITLE && !EXISTING[p.key] && current.updatedBy === 'import-v7' && current.title !== p.title) {
       patch.title = p.title;
       console.log(`  ${p.key}: title “${current.title}” -> “${p.title}”`);
@@ -187,7 +196,7 @@ async function main() {
   }
 
   // Order: each stage's other pages first, then the imported pages in section order.
-  if (!DRY) {
+  if (!DRY && !ONLY.size) {
     for (const stage of new Set(plans.map((p) => p.stage))) {
       const docs = (await col.where('stage', '==', stage).get()).docs;
       const imported = plans.filter((p) => p.stage === stage).map((p) => pageIds.get(p.key)!.id);

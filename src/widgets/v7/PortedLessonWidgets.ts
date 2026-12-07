@@ -1,7 +1,7 @@
 /** Lesson, coding and AI widgets copied from CompshawV7 (code in ./port/). */
 import {
   BookOpenCheck, Bot, Boxes, BrainCircuit, Code2, Cpu, Database, Download, FileCode2, FileSpreadsheet,
-  GitFork, GraduationCap, Lightbulb, ListTree, Network, ScrollText, Sheet, Sparkles, SquareFunction, Table2, Turtle, Workflow,
+  ClipboardCheck, GitFork, GraduationCap, Lightbulb, ListTree, Network, ScrollText, Sheet, Sparkles, SquareFunction, Table2, Turtle, Workflow,
 } from 'lucide-react';
 import type { CurriculumBlock } from '../../content/types';
 import { ported } from './portedWidget';
@@ -43,6 +43,7 @@ export const lessonWidgets = [
   ported({ type: 'excel', label: 'Spreadsheet lessons', description: 'Learn spreadsheet formulas in a spreadsheet on the page.', category: 'Interactive', icon: FileSpreadsheet, titleOnly: true, load: () => import('./port/components/widgets/lab-coding/ExcelWidget'), name: 'ExcelWidget' }),
   ported({ type: 'spreadsheet_qa', label: 'Spreadsheet questions', description: 'Answer questions about a data table.', category: 'Learning', icon: Table2, load: () => import('./port/components/widgets/lab-coding/spreadsheet-qa/SpreadsheetQaWidget'), name: 'SpreadsheetQaWidget' }),
   ported({ type: 'flowchart_practice', label: 'Flowchart practice', description: 'Draw a flowchart for a problem and get feedback.', category: 'Interactive', icon: GitFork, load: () => import('./port/components/widgets/assessments/FlowchartPracticeWidget'), name: 'FlowchartPracticeWidget' }),
+  ported({ type: 'assessment', label: 'Assessment', description: 'A unit quiz: multiple choice, drag and drop, matching and written answers.', category: 'Learning', icon: ClipboardCheck, load: () => import('./port/components/widgets/assessments/assessment-block/AssessmentBlock'), name: 'AssessmentBlock' }),
   ported({ type: 'adaptive_computers_quiz', label: 'Adaptive quiz', description: 'Questions that get harder or easier as you answer.', category: 'Learning', icon: BrainCircuit, titleOnly: true, load: () => import('./port/components/widgets/assessments/adaptive-computers-quiz/AdaptiveComputersQuizWidget'), name: 'AdaptiveComputersQuizWidget' }),
   ported({ type: 'ai_prompter', label: 'AI prompt lab', description: 'Practise writing prompts and see how an AI responds.', category: 'Interactive', icon: Sparkles, load: () => import('./port/components/widgets/lab-coding/AiPrompterBlock'), name: 'default' }),
   ported({ type: 'ai_data_explorer', label: 'AI data explorer', description: 'Explore a data set and how AI finds patterns in it.', category: 'Interactive', icon: Bot, load: () => import('./port/components/widgets/lab-coding/ai-data-explorer/AiDataExplorerWidget'), name: 'AiDataExplorerWidget' }),

@@ -34,7 +34,7 @@ export interface DeckSource {
  */
 export const PRIVATE_TYPES = new Set([
   'stars_of_week', 'gallery', 'staff_welcome', 'group_generator', 'name_picker', 'group_work_teams',
-  'assessment', 'realtime_exam', 'media', 'markbook',
+  'realtime_exam', 'media', 'markbook',
 ]);
 
 const known = new Set<string>(BLOCK_TYPES);

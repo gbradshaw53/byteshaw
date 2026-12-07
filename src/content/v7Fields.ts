@@ -10,7 +10,7 @@ export const V7_DATA_FIELDS = [
   'doNowData', 'mindMapData', 'whiteboardData', 'classroomTimerData', 'trafficLightData', 'spinnerWheelData', 'quickPollData',
   'programmeMapData', 'aqaNeaGuideData', 'ooClassDesignerData', 'programStructureData', 'haskellWorkbenchData', 'prepCodingData',
   'spreadsheetQaData', 'aiDataExplorerData', 'cpuWalkthroughData', 'aqaPaper1GuideData', 'textAdventureData', 'tileAdventureData',
-  'officeBalloonData', 'lessonAttachments', 'displayMode', 'htmlCardType',
+  'officeBalloonData', 'lessonAttachments', 'displayMode', 'htmlCardType', 'assessmentData',
 ] as const;
 
 export type V7DataField = (typeof V7_DATA_FIELDS)[number];
@@ -26,4 +26,5 @@ export const V7_BLOCK_TYPES = [
   'adaptive_computers_quiz', 'classroom_timer', 'spinner_wheel', 'traffic_light', 'quick_poll', 'do_now', 'what_now', 'whiteboard',
   'blooket_game', 'bytepoly', 'hex_clash', 'robot_game', 'text_adventure', 'tile_adventure', 'office_balloon', 'scheme_of_work',
   'lesson_planner', 'year_planner', 'weekly_planner', 'revision_planner', 'curriculum_map', 'programme_map', 'learning_path', 'news',
+  'assessment',
 ] as const;

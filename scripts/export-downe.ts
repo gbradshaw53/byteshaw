@@ -37,7 +37,7 @@ const bucket = getStorage(app).bucket(env.FIREBASE_STORAGE_BUCKET || `${env.FIRE
 const FILES_DIR = path.join(path.dirname(OUT), 'files');
 
 /** Widget types whose files are never fetched (pupils' photos, names, results). Matches import-v7's PRIVATE_TYPES. */
-const PRIVATE_TYPES = new Set(['stars_of_week', 'gallery', 'staff_welcome', 'group_generator', 'name_picker', 'group_work_teams', 'assessment', 'realtime_exam', 'media', 'markbook']);
+const PRIVATE_TYPES = new Set(['stars_of_week', 'gallery', 'staff_welcome', 'group_generator', 'name_picker', 'group_work_teams', 'realtime_exam', 'media', 'markbook']);
 
 /** The places V7 looks for a media path (see CompshawV7 server/mediaRoutes.ts). */
 function candidates(ref: string): string[] {
