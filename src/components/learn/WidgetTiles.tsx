@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowUpRight, BookOpen, ClipboardCheck, Flag, Gamepad2, HelpCircle, Play, RotateCcw, X, type LucideIcon } from 'lucide-react';
-import type { CurriculumBlock } from '../../content/types';
+import type { BlockType, CurriculumBlock } from '../../content/types';
 import { INLINE_TYPES } from '../../content/pageCard';
 import { getWidget } from '../../widgets/registry';
 import { widgetPicture } from '../../widgets/shared/widgetPicture';
+import { widgetLinkHref } from '../../widgets/v7/WidgetLinkWidget';
 import type { WidgetCategory } from '../../widgets/types';
 
 const CATEGORY_COLOUR: Record<WidgetCategory, string> = {
@@ -49,15 +50,17 @@ function TileIcon({ block, Icon, colour }: { block: CurriculumBlock; Icon: Lucid
 }
 
 function tileInfo(block: CurriculumBlock) {
-  const def = getWidget(block.type);
+  // A link to an activity on another page looks like that activity.
+  const type = block.type === 'widget_link' ? ((block.linkTarget?.widgetType ?? 'html') as BlockType) : block.type;
+  const def = getWidget(type);
   let kind = def?.label ?? 'Activity';
   let Icon: LucideIcon = def?.icon ?? HelpCircle;
-  if (block.type === 'html') {
+  if (type === 'html') {
     const match = HTML_KINDS.find(([rule]) => rule.test(block.title));
     [kind, Icon] = match ? [match[1], match[2]] : ['Activity', Play];
   }
   const text = (block.content || '').replace(/[#*_`>[\]()!-]+/g, ' ').replace(/\s+/g, ' ').trim();
-  const description = text.length > 8 ? text : block.type === 'html' ? '' : def?.description ?? '';
+  const description = block.cardDescription || (text.length > 8 ? text : type === 'html' || type === 'widget_link' ? '' : def?.description ?? '');
   return { def, kind, Icon, description, colour: CATEGORY_COLOUR[def?.category ?? 'Interactive'] };
 }
 
@@ -126,7 +129,15 @@ export function WidgetTiles({ blocks }: { blocks: CurriculumBlock[] }) {
   const openId = params.get('open');
   const opened = openId ? blocks.find((b) => b.id === openId) : undefined;
 
-  const open = (id: string) => setParams((p) => { p.set('open', id); return p; });
+  const navigate = useNavigate();
+  const open = (b: CurriculumBlock) => {
+    if (b.type === 'widget_link') {
+      const href = widgetLinkHref(b);
+      if (href) navigate(href);
+      return;
+    }
+    setParams((p) => { p.set('open', b.id); return p; });
+  };
   const close = () => {
     if (window.history.state?.idx > 0) window.history.back();
     else setParams((p) => { p.delete('open'); return p; }, { replace: true });
@@ -154,7 +165,7 @@ export function WidgetTiles({ blocks }: { blocks: CurriculumBlock[] }) {
         }
         return (
           <div key={run.tiles![0].id} className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-3.5">
-            {run.tiles!.map((b) => <WidgetTile key={b.id} block={b} onOpen={() => open(b.id)} />)}
+            {run.tiles!.map((b) => <WidgetTile key={b.id} block={b} onOpen={() => open(b)} />)}
           </div>
         );
       })}

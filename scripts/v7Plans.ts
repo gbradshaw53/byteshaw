@@ -55,6 +55,12 @@ function htmlBlock(b: V7Block, plan: PagePlan): CurriculumBlock {
 }
 
 /** A V7 block as a ByteShaw widget, or null if it isn't ported (or is private). */
+/** V7's short description for the widget's card, shown on its icon tile. */
+function withDescription(block: CurriculumBlock | null, raw: V7Block): CurriculumBlock | null {
+  const d = typeof raw.cardDescription === 'string' ? raw.cardDescription.trim() : '';
+  return block && d ? { ...block, cardDescription: d.slice(0, 300) } : block;
+}
+
 function convert(raw: V7Block, plan: PagePlan): CurriculumBlock | null {
   // V7's "Copy page" left "(Copy)" on copied widgets; without it a copy matches its original and is dropped.
   const b: V7Block = { ...raw, title: raw.title?.replace(/\s*\(Copy\)\s*$/i, '') };
@@ -67,14 +73,14 @@ function convert(raw: V7Block, plan: PagePlan): CurriculumBlock | null {
     return null;
   }
   if (b.type === 'html') {
-    return htmlBlock(b, plan);
+    return withDescription(htmlBlock(b, plan), b);
   }
   if (b.type === 'tabbed_html') {
     const r = convertTabs(b);
     for (const [folder, pictures] of r.folders) plan.pictures.set(folder, pictures);
     plan.remote.push(...r.remote);
     missingFiles.push(...r.missing.map((m) => `${b.title || b.id}: ${m}`));
-    return r.block;
+    return withDescription(r.block, b);
   }
   if (b.type === 'card_container') decks.set(b.id, b.cardContainerData as DeckSource);
   const { subSection: _s, gridColSpan: _g, gridRowSpan: _r, ...rest } = b;

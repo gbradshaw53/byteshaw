@@ -225,28 +225,30 @@ const PAGE_BUDGET = 850_000; // ByteShaw refuses pages over 900 KB
 
 /**
  * A page too big to save gives its biggest HTML (and tabbed HTML) widgets pages of their own,
- * with lesson cards linking to them in their place.
+ * leaving a tile in each one's place that opens it there (widget_link).
  */
 export function splitLargePages() {
   for (const p of [...plans]) {
     const size = () => Buffer.byteLength(JSON.stringify(p.blocks));
     if (size() <= PAGE_BUDGET) continue;
     const group = p.key.split('/')[0];
-    const moved: string[] = [];
+    let moved = 0;
     const big = p.blocks.filter((b) => b.type === 'html' || b.type === 'tabbed_html').sort((a, b) => JSON.stringify(b).length - JSON.stringify(a).length);
     for (const b of big) {
       if (size() <= PAGE_BUDGET - 20_000) break;
-      p.blocks.splice(p.blocks.indexOf(b), 1);
       const key = `${group}/lesson/${b.id}`;
       const own = `widgets/${b.id.replace(/[^A-Za-z0-9_-]/g, '_')}`;
       const pictures = [...p.pictures].filter(([folder]) => folder === own || folder.startsWith(`${own}-`)); // tabbed lessons: one folder per tab
-      plans.push({ key, stage: p.stage, section: p.section, title: b.title?.trim() || 'Lesson', blocks: [{ ...b, title: '' }], pictures: new Map(pictures), remote: p.remote });
+      plans.push({ key, stage: p.stage, section: p.section, title: b.title?.trim() || 'Lesson', blocks: [b], pictures: new Map(pictures), remote: p.remote });
       lessonPages.set(b.id, key);
-      moved.push(b.id);
+      // In its place, a tile that opens it on its own page (the address is filled in once the page exists).
+      p.blocks.splice(p.blocks.indexOf(b), 1, {
+        id: `link-${b.id}`.slice(0, 80), type: 'widget_link', title: b.title ?? '', content: '',
+        ...(b.cardDescription ? { cardDescription: b.cardDescription } : {}),
+        linkTarget: { href: '', widgetId: b.id, widgetType: b.type },
+      });
+      moved++;
     }
-    const deckId = `deck-${group}-${p.blocks.length}-${moved[0]}`.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 80);
-    decks.set(deckId, { containedBlockIds: moved });
-    p.blocks.unshift({ id: deckId, type: 'card_container', title: `${p.title}: lessons`, content: '' });
-    console.log(`~ ${p.key} was too big: ${moved.length} widgets moved to pages of their own`);
+    console.log(`~ ${p.key} was too big: ${moved} widgets moved to pages of their own`);
   }
 }

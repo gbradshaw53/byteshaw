@@ -111,6 +111,11 @@ export function cleanBlocks(input: unknown): CurriculumBlock[] {
     if (assets) out.htmlImages = assets;
     else delete out.htmlImages;
     if (b.type === 'tabbed_html') out.tabbedHtmlTabs = cleanTabs(b.tabbedHtmlTabs, i + 1);
+    const description = cleanText(b.cardDescription, 300);
+    if (description) out.cardDescription = description;
+    else delete out.cardDescription;
+    delete out.linkTarget;
+    if (b.type === 'widget_link') out.linkTarget = cleanLinkTarget(b.linkTarget);
     return out as unknown as CurriculumBlock;
   });
   const size = Buffer.byteLength(JSON.stringify(blocks), 'utf8');
@@ -118,6 +123,17 @@ export function cleanBlocks(input: unknown): CurriculumBlock[] {
     throw new ValidationError(`This page is too large to save (${Math.round(size / 1024)} KB, limit 900 KB). Split it into two pages.`);
   }
   return blocks;
+}
+
+/** widget_link: a ByteShaw page address (/learn/...) and the widget's id and type on that page. */
+function cleanLinkTarget(value: unknown): CurriculumBlock['linkTarget'] {
+  const v = (value ?? {}) as Record<string, unknown>;
+  const href = cleanText(v.href, 300);
+  return {
+    href: /^\/learn\/[a-z0-9-]+\/[a-z0-9-]+$/.test(href) ? href : '',
+    widgetId: cleanText(v.widgetId, 80),
+    widgetType: (BLOCK_TYPES as readonly string[]).includes(String(v.widgetType)) ? String(v.widgetType) : 'html',
+  };
 }
 
 /** Turns a title into a URL-safe slug, e.g. "Binary & Hex!" -> "binary-hex". */

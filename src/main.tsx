@@ -19,6 +19,16 @@ import { initAppearance } from './theme/siteAppearanceStore';
 // The site's colours, font and logo chosen by admins (Site appearance).
 initAppearance();
 
+// A new version was deployed while this page was open: the code a widget loads on demand has gone.
+// Reload once to get the new version (at most once a minute, so a real fault can't loop).
+window.addEventListener('vite:preloadError', (event) => {
+  const last = Number(sessionStorage.getItem('byteshaw:reloaded-at') || 0);
+  if (Date.now() - last < 60_000) return;
+  event.preventDefault();
+  sessionStorage.setItem('byteshaw:reloaded-at', String(Date.now()));
+  window.location.reload();
+});
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>

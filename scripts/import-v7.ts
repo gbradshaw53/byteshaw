@@ -115,6 +115,13 @@ async function main() {
   // Card decks: each card opens the page its widget was given.
   for (const p of plans) {
     for (const b of p.blocks) {
+      if (b.type === 'widget_link' && b.linkTarget) {
+        const key = lessonPages.get(b.linkTarget.widgetId);
+        const page = key && pageIds.get(key);
+        const lesson = plans.find((x) => x.key === key);
+        if (page && lesson) b.linkTarget = { ...b.linkTarget, href: `/learn/${lesson.stage}/${page.slug}` };
+        continue;
+      }
       if (b.type !== 'card_container') continue;
       const raw = decks.get(b.id) ?? {};
       b.cardContainerData = {
@@ -130,7 +137,7 @@ async function main() {
     }
   }
 
-  const linked = new Set(plans.flatMap((p) => p.blocks.flatMap((b) => (b.type === 'card_container' ? (decks.get(b.id)?.containedBlockIds ?? []) : []))).map((id) => lessonPages.get(id)).filter((k): k is string => !!k && pageIds.has(k)));
+  const linked = new Set(plans.flatMap((p) => p.blocks.flatMap((b) => (b.type === 'card_container' ? (decks.get(b.id)?.containedBlockIds ?? []) : b.type === 'widget_link' && b.linkTarget ? [b.linkTarget.widgetId] : []))).map((id) => lessonPages.get(id)).filter((k): k is string => !!k && pageIds.has(k)));
 
   // Pass 2: files to storage (pictures, and copies of web scripts/pictures), then any missing widgets.
   const saveOnce = async (path: string, contentType: string, bytes: () => Promise<Buffer>) => {

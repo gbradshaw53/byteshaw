@@ -22,6 +22,7 @@ import { spotlightWidget } from './v7/SpotlightWidget';
 import { activitiesWidget } from './v7/ActivitiesWidget';
 import { resourcesWidget } from './v7/ResourcesWidget';
 import { cardContainerWidget } from './v7/CardContainerWidget';
+import { widgetLinkWidget } from './v7/WidgetLinkWidget';
 import { aiAcademyWidget, computationalThinkingWidget, gcsePythonWidget, pyBasicsWidget, recursionWidget } from './v7/AppWidgets';
 import { flowchartWidget, systemFlowchartWidget } from './v7/FlowchartWidgets';
 import { lessonWidgets } from './v7/PortedLessonWidgets';
@@ -47,6 +48,7 @@ export const WIDGETS: WidgetDefinition[] = [
   spotlightWidget,
   activitiesWidget,
   cardContainerWidget,
+  widgetLinkWidget,
   bubbleSortWidget,
   binaryConverterWidget,
   logicGateWidget,

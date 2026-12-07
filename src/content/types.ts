@@ -35,6 +35,7 @@ export const BLOCK_TYPES = [
   'activities',
   'resources',
   'card_container',
+  'widget_link',
   'computational_thinking',
   'ai',
   'recursion',
@@ -214,6 +215,10 @@ export interface CurriculumBlock extends V7WidgetFields {
   data?: FlowchartData;
   /** Tabbed HTML lesson (V7's tabbed_html): its tabs. */
   tabbedHtmlTabs?: TabbedHtmlTab[];
+  /** Short description on the widget's icon tile (V7's cardDescription). */
+  cardDescription?: string;
+  /** Link to an activity on another page (widget_link): the page address and that widget's id and type. */
+  linkTarget?: { href: string; widgetId: string; widgetType: string };
 }
 
 /** HTML widget extra files: at most this many, named like "style.css" or "images/logo.png". */
@@ -229,6 +234,7 @@ export const BLOCK_FIELDS: (keyof CurriculumBlock)[] = [
   'id', 'type', 'title', 'content', 'locked', 'imageData', 'youtubeId', 'calloutData', 'quizData', 'codeData',
   'dictionaryData', 'webLinks', 'bubbleSortData', 'binaryConverterData', 'logicGateBuilderData', 'htmlAppData',
   'codeFiles', 'htmlImages', 'spotlight', 'activities', 'resources', 'cardContainerData', 'gcsePythonData', 'data',
+  'cardDescription', 'linkTarget',
   ...V7_DATA_FIELDS,
 ];
 
