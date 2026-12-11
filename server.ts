@@ -15,6 +15,7 @@ import { vendorFileFilter, vendorRouter } from './server/routes/vendorRoutes';
 import { initFirebaseAdmin } from './server/firebaseAdmin';
 import { injectMeta, metaFor, seoRouter, siteUrl } from './server/seo';
 import { initFileStorage } from './server/fileStorage';
+import { isDowneHouseHost } from './server/tenant';
 
 dotenv.config();
 initFirebaseAdmin();
@@ -23,7 +24,7 @@ initFileStorage();
 /** index.html with this address's title, description and preview tags (server/seo.ts); 404 for no such page. */
 async function pageHtml(template: string, req: express.Request): Promise<{ html: string; status: number }> {
   const base = siteUrl(req);
-  const meta = await metaFor(req.path, base);
+  const meta = await metaFor(req.path, base, isDowneHouseHost(req));
   return { html: injectMeta(template, meta, base, req.path), status: meta.notFound ? 404 : 200 };
 }
 

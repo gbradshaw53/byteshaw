@@ -9,6 +9,7 @@
  */
 import { Router, type Request } from 'express';
 import { getDb } from './firebaseAdmin';
+import { isDowneHouseHost } from './tenant';
 import { STAGES } from '../src/data/stages';
 import { isStage, type StageKey } from '../src/content/types';
 import type { PageCard } from '../src/content/pageCard';
@@ -41,7 +42,7 @@ export function siteUrl(req: Request): string {
   return `${proto}://${host}`;
 }
 
-interface PageInfo { title: string; summary: string; section: string; card?: PageCard; updatedAt?: string }
+interface PageInfo { title: string; summary: string; section: string; card?: PageCard; updatedAt?: string; audience?: 'downehouse' }
 
 /** Page details are looked up once a minute at most per address. */
 const cache = new Map<string, { at: number; info: PageInfo | null }>();
@@ -52,9 +53,9 @@ async function pageInfo(stage: StageKey, slug: string): Promise<PageInfo | null>
   const db = getDb();
   if (!db) return null;
   const snap = await db.collection('pages').where('stage', '==', stage).where('slug', '==', slug)
-    .select('title', 'summary', 'section', 'card', 'updatedAt').limit(1).get();
+    .select('title', 'summary', 'section', 'card', 'updatedAt', 'audience').limit(1).get();
   const d = snap.docs[0]?.data();
-  const info = d ? { title: d.title, summary: d.summary || '', section: d.section || '', card: d.card, updatedAt: d.updatedAt } : null;
+  const info = d ? { title: d.title, summary: d.summary || '', section: d.section || '', card: d.card, updatedAt: d.updatedAt, audience: d.audience === 'downehouse' ? 'downehouse' as const : undefined } : null;
   if (cache.size > 2000) cache.clear();
   cache.set(key, { at: Date.now(), info });
   return info;
@@ -72,8 +73,7 @@ function describePage(stage: StageKey, p: PageInfo): string {
   return `${p.title}: ${counts}Free ${STAGE_NAME[stage]} Computer Science${where} from ${SITE_NAME}.`;
 }
 
-/** The tags for an address (path without the query). */
-export async function metaFor(path: string, base: string): Promise<Meta> {
+async function rawMetaFor(path: string, base: string, downeHouse: boolean): Promise<Meta> {
   const home: Meta = {
     title: HOME_TITLE,
     description: HOME_DESCRIPTION,
@@ -110,7 +110,7 @@ export async function metaFor(path: string, base: string): Promise<Meta> {
 
   let page: PageInfo | null = null;
   try { page = await pageInfo(stage, decodeURIComponent(m[2])); } catch { /* storage not reachable: general tags */ }
-  if (!page) return notFound;
+  if (!page || (page.audience === 'downehouse' && !downeHouse)) return notFound;
   const description = describePage(stage, page);
   return {
     title: `${page.title} — ${stageName} Computer Science | ${SITE_NAME}`,
@@ -133,6 +133,12 @@ export async function metaFor(path: string, base: string): Promise<Meta> {
       breadcrumb([...crumbs, { name: page.title, url: `${base}${path}` }]),
     ],
   };
+}
+
+/** The tags for an address (path without the query). downeHouse: the request is for downehouse.<domain> — not search-indexed. */
+export async function metaFor(path: string, base: string, downeHouse: boolean): Promise<Meta> {
+  const meta = await rawMetaFor(path, base, downeHouse);
+  return downeHouse ? { ...meta, noindex: true } : meta;
 }
 
 const escapeAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -166,21 +172,23 @@ export function injectMeta(html: string, meta: Meta, base: string, path: string)
 export const seoRouter = Router();
 
 seoRouter.get('/robots.txt', (req, res) => {
+  if (isDowneHouseHost(req)) return res.type('text/plain').send('User-agent: *\nDisallow: /\n');
   res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /login\nDisallow: /api/\n\nSitemap: ${siteUrl(req)}/sitemap.xml\n`);
 });
 
 let sitemap: { at: number; base: string; xml: string } | null = null;
 seoRouter.get('/sitemap.xml', async (req, res, next) => {
   try {
+    if (isDowneHouseHost(req)) return res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>\n');
     const base = siteUrl(req);
     if (!sitemap || sitemap.base !== base || Date.now() - sitemap.at > 10 * 60_000) {
       const urls: { loc: string; lastmod?: string }[] = [{ loc: `${base}/` }, ...STAGES.map((s) => ({ loc: `${base}/learn/${s.id}` }))];
       const db = getDb();
       if (db) {
-        const snap = await db.collection('pages').select('stage', 'slug', 'updatedAt').get();
+        const snap = await db.collection('pages').select('stage', 'slug', 'updatedAt', 'audience').get();
         for (const d of snap.docs) {
-          const { stage, slug, updatedAt } = d.data();
-          if (isStage(stage) && slug) urls.push({ loc: `${base}/learn/${stage}/${encodeURIComponent(slug)}`, lastmod: typeof updatedAt === 'string' ? updatedAt.slice(0, 10) : undefined });
+          const { stage, slug, updatedAt, audience } = d.data();
+          if (isStage(stage) && slug && audience !== 'downehouse') urls.push({ loc: `${base}/learn/${stage}/${encodeURIComponent(slug)}`, lastmod: typeof updatedAt === 'string' ? updatedAt.slice(0, 10) : undefined });
         }
       }
       const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls

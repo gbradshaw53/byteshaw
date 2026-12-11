@@ -6,7 +6,8 @@ import { getDb, storageProblem } from '../firebaseAdmin';
 import { readUser, requireAdmin } from '../auth';
 import { uploadsProblem } from '../fileStorage';
 import { clearWidgetIndex } from './widgetRoutes';
-import { cleanBlocks, cleanSection, cleanSummary, cleanTitle, slugify, ValidationError } from '../pageValidation';
+import { cleanAudience, cleanBlocks, cleanSection, cleanSummary, cleanTitle, slugify, ValidationError } from '../pageValidation';
+import { isDowneHouseHost } from '../tenant';
 import { isStage, type CurriculumBlock, type Page, type PageSummary } from '../../src/content/types';
 
 /**
@@ -30,7 +31,14 @@ function pages() {
 }
 
 function toSummary(id: string, d: DocumentData): PageSummary {
-  return { id, stage: d.stage, slug: d.slug, title: d.title, summary: d.summary || '', section: d.section || '', ...(d.unlisted === true ? { unlisted: true } : {}), ...(d.card ? { card: d.card } : {}), order: d.order ?? 0, updatedAt: d.updatedAt };
+  return { id, stage: d.stage, slug: d.slug, title: d.title, summary: d.summary || '', section: d.section || '', ...(d.unlisted === true ? { unlisted: true } : {}), ...(d.audience === 'downehouse' ? { audience: 'downehouse' } : {}), ...(d.card ? { card: d.card } : {}), order: d.order ?? 0, updatedAt: d.updatedAt };
+}
+
+/** Downe House pages are hidden from everyone else, except admins managing the site from any address. */
+async function canSeeDowneHouse(req: Request): Promise<boolean> {
+  if (isDowneHouseHost(req)) return true;
+  const user = await readUser(req);
+  return user?.isAdmin ?? false;
 }
 
 /** Responds 503 when Firestore isn't set up; returns the collection otherwise. */
@@ -60,8 +68,9 @@ pageRouter.get('/pages', wrap(async (req, res) => {
   if (!col) return;
   const stage = req.query.stage;
   if (!isStage(stage)) return res.status(400).json({ error: 'Unknown stage.' });
-  const snap = await col.where('stage', '==', stage).select('stage', 'slug', 'title', 'summary', 'section', 'unlisted', 'card', 'order', 'updatedAt').get();
-  const list = snap.docs.map((d) => toSummary(d.id, d.data())).sort((a, b) => a.order - b.order);
+  const snap = await col.where('stage', '==', stage).select('stage', 'slug', 'title', 'summary', 'section', 'unlisted', 'audience', 'card', 'order', 'updatedAt').get();
+  let list = snap.docs.map((d) => toSummary(d.id, d.data())).sort((a, b) => a.order - b.order);
+  if (!(await canSeeDowneHouse(req))) list = list.filter((p) => p.audience !== 'downehouse');
   res.json(list);
 }));
 
@@ -75,6 +84,7 @@ pageRouter.get('/pages/:stage/:slug', wrap(async (req, res) => {
   if (snap.empty) return res.status(404).json({ error: 'Page not found.' });
   const doc = snap.docs[0];
   const page: Page = { ...toSummary(doc.id, doc.data()), blocks: doc.get('blocks') || [], layout: doc.get('layout') === 'full' ? 'full' : 'icons', ...(doc.get('theme') ? { theme: doc.get('theme') } : {}) };
+  if (page.audience === 'downehouse' && !(await canSeeDowneHouse(req))) return res.status(404).json({ error: 'Page not found.' });
   res.json(page);
 }));
 
@@ -90,7 +100,8 @@ pageRouter.post('/pages', requireAdmin, wrap(async (req, res) => {
   const order = existing.docs.reduce((max, d) => Math.max(max, d.get('order') ?? 0), -1) + 1;
   const slug = await uniqueSlug(col, stage, slugify(title));
   const now = new Date().toISOString();
-  const data = { stage, slug, title, summary: cleanSummary(req.body?.summary), section: cleanSection(req.body?.section), order, blocks: [], updatedAt: now, updatedBy: req.user!.email };
+  const audience = cleanAudience(req.body?.audience);
+  const data = { stage, slug, title, summary: cleanSummary(req.body?.summary), section: cleanSection(req.body?.section), ...(audience ? { audience } : {}), order, blocks: [], updatedAt: now, updatedBy: req.user!.email };
   const ref = await col.add(data);
   clearWidgetIndex();
   res.status(201).json({ ...toSummary(ref.id, data), blocks: [] } satisfies Page);
@@ -118,9 +129,10 @@ pageRouter.put('/pages/:id', requireAdmin, wrap(async (req, res) => {
   const updatedAt = new Date().toISOString();
   const card = pageCard(blocks);
   const theme = cleanTheme(req.body?.theme);
+  const audience = cleanAudience(req.body?.audience);
   clearWidgetIndex();
-  await ref.update({ title, summary: cleanSummary(req.body?.summary), blocks, layout, card, theme: theme ?? FieldValue.delete(), updatedAt, updatedBy: req.user!.email });
-  res.json({ ...toSummary(ref.id, { ...current.data(), title, summary: cleanSummary(req.body?.summary), card, updatedAt }), blocks, layout, ...(theme ? { theme } : {}) } satisfies Page);
+  await ref.update({ title, summary: cleanSummary(req.body?.summary), blocks, layout, card, theme: theme ?? FieldValue.delete(), audience: audience ?? FieldValue.delete(), updatedAt, updatedBy: req.user!.email });
+  res.json({ ...toSummary(ref.id, { ...current.data(), title, summary: cleanSummary(req.body?.summary), card, audience, updatedAt }), blocks, layout, ...(theme ? { theme } : {}) } satisfies Page);
 }));
 
 // Move a page to another section heading on its stage: body { section }.

@@ -37,7 +37,7 @@ export function usePageDraft(page: Page | null, onSaved: (page: Page) => void) {
 
   const actions = useMemo(
     () => ({
-      setMeta: (patch: Partial<Pick<Page, 'title' | 'summary' | 'layout' | 'theme'>>) => setDraft((d) => (d ? { ...d, ...patch } : d)),
+      setMeta: (patch: Partial<Pick<Page, 'title' | 'summary' | 'layout' | 'theme' | 'audience'>>) => setDraft((d) => (d ? { ...d, ...patch } : d)),
       updateBlock: (block: CurriculumBlock) => setBlocks((bs) => bs.map((b) => (b.id === block.id ? block : b))),
       insertBlock: (index: number, type: BlockType) => {
         const block = createBlock(type);
@@ -77,7 +77,7 @@ export function usePageDraft(page: Page | null, onSaved: (page: Page) => void) {
     try {
       const saved = await apiFetch<Page>(`/api/pages/${draft.id}`, {
         method: 'PUT',
-        body: { title: draft.title, summary: draft.summary, blocks: draft.blocks, layout: draft.layout ?? 'icons', theme: draft.theme ?? null },
+        body: { title: draft.title, summary: draft.summary, blocks: draft.blocks, layout: draft.layout ?? 'icons', theme: draft.theme ?? null, audience: draft.audience ?? null },
       });
       onSaved(saved);
     } catch (e) {

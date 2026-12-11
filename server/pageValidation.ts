@@ -22,6 +22,10 @@ export function cleanSection(value: unknown): string {
   return cleanText(value, 100).trim();
 }
 
+export function cleanAudience(value: unknown): 'downehouse' | undefined {
+  return value === 'downehouse' ? 'downehouse' : undefined;
+}
+
 /** HTML widget files: a plain { name: text } map with safe names. */
 function cleanCodeFiles(value: unknown, widget: number): Record<string, string> | undefined {
   if (value === undefined || value === null) return undefined;

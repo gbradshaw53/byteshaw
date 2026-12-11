@@ -248,6 +248,8 @@ export interface PageSummary {
   section?: string;
   /** Not listed on the stage page or sidebar: reached from a lesson-card widget instead (e.g. one lesson of a series). */
   unlisted?: boolean;
+  /** Only served on downehouse.<domain>: hidden (404) on the public site. Set by admins in the page editor bar. */
+  audience?: 'downehouse';
   /** Picture and counts for the page's card on its stage (see pageCard.ts). */
   card?: PageCard;
   order: number;

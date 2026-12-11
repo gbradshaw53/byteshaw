@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Loader2, Palette, Save, Undo2 } from 'lucide-react';
+import { GraduationCap, Loader2, Palette, Save, Undo2 } from 'lucide-react';
 import ThemeEditor from './ThemeEditor';
 import type { PageLayout } from '../../content/types';
 import type { PageDraft } from '../../hooks/usePageDraft';
@@ -29,6 +29,14 @@ export default function PageEditorBar({ draft: d }: { draft: PageDraft }) {
         </label>
         <button type="button" onClick={() => setThemeOpen((o) => !o)} aria-expanded={themeOpen} className={`btn min-h-11 px-4 ${themeOpen || d.draft.theme ? 'btn-amber' : 'btn-outline'}`}>
           <Palette size={16} /> Theme
+        </button>
+        <button
+          type="button"
+          title="Only shown on downehouse.byteshaw.co.uk, hidden on the public site"
+          className={`btn min-h-11 px-4 ${d.draft.audience === 'downehouse' ? 'btn-amber' : 'btn-outline'}`}
+          onClick={() => d.setMeta({ audience: d.draft!.audience === 'downehouse' ? undefined : 'downehouse' })}
+        >
+          <GraduationCap size={16} /> Downe House only
         </button>
         <div className="flex items-center gap-2">
           <span className={`text-sm font-bold ${d.dirty ? 'text-amber-ink' : 'text-muted'}`} aria-live="polite">
