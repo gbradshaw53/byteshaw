@@ -1,8 +1,9 @@
+import { isStoredRef } from './pageBlocks';
 import { BLOCK_FIELDS, BLOCK_TYPES, MAX_CODE_FILES, isValidCodeFileName, type CurriculumBlock } from '../src/content/types';
 
 const MAX_BLOCKS = 200;
-/** Firestore documents are capped at 1 MiB; leave room for the page fields. */
-const MAX_PAGE_BYTES = 900 * 1024;
+/** A whole page; big widgets are stored in parts (server/pageBlocks.ts), so this can exceed Firestore's 1 MiB per document. */
+const MAX_PAGE_BYTES = 24 * 1024 * 1024;
 
 export class ValidationError extends Error {}
 
@@ -74,7 +75,7 @@ function cleanTabs(value: unknown, widget: number): CurriculumBlock['tabbedHtmlT
       id: cleanText(t.id, 80) || `tab-${n + 1}`,
       label: cleanText(t.label, 120),
       htmlAppData: {
-        html: cleanText(data.html, 2_000_000),
+        html: cleanText(data.html, 10_000_000),
         ...(typeof data.height === 'number' ? { height: data.height } : {}),
         ...(data.defaultFullWindow === true ? { defaultFullWindow: true } : {}),
         ...(typeof data.assetFolder === 'string' && /^widgets\/[A-Za-z0-9_-]+$/.test(data.assetFolder) ? { assetFolder: data.assetFolder } : {}),
@@ -106,7 +107,7 @@ export function cleanBlocks(input: unknown): CurriculumBlock[] {
     for (const key of BLOCK_FIELDS) if (b[key] !== undefined) out[key] = b[key];
     out.id = id;
     out.title = cleanText(b.title, 200);
-    out.content = cleanText(b.content, 100_000);
+    out.content = cleanText(b.content, 5_000_000);
     out.locked = b.locked === true;
     const codeFiles = cleanCodeFiles(b.codeFiles, i + 1);
     if (codeFiles) out.codeFiles = codeFiles;
@@ -120,11 +121,13 @@ export function cleanBlocks(input: unknown): CurriculumBlock[] {
     else delete out.cardDescription;
     delete out.linkTarget;
     if (b.type === 'widget_link') out.linkTarget = cleanLinkTarget(b.linkTarget);
+    // A stand-in for a big widget stored in parts (scripts re-saving the stored page): keep its pointer.
+    if (isStoredRef(b.stored)) out.stored = { key: b.stored.key, parts: b.stored.parts };
     return out as unknown as CurriculumBlock;
   });
   const size = Buffer.byteLength(JSON.stringify(blocks), 'utf8');
   if (size > MAX_PAGE_BYTES) {
-    throw new ValidationError(`This page is too large to save (${Math.round(size / 1024)} KB, limit 900 KB). Split it into two pages.`);
+    throw new ValidationError(`This page is too large to save (${(size / 1024 / 1024).toFixed(1)} MB, limit 24 MB). Split it into two pages.`);
   }
   return blocks;
 }

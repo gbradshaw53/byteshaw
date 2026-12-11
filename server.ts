@@ -35,8 +35,8 @@ async function startServer() {
   const HMR_PORT = process.env.HMR_PORT ? parseInt(process.env.HMR_PORT, 10) : 24679;
 
   app.use(compression());
-  // Pages (with all their widgets) are saved in one request: up to ~900 KB.
-  app.use(express.json({ limit: '2mb' }));
+  // Pages (with all their widgets) are saved in one request: up to ~24 MB (big widgets are stored in parts).
+  app.use(express.json({ limit: '25mb' }));
   app.use(securityHeaders);
 
   app.use('/api', healthRouter);

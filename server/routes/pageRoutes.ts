@@ -8,11 +8,13 @@ import { uploadsProblem } from '../fileStorage';
 import { clearWidgetIndex } from './widgetRoutes';
 import { cleanAudience, cleanBlocks, cleanSection, cleanSummary, cleanTitle, slugify, ValidationError } from '../pageValidation';
 import { isDowneHouseHost } from '../tenant';
+import { loadBlocks, PageTooBigError, pruneParts, storeBlocks, type StoredBlock } from '../pageBlocks';
 import { isStage, type CurriculumBlock, type Page, type PageSummary } from '../../src/content/types';
 
 /**
  * Pages live in the Firestore collection `pages` (ByteShaw's own database):
  * one doc per page, { stage, slug, title, summary, order, blocks, updatedAt, updatedBy }.
+ * Big widgets are kept in the page's `blockParts` subcollection (server/pageBlocks.ts).
  * Anyone can read; only admins can write.
  */
 export const pageRouter = Router();
@@ -20,7 +22,7 @@ export const pageRouter = Router();
 type Handler = (req: Request, res: Response, next: NextFunction) => Promise<unknown>;
 const wrap = (fn: Handler) => (req: Request, res: Response, next: NextFunction) =>
   fn(req, res, next).catch((err) => {
-    if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+    if (err instanceof ValidationError || err instanceof PageTooBigError) return res.status(400).json({ error: err.message });
     console.error('[pages]', err);
     res.status(500).json({ error: 'Something went wrong on the server.' });
   });
@@ -83,7 +85,7 @@ pageRouter.get('/pages/:stage/:slug', wrap(async (req, res) => {
   const snap = await col.where('stage', '==', stage).where('slug', '==', slug).limit(1).get();
   if (snap.empty) return res.status(404).json({ error: 'Page not found.' });
   const doc = snap.docs[0];
-  const page: Page = { ...toSummary(doc.id, doc.data()), blocks: doc.get('blocks') || [], layout: doc.get('layout') === 'full' ? 'full' : 'icons', ...(doc.get('theme') ? { theme: doc.get('theme') } : {}) };
+  const page: Page = { ...toSummary(doc.id, doc.data()), blocks: await loadBlocks(doc.ref.firestore, doc.ref, doc.get('blocks')), layout: doc.get('layout') === 'full' ? 'full' : 'icons', ...(doc.get('theme') ? { theme: doc.get('theme') } : {}) };
   if (page.audience === 'downehouse' && !(await canSeeDowneHouse(req))) return res.status(404).json({ error: 'Page not found.' });
   res.json(page);
 }));
@@ -131,7 +133,9 @@ pageRouter.put('/pages/:id', requireAdmin, wrap(async (req, res) => {
   const theme = cleanTheme(req.body?.theme);
   const audience = cleanAudience(req.body?.audience);
   clearWidgetIndex();
-  await ref.update({ title, summary: cleanSummary(req.body?.summary), blocks, layout, card, theme: theme ?? FieldValue.delete(), audience: audience ?? FieldValue.delete(), updatedAt, updatedBy: req.user!.email });
+  const stored = await storeBlocks(ref, blocks as StoredBlock[]);
+  await ref.update({ title, summary: cleanSummary(req.body?.summary), blocks: stored, layout, card, theme: theme ?? FieldValue.delete(), audience: audience ?? FieldValue.delete(), updatedAt, updatedBy: req.user!.email });
+  await pruneParts(ref, stored).catch((err) => console.error('[pages] tidying widget parts', err));
   res.json({ ...toSummary(ref.id, { ...current.data(), title, summary: cleanSummary(req.body?.summary), card, audience, updatedAt }), blocks, layout, ...(theme ? { theme } : {}) } satisfies Page);
 }));
 
@@ -158,6 +162,7 @@ pageRouter.delete('/pages/:id', requireAdmin, wrap(async (req, res) => {
   if (((current.get('blocks') || []) as CurriculumBlock[]).some((b) => b.locked)) {
     return res.status(409).json({ error: 'This page has locked widgets. Unlock them before deleting the page.' });
   }
+  await pruneParts(ref, []);
   await ref.delete();
   clearWidgetIndex();
   res.json({ ok: true });
