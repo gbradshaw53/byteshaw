@@ -7,8 +7,8 @@ import { INDEX_FILE, filesBytes, formatBytes, isImageName } from './htmlDocument
 import { MAX_PICTURE_BYTES, downloadZip, importZip, readAsDataUrl, safeFileName } from './zipFiles';
 import AssetList from './AssetList';
 
-/** The page limit (900 KB) shared by everything on the page; warn well before it. */
-const WARN_BYTES = 600 * 1024;
+/** Code (and in-page pictures) this big makes the page slow to open: warn. Uploaded files don't count. */
+const WARN_BYTES = 3 * 1024 * 1024;
 const ACCEPT_UPLOADS = Object.keys(UPLOAD_TYPES).map((e) => `.${e}`).join(',');
 
 interface Props {
@@ -172,8 +172,8 @@ export default function FilesBar(p: Props) {
             <Trash2 size={14} /> Remove in-page pictures
           </button>
         )}
-        <span className={`ml-auto text-xs font-semibold ${bytes > WARN_BYTES ? 'text-coral' : 'text-muted'}`} title="The code (and any in-page pictures) count towards the page’s 900 KB; uploaded files don’t">
-          Code size: {formatBytes(bytes)} of the page’s 900 KB
+        <span className={`ml-auto text-xs font-semibold ${bytes > WARN_BYTES ? 'text-coral' : 'text-muted'}`} title="The code (and any in-page pictures) is saved with the page; uploaded files aren’t">
+          Code size: {formatBytes(bytes)}
         </span>
       </div>
       {busy && (
@@ -186,7 +186,7 @@ export default function FilesBar(p: Props) {
           {notes.map((n, i) => <li key={i}>{n}</li>)}
         </ul>
       )}
-      <AssetList assets={p.assets} onInsertTag={p.onInsertTag} onDelete={deleteAsset} busy={!!busy} />
+      <AssetList assets={p.assets} onInsertTag={p.onInsertTag} onDelete={deleteAsset} onUpload={p.uploadsReady ? () => uploadInput.current?.click() : undefined} busy={!!busy} />
       <input ref={zipInput} type="file" accept=".zip,application/zip" hidden onChange={onZip} />
       <input ref={htmlInput} type="file" accept=".html,.htm,text/html" hidden onChange={onHtml} />
       <input ref={pictureInput} type="file" accept="image/*" multiple hidden onChange={onPictures} />

@@ -201,11 +201,12 @@ export function tagForFile(name: string): string {
   return name;
 }
 
-/** Roughly how much of the page's 900 KB limit this widget uses. */
+/** How much this widget's code adds to the saved page. */
 export function filesBytes(files: Record<string, string>): number {
   return new TextEncoder().encode(JSON.stringify(files)).length;
 }
 
 export function formatBytes(bytes: number): string {
+  if (bytes >= 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
   return bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(bytes < 10 * 1024 ? 1 : 0)} KB`;
 }
