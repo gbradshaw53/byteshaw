@@ -99,6 +99,9 @@ const HASH_LINK_SCRIPT = `<script data-byteshaw-hash-links>document.addEventList
 // Pictures that were inline data: URLs in V7 became upload links on import, so this asks for CORS on every upload picture.
 const corsImagesScript = () => `<script data-byteshaw-cors-images>(function(){var O=${JSON.stringify(origin())},P=HTMLImageElement.prototype,d=Object.getOwnPropertyDescriptor(P,'src'),sa=Element.prototype.setAttribute;function fix(img,v){try{var u=new URL(String(v),document.baseURI);if(!img.hasAttribute('crossorigin')&&u.origin===O&&u.pathname.indexOf('/uploads/')===0)img.crossOrigin='anonymous'}catch(e){}}Object.defineProperty(P,'src',{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){fix(this,v);d.set.call(this,v)}});Element.prototype.setAttribute=function(n,v){if(this instanceof HTMLImageElement&&String(n).toLowerCase()==='src')fix(this,v);return sa.call(this,n,v)}})();</script>`;
 
+// Tells the page around the frame how tall the activity is, so the frame grows to fit (like V7) instead of scrolling inside.
+const SIZE_SCRIPT = `<script data-byteshaw-size>(function(){if(window.parent===window)return;var last=0,t=0;function send(){t=0;var d=document.documentElement,b=document.body,h=Math.max(d.scrollHeight,b?b.scrollHeight:0);if(Math.abs(h-last)<4)return;last=h;parent.postMessage({byteshawFrameHeight:h},'*')}function q(){if(!t)t=setTimeout(send,120)}addEventListener('load',q);if(window.ResizeObserver)new ResizeObserver(q).observe(document.documentElement);else setInterval(send,1000);q()})();</script>`;
+
 /** <img> tags in the page itself that load an upload: ask for CORS too (see corsImagesScript). */
 function corsUploadImgTags(html: string): string {
   return html.replace(/<img(?![^>]*crossorigin)(?=[^>]*src=["'][^"']*\/uploads\/)/gi, '<img crossorigin="anonymous"');
@@ -154,7 +157,7 @@ export function buildHtmlDocument(files: Record<string, string>, extraScript = '
     const base = `<base href="${origin()}/uploads/${assets.folder}/">`;
     html = addToHead(html.replace(/<base\b[^>]*>/gi, ''), `${base}\n${HASH_LINK_SCRIPT}`);
   }
-  html = addToHead(html, corsImagesScript());
+  html = addToHead(html, corsImagesScript() + SIZE_SCRIPT);
 
   if (!extraScript) return html;
   return /<\/body>/i.test(html) ? html.replace(/<\/body>(?![\s\S]*<\/body>)/i, `${extraScript}\n</body>`) : `${html}\n${extraScript}`;

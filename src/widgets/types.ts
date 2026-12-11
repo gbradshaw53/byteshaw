@@ -8,6 +8,8 @@ export interface WidgetViewProps {
   adminMode: boolean;
   /** Saves a change to the block into the page draft (admin mode only). */
   onChange: (block: CurriculumBlock) => void;
+  /** True when the widget is open on its own, full-window (from its tile). */
+  opened?: boolean;
 }
 
 export interface WidgetEditorProps {

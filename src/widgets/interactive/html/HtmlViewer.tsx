@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Maximize2, Monitor, RotateCw, Smartphone, Tablet, X } from 'lucide-react';
 import type { WidgetViewProps } from '../../types';
 import { assetsOfBlock, buildHtmlDocument, filesOfBlock } from './htmlDocument';
 import { HTML_ALLOW, HTML_SANDBOX } from './PreviewPane';
+
+/** Tallest the frame grows to fit its activity (taller ones scroll inside). */
+const MAX_AUTO_HEIGHT = 20000;
 
 const WIDTHS = [
   { label: 'Desktop', value: '100%', icon: Monitor },
@@ -13,7 +16,7 @@ const WIDTHS = [
 ];
 
 /** What readers see: the activity in a locked-down frame, with V7's full-window view. */
-export default function HtmlViewer({ block, adminMode }: WidgetViewProps) {
+export default function HtmlViewer({ block, adminMode, opened }: WidgetViewProps) {
   const data = block.htmlAppData ?? {};
   const height = Math.max(150, Math.min(1600, data.height || 420));
   const srcDoc = useMemo(() => buildHtmlDocument(filesOfBlock(block), '', assetsOfBlock(block)), [block]);
@@ -21,6 +24,25 @@ export default function HtmlViewer({ block, adminMode }: WidgetViewProps) {
   // "Open full window by default" applies to readers, not while an admin is arranging the page.
   const [full, setFull] = useState(() => !!data.defaultFullWindow && !adminMode);
   const [width, setWidth] = useState('100%');
+  // The activity reports its height (SIZE_SCRIPT in htmlDocument.ts); the frame grows to fit, like V7.
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const [contentHeight, setContentHeight] = useState(0);
+  const growth = useRef(0);
+  useEffect(() => {
+    setContentHeight(0);
+    growth.current = 0;
+    const onMessage = (e: MessageEvent) => {
+      const h = (e.data as { byteshawFrameHeight?: unknown } | null)?.byteshawFrameHeight;
+      if (e.source !== frameRef.current?.contentWindow || typeof h !== 'number' || !Number.isFinite(h)) return;
+      setContentHeight((prev) => {
+        // A page sized to its window (100vh plus a margin) grows a little every time the frame does: stop that.
+        if (h > prev && h - prev < 60 && prev > 0 && ++growth.current > 8) return prev;
+        return Math.min(MAX_AUTO_HEIGHT, Math.ceil(h));
+      });
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [version, srcDoc]);
 
   useEffect(() => {
     if (!full) return;
@@ -42,13 +64,14 @@ export default function HtmlViewer({ block, adminMode }: WidgetViewProps) {
   const frame = (fill: boolean) => (
     <iframe
       key={`${version}-${fill}`}
+      ref={fill ? undefined : frameRef}
       title={title}
       sandbox={HTML_SANDBOX}
       allow={HTML_ALLOW}
       srcDoc={srcDoc}
       loading={fill ? undefined : 'lazy'}
       className={`block w-full border-0 bg-white ${fill ? 'h-full' : 'rounded-b-2xl'}`}
-      style={fill ? undefined : { height }}
+      style={fill ? undefined : { height: Math.max(height, contentHeight), minHeight: opened ? 'calc(100dvh - 12rem)' : undefined }}
     />
   );
 

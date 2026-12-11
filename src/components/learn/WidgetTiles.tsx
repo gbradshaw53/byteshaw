@@ -116,7 +116,7 @@ function WidgetOverlay({ block, onClose }: { block: CurriculumBlock; onClose: ()
       </div>
       <div className="min-h-0 flex-1 overflow-auto p-3 sm:p-6">
         <div className="mx-auto max-w-[1400px]">
-          <View block={block} adminMode={false} onChange={() => {}} />
+          <View block={block} adminMode={false} onChange={() => {}} opened />
         </div>
       </div>
     </div>
