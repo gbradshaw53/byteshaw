@@ -32,6 +32,7 @@ export default function AppearancePage() {
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
+  const schoolFileRef = useRef<HTMLInputElement>(null);
   const dirty = JSON.stringify(draft) !== JSON.stringify(getSavedAppearance());
 
   // The whole site previews the draft; leaving without saving puts the saved look back.
@@ -69,13 +70,13 @@ export default function AppearancePage() {
       setSaving(false);
     }
   };
-  const uploadLogo = async (file?: File) => {
+  const uploadLogo = async (file?: File, key: 'logoUrl' | 'schoolLogoUrl' = 'logoUrl') => {
     if (!file) return;
     setUploading(true);
     setMessage('');
     try {
-      const saved = await uploadFile(`images/site/logo-${shortId()}.${extensionOf(file.name) || 'png'}`, file);
-      set({ logoUrl: saved.url });
+      const saved = await uploadFile(`images/site/${key === 'logoUrl' ? 'logo' : 'downe-house-logo'}-${shortId()}.${extensionOf(file.name) || 'png'}`, file);
+      set({ [key]: saved.url });
     } catch (e) {
       setMessage((e as Error).message);
     } finally {
@@ -152,6 +153,18 @@ export default function AppearancePage() {
               {draft.logoUrl && <button type="button" onClick={() => set({ logoUrl: undefined })} className="text-sm font-bold text-muted hover:text-coral">Use the &lt;/&gt; logo</button>}
             </div>
             <p className="mt-2 mb-0 text-[13px] text-muted">A square picture works best. It replaces the &lt;/&gt; square next to the name.</p>
+          </Card>
+
+          <Card title="Downe House logo">
+            <div className="flex flex-wrap items-center gap-3">
+              {draft.schoolLogoUrl ? <img src={draft.schoolLogoUrl} alt="" className="h-14 w-14 rounded-xl border border-line object-contain" /> : <span className="grid h-14 w-14 place-items-center rounded-xl border border-dashed border-line text-[12px] text-muted">None</span>}
+              <input ref={schoolFileRef} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="hidden" onChange={(e) => uploadLogo(e.target.files?.[0], 'schoolLogoUrl').finally(() => { e.target.value = ''; })} />
+              <button type="button" className="btn btn-outline min-h-10 px-3 text-sm" disabled={uploading} onClick={() => schoolFileRef.current?.click()}>
+                {uploading ? <Loader2 size={15} className="animate-spin" /> : <ImageIcon size={15} />} {draft.schoolLogoUrl ? 'Change logo' : 'Upload a logo'}
+              </button>
+              {draft.schoolLogoUrl && <button type="button" onClick={() => set({ schoolLogoUrl: undefined })} className="text-sm font-bold text-muted hover:text-coral">Remove</button>}
+            </div>
+            <p className="mt-2 mb-0 text-[13px] text-muted">Shown top-left, before the ByteShaw logo, only on dhs-cs.byteshaw.com.</p>
           </Card>
         </div>
       </div>

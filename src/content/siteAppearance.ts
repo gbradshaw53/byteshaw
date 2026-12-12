@@ -16,6 +16,8 @@ export interface SiteAppearance {
   font?: string;
   /** A logo picture uploaded to ByteShaw (/uploads/...), shown instead of the </> square. */
   logoUrl?: string;
+  /** Downe House's logo (/uploads/...), shown top-left on dhs-cs.<domain> only. */
+  schoolLogoUrl?: string;
 }
 
 export const DEFAULT_APPEARANCE: Required<Pick<SiteAppearance, 'main' | 'accent' | 'highlight' | 'dark'>> = {
@@ -58,6 +60,7 @@ export const APPEARANCE_PRESETS: { label: string; colours: typeof DEFAULT_APPEAR
 ];
 
 const COLOUR = /^#[0-9a-f]{6}$/i;
+const UPLOAD_URL = /^\/uploads\/[^"'()<>\s]+$/;
 
 /** Keeps only valid settings. */
 export function cleanAppearance(input: unknown): SiteAppearance {
@@ -65,7 +68,7 @@ export function cleanAppearance(input: unknown): SiteAppearance {
   const out: SiteAppearance = {};
   for (const k of ['main', 'accent', 'highlight', 'dark'] as const) if (typeof a[k] === 'string' && COLOUR.test(a[k] as string)) out[k] = a[k] as string;
   if (typeof a.font === 'string' && SITE_FONTS.some((f) => f.key === a.font)) out.font = a.font;
-  if (typeof a.logoUrl === 'string' && /^\/uploads\/[^"'()<>\s]+$/.test(a.logoUrl)) out.logoUrl = a.logoUrl;
+  for (const k of ['logoUrl', 'schoolLogoUrl'] as const) if (typeof a[k] === 'string' && UPLOAD_URL.test(a[k] as string)) out[k] = a[k] as string;
   return out;
 }
 

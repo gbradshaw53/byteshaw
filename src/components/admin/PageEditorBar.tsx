@@ -32,7 +32,7 @@ export default function PageEditorBar({ draft: d }: { draft: PageDraft }) {
         </button>
         <button
           type="button"
-          title="Only shown on downehouse.byteshaw.co.uk, hidden on the public site"
+          title="Only shown on dhs-cs.byteshaw.com, hidden on the public site"
           className={`btn min-h-11 px-4 ${d.draft.audience === 'downehouse' ? 'btn-amber' : 'btn-outline'}`}
           onClick={() => d.setMeta({ audience: d.draft!.audience === 'downehouse' ? undefined : 'downehouse' })}
         >

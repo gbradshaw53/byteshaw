@@ -1,20 +1,25 @@
 import { Link } from 'react-router-dom';
 import { useAppearance } from '../../theme/siteAppearanceStore';
+import { isDowneHouseSite } from '../../lib/schoolSite';
 
 export default function Logo({ className = '' }: { className?: string }) {
-  const { logoUrl } = useAppearance();
+  const { logoUrl, schoolLogoUrl } = useAppearance();
+  const school = isDowneHouseSite() && schoolLogoUrl;
   return (
-    <Link to="/" className={`flex items-center gap-2.5 text-xl font-extrabold tracking-tight ${className}`} aria-label="ByteShaw home">
-      {logoUrl ? (
-        <img src={logoUrl} alt="" className="h-[42px] w-[42px] rounded-[10px] object-contain" />
-      ) : (
-        <span className="grid h-[42px] w-[42px] place-items-center rounded-[10px] bg-navy font-mono text-[17px] text-white dark:bg-amber dark:text-[#111]">
-          &lt;/&gt;
+    <div className={`flex items-center gap-3 ${className}`}>
+      {school && <img src={schoolLogoUrl} alt="Downe House" className="h-[46px] w-[46px] shrink-0 rounded-[10px] object-contain" />}
+      <Link to="/" className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight" aria-label="ByteShaw home">
+        {logoUrl ? (
+          <img src={logoUrl} alt="" className="h-[42px] w-[42px] rounded-[10px] object-contain" />
+        ) : (
+          <span className="grid h-[42px] w-[42px] place-items-center rounded-[10px] bg-navy font-mono text-[17px] text-white dark:bg-amber dark:text-[#111]">
+            &lt;/&gt;
+          </span>
+        )}
+        <span>
+          Byte<em className="text-teal not-italic">Shaw</em>
         </span>
-      )}
-      <span>
-        Byte<em className="text-teal not-italic">Shaw</em>
-      </span>
-    </Link>
+      </Link>
+    </div>
   );
 }

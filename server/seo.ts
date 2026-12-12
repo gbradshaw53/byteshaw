@@ -135,7 +135,7 @@ async function rawMetaFor(path: string, base: string, downeHouse: boolean): Prom
   };
 }
 
-/** The tags for an address (path without the query). downeHouse: the request is for downehouse.<domain> — not search-indexed. */
+/** The tags for an address (path without the query). downeHouse: the request is for dhs-cs.<domain> — not search-indexed. */
 export async function metaFor(path: string, base: string, downeHouse: boolean): Promise<Meta> {
   const meta = await rawMetaFor(path, base, downeHouse);
   return downeHouse ? { ...meta, noindex: true } : meta;
