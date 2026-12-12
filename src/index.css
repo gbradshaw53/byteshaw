@@ -113,7 +113,7 @@
 
 @layer components {
   .wrap {
-    @apply mx-auto w-full max-w-[1180px] px-5;
+    @apply mx-auto w-full max-w-[1440px] px-5 lg:px-8;
   }
   /* Chunky, pressable buttons (a raised edge that pushes down when clicked). */
   .btn {
