@@ -216,9 +216,9 @@ export function SchemeOfWorkUnitOverviewSection({
           </div>
         )}
 
-        {/* School Theme Card — only when the unit has any tagged */}
+        {/* School Theme Card — only when the unit has any tagged. ByteShaw: full width, strands as wrapping cards (was a narrow table scrolling sideways). */}
         {hasTheme && (
-          <div className="bg-amber-50/80 dark:bg-slate-900/90 border border-amber-200/80 dark:border-amber-800/80 rounded-xl p-3.5 shadow-2xs space-y-2 flex flex-col justify-between">
+          <div className="col-span-full bg-amber-50/80 dark:bg-slate-900/90 border border-amber-200/80 dark:border-amber-800/80 rounded-xl p-3.5 shadow-2xs space-y-2 flex flex-col justify-between">
             <div>
               <div className="flex items-center gap-1.5 border-b border-amber-200/80 dark:border-amber-800/60 pb-1.5 mb-2">
                 <span className="text-[11px] font-black text-amber-900 dark:text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
@@ -226,34 +226,17 @@ export function SchemeOfWorkUnitOverviewSection({
                   {themeName}
                 </span>
               </div>
-              <div className="overflow-x-auto border border-amber-200/80 dark:border-amber-800/60 rounded-lg">
-                <table className="w-full text-left text-[11px] border-collapse min-w-full">
-                  <thead>
-                    <tr className="bg-amber-100/90 dark:bg-amber-950/80 text-amber-950 dark:text-amber-200 border-b border-amber-200 dark:border-amber-800/60">
-                      {(activeUnit.themeTags || []).map((tag) => {
-                        const { point } = parseThemeTag(tag);
-                        return (
-                          <th key={tag} className="py-1.5 px-2.5 font-black border-r border-amber-200 dark:border-amber-800/60 last:border-r-0 whitespace-nowrap min-w-[130px]">
-                            {point}
-                          </th>
-                        );
-                      })}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr className="bg-amber-50/40 dark:bg-slate-950/70 text-slate-800 dark:text-amber-100/90 font-medium">
-                      {(activeUnit.themeTags || []).map((tag) => {
-                        const { point, rationale } = parseThemeTag(tag);
-                        const explanation = activeUnit.themeTagNotes?.[point] || activeUnit.themeTagNotes?.[tag] || rationale || 'Applied across unit curriculum';
-                        return (
-                          <td key={tag} className="py-2 px-2.5 border-r border-amber-200/60 dark:border-slate-800 last:border-r-0 align-top leading-snug">
-                            {explanation}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  </tbody>
-                </table>
+              <div className="grid gap-2.5 grid-cols-[repeat(auto-fill,minmax(260px,1fr))]">
+                {(activeUnit.themeTags || []).map((tag) => {
+                  const { point, rationale } = parseThemeTag(tag);
+                  const explanation = activeUnit.themeTagNotes?.[point] || activeUnit.themeTagNotes?.[tag] || rationale || 'Applied across unit curriculum';
+                  return (
+                    <div key={tag} className="rounded-lg border border-amber-200/80 dark:border-amber-800/60 bg-white/70 dark:bg-slate-950/70 p-3">
+                      <div className="text-[12.5px] font-black text-amber-950 dark:text-amber-200 mb-1">{point}</div>
+                      <p className="m-0 text-[12.5px] leading-relaxed text-slate-800 dark:text-amber-100/90">{explanation}</p>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
