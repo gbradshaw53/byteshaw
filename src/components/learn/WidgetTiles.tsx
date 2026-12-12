@@ -29,7 +29,7 @@ const HTML_KINDS: [RegExp, string, LucideIcon][] = [
 ];
 
 /** The widget's icon: its picture with a small kind badge, or the coloured kind icon. */
-function TileIcon({ block, Icon, colour }: { block: CurriculumBlock; Icon: LucideIcon; colour: string }) {
+export function TileIcon({ block, Icon, colour }: { block: CurriculumBlock; Icon: LucideIcon; colour: string }) {
   const picture = widgetPicture(block);
   const [failed, setFailed] = useState(false);
   if (!picture || failed) {
@@ -49,7 +49,7 @@ function TileIcon({ block, Icon, colour }: { block: CurriculumBlock; Icon: Lucid
   );
 }
 
-function tileInfo(block: CurriculumBlock) {
+export function tileInfo(block: CurriculumBlock) {
   // A link to an activity on another page looks like that activity.
   const type = block.type === 'widget_link' ? ((block.linkTarget?.widgetType ?? 'html') as BlockType) : block.type;
   const def = getWidget(type);

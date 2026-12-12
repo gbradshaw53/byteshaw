@@ -1,9 +1,10 @@
-import { ArrowDown, ArrowUp, Copy, FolderInput, Lock, LockOpen, Pencil, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronDown, ChevronUp, Copy, FolderInput, Lock, LockOpen, Pencil, Trash2 } from 'lucide-react';
 import type { CurriculumBlock } from '../../content/types';
 import { getWidget } from '../../widgets/registry';
 import { IconButton } from '../../widgets/shared/fields';
 import AudienceSelect from './AudienceSelect';
 import { appConfirm } from '../ui/siteDialog';
+import { TileIcon, tileInfo } from '../learn/WidgetTiles';
 
 interface Props {
   block: CurriculumBlock;
@@ -18,6 +19,9 @@ interface Props {
   onToggleLock: () => void;
   /** Move to another page (any stage or section). */
   onMoveToPage?: () => void;
+  /** Compact: only a one-line summary until the preview is shown (or the widget is being edited). */
+  collapsed?: boolean;
+  onToggleCollapsed?: () => void;
 }
 
 /** One widget in admin mode: its toolbar, its settings panel, and a live preview. */
@@ -26,6 +30,9 @@ export default function BlockFrame(p: Props) {
   const Icon = def?.icon;
   const Editor = def?.Editor;
   const View = def?.View;
+
+  const collapsed = !!p.collapsed && !p.editing;
+  const tile = tileInfo(p.block);
 
   const remove = async () => {
     if (await appConfirm(`Delete this ${def?.label ?? 'widget'}? (You can still press Discard before saving.)`, { title: 'Delete widget', confirmLabel: 'Delete' })) p.onRemove();
@@ -37,10 +44,16 @@ export default function BlockFrame(p: Props) {
         <span className="flex items-center gap-2 text-sm font-bold">
           {Icon && <Icon size={16} className="text-teal" />}
           {def?.label ?? p.block.type}
+          {!collapsed && p.block.title && <span className="max-w-[40ch] truncate font-semibold text-muted">· {p.block.title}</span>}
           {p.block.locked && <span className="chip bg-amber-soft px-2 py-0.5 text-[11px]">Locked</span>}
           {p.block.audience && <span className="chip bg-amber-soft px-2 py-0.5 text-[11px]">School only</span>}
         </span>
         <div className="flex flex-wrap items-center gap-1">
+          {p.onToggleCollapsed && !p.editing && !collapsed && (
+            <button type="button" onClick={p.onToggleCollapsed} aria-expanded="true" className="mr-1 inline-flex min-h-9 items-center gap-1 rounded-lg border border-line bg-surface px-2.5 text-sm font-bold text-teal hover:border-teal">
+              Hide <ChevronUp size={15} aria-hidden="true" />
+            </button>
+          )}
           <AudienceSelect compact value={p.block.audience} onChange={(audience) => p.onChange({ ...p.block, audience })} className="mr-1 rounded-lg border border-line bg-surface px-2 py-1 text-xs" />
           {Editor && (
             <IconButton label={p.editing ? 'Close settings' : 'Edit'} active={p.editing} onClick={p.onToggleEdit}>
@@ -66,11 +79,29 @@ export default function BlockFrame(p: Props) {
         </div>
       )}
 
-      {!(p.editing && def?.editorReplacesView) && <div className="p-4">
+      {collapsed && (
+        <button type="button" onClick={p.onToggleCollapsed} className="flex w-full items-center gap-3 rounded-b-[20px] px-4 py-3 text-left hover:bg-surface">
+          <TileIcon block={p.block} Icon={tile.Icon} colour={tile.colour} />
+          <span className="min-w-0 flex-1">
+            <strong className="block truncate">{p.block.title || tile.kind}</strong>
+            {tile.description && <span className="block truncate text-sm text-muted">{tile.description}</span>}
+          </span>
+          <span className="flex shrink-0 items-center gap-1 text-sm font-bold text-teal">Show <ChevronDown size={15} aria-hidden="true" /></span>
+        </button>
+      )}
+
+      {!collapsed && !(p.editing && def?.editorReplacesView) && <div className="p-4">
         {View ? (
           <View block={p.block} adminMode onChange={p.onChange} />
         ) : (
           <p className="text-coral">This widget type (“{p.block.type}”) isn’t available in ByteShaw yet.</p>
+        )}
+        {p.onToggleCollapsed && !p.editing && (
+          <div className="mt-3 flex justify-center">
+            <button type="button" onClick={p.onToggleCollapsed} className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-line bg-surface px-3 text-sm font-bold text-teal hover:border-teal">
+              <ChevronUp size={15} aria-hidden="true" /> Hide preview
+            </button>
+          </div>
         )}
       </div>}
     </div>

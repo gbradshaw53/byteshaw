@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
 import type { CurriculumBlock, PageLayout } from '../../content/types';
 import { WidgetTiles } from './WidgetTiles';
 import type { PageDraft } from '../../hooks/usePageDraft';
@@ -9,6 +10,7 @@ import MoveWidgetDialog from '../admin/MoveWidgetDialog';
 import { PageSaveContext } from '../../admin/PageSaveContext';
 
 const noop = () => {};
+const COMPACT_KEY = 'byteshaw:admin-compact';
 
 /** A page's widgets as readers see them: as icon tiles (the default) or all at full size. */
 export function BlockView({ blocks, layout = 'icons' }: { blocks: CurriculumBlock[]; layout?: PageLayout }) {
@@ -34,6 +36,20 @@ export function BlockView({ blocks, layout = 'icons' }: { blocks: CurriculumBloc
 export function BlockEditor({ draft: d }: { draft: PageDraft }) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [moving, setMoving] = useState<CurriculumBlock | null>(null);
+  // Compact (the default): each widget is a one-line summary; previews open one at a time.
+  const [compact, setCompactState] = useState(() => localStorage.getItem(COMPACT_KEY) !== 'off');
+  const [shown, setShown] = useState<Set<string>>(new Set());
+  const setCompact = (on: boolean) => {
+    localStorage.setItem(COMPACT_KEY, on ? 'on' : 'off');
+    setCompactState(on);
+    setShown(new Set());
+  };
+  const toggleShown = (id: string) =>
+    setShown((s) => {
+      const next = new Set(s);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
   const blocks = d.draft?.blocks ?? [];
   const pageSave = useMemo(() => ({ save: d.save, saving: d.saving, dirty: d.dirty, error: d.error }), [d.save, d.saving, d.dirty, d.error]);
 
@@ -51,6 +67,12 @@ export function BlockEditor({ draft: d }: { draft: PageDraft }) {
   return (
     <PageSaveContext.Provider value={pageSave}>
     <div className="grid gap-1">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-sm text-muted">{blocks.length} widget{blocks.length === 1 ? '' : 's'}{compact ? ' · press Show or Edit on a widget to open it' : ''}</span>
+        <button type="button" className="btn btn-outline min-h-9 px-3 py-1.5 text-sm" onClick={() => setCompact(!compact)}>
+          {compact ? <ChevronsUpDown size={15} /> : <ChevronsDownUp size={15} />} {compact ? 'Show all previews' : 'Hide all previews'}
+        </button>
+      </div>
       <AddWidgetButton onAdd={(t) => add(0, t)} />
       {blocks.map((b, i) => (
         <div key={b.id} className="grid gap-1">
@@ -66,6 +88,8 @@ export function BlockEditor({ draft: d }: { draft: PageDraft }) {
             onRemove={() => d.removeBlock(b.id)}
             onToggleLock={() => d.toggleLock(b.id)}
             onMoveToPage={() => setMoving(b)}
+            collapsed={compact && !shown.has(b.id)}
+            onToggleCollapsed={compact ? () => toggleShown(b.id) : undefined}
           />
           <AddWidgetButton onAdd={(t) => add(i + 1, t)} />
         </div>
