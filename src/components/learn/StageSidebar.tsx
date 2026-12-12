@@ -1,5 +1,5 @@
 import { useEffect, useState, type MouseEvent } from "react";
-import { Link, NavLink, useParams } from "react-router-dom";
+import { Link, NavLink, useNavigate, useParams } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import {
   groupBySection,
@@ -8,6 +8,7 @@ import {
 } from "../../content/types";
 import { STAGES } from "../../data/stages";
 import { useAdmin } from "../../admin/AdminContext";
+import { appConfirm } from "../ui/siteDialog";
 
 /**
  * The stage's pages, for moving between lessons. Each section heading opens
@@ -40,14 +41,16 @@ export default function StageSidebar({
       return next;
     });
 
-  const guard = (e: MouseEvent) => {
-    if (
-      hasUnsavedChanges &&
-      !window.confirm(
-        "You have unsaved changes on this page. Leave without saving?",
-      )
-    )
-      e.preventDefault();
+  const navigate = useNavigate();
+  const guard = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (!hasUnsavedChanges) return;
+    e.preventDefault();
+    const href = e.currentTarget.getAttribute("href") || "/";
+    appConfirm("You have unsaved changes on this page. Leave without saving?", {
+      title: "Unsaved changes",
+      confirmLabel: "Leave without saving",
+      cancelLabel: "Stay",
+    }).then((ok) => ok && navigate(href));
   };
 
   return (

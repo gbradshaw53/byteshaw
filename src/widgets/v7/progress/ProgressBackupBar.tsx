@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Download, HardDrive, Upload } from 'lucide-react';
 import { downloadProgress, readProgressFile, restoreProgress } from './progressBackup';
+import { appConfirm } from '../../../components/ui/siteDialog';
 
 /**
  * Tells pupils where their progress is kept and lets them save it to a file
@@ -31,7 +32,7 @@ export default function ProgressBackupBar() {
       const count = Object.keys(data.items).length;
       if (!count) return setMessage({ ok: false, text: 'That file has no progress in it.' });
       const when = data.savedAt ? ` saved on ${new Date(data.savedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}` : '';
-      if (!window.confirm(`Load the progress${when}?\n\nWork in that file replaces the same work in this browser.`)) return;
+      if (!(await appConfirm(`Load the progress${when}?\n\nWork in that file replaces the same work in this browser.`, { title: 'Load progress', confirmLabel: 'Load' }))) return;
       restoreProgress(data);
       window.location.reload();
     } catch (err) {

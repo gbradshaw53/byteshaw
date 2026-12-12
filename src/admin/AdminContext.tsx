@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { User } from 'firebase/auth';
 import { useAuthUser } from '../hooks/useAuthUser';
 import { apiFetch } from '../lib/api';
+import { appConfirm } from '../components/ui/siteDialog';
 
 interface AdminState {
   user: User | null;
@@ -48,12 +49,16 @@ export function AdminProvider({ children }: { children: ReactNode }) {
 
   const setAdminMode = useCallback(
     (on: boolean) => {
-      if (!on && hasUnsavedChanges && !window.confirm('You have unsaved changes on this page. Leave admin mode and lose them?')) {
+      const apply = () => {
+        if (!on) setHasUnsavedChanges(false);
+        localStorage.setItem(MODE_KEY, on ? 'on' : 'off');
+        setMode(on);
+      };
+      if (!on && hasUnsavedChanges) {
+        appConfirm('You have unsaved changes on this page. Leave admin mode and lose them?', { title: 'Unsaved changes', confirmLabel: 'Leave and lose them', cancelLabel: 'Stay' }).then((ok) => ok && apply());
         return;
       }
-      if (!on) setHasUnsavedChanges(false);
-      localStorage.setItem(MODE_KEY, on ? 'on' : 'off');
-      setMode(on);
+      apply();
     },
     [hasUnsavedChanges],
   );

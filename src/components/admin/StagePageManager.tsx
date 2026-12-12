@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, ChevronDown, FolderInput, FolderPlus, Pencil, Plus,
 import { groupBySection, type Page, type PageSummary, type StageKey } from '../../content/types';
 import { apiFetch } from '../../lib/api';
 import { IconButton, inputClass } from '../../widgets/shared/fields';
+import { appChoose, appConfirm, appPrompt } from '../ui/siteDialog';
 
 interface Props {
   stage: StageKey;
@@ -68,9 +69,14 @@ export default function StagePageManager({ stage, pages, onChanged }: Props) {
     });
 
   /** Puts a page under another heading and moves it to the end of that section (or the end of the stage for a new one), so sections stay together. */
-  const changeSection = (p: PageSummary) => {
-    const list = sections.length ? `\n\nSections: ${sections.join(' · ')}` : '';
-    const raw = window.prompt(`Section for “${p.title}” — type an existing one or a new name (leave empty for none):${list}`, p.section || '');
+  const changeSection = async (p: PageSummary) => {
+    const raw = await appChoose(`Move “${p.title}” to:`, p.section || '', {
+      title: 'Change section',
+      choices: [...sections.map((s) => ({ value: s, label: s })), { value: '', label: 'No section' }],
+      newLabel: 'New section…',
+      newPlaceholder: 'Name of the new section, e.g. Year 8: Networks',
+      confirmLabel: 'Move page',
+    });
     if (raw === null) return;
     const next = raw.trim();
     if (next === (p.section || '')) return;
@@ -84,8 +90,8 @@ export default function StagePageManager({ stage, pages, onChanged }: Props) {
     });
   };
 
-  const renameSection = (from: string) => {
-    const raw = window.prompt(`New name for the section “${from}”:`, from);
+  const renameSection = async (from: string) => {
+    const raw = await appPrompt(`New name for the section “${from}”:`, from, { title: 'Rename section', confirmLabel: 'Rename' });
     if (raw === null || !raw.trim() || raw.trim() === from) return;
     run(async () => {
       await apiFetch(`/api/stages/${stage}/sections/rename`, { method: 'PUT', body: { from, to: raw.trim() } });
@@ -94,14 +100,14 @@ export default function StagePageManager({ stage, pages, onChanged }: Props) {
   };
 
   /** A section exists once it has a page: name it, then give its first page a title. */
-  const newSection = () => {
-    const raw = window.prompt('Name of the new section, e.g. "Year 8: Networks":');
+  const newSection = async () => {
+    const raw = await appPrompt('Name of the new section. It appears once you add its first page.', '', { title: 'New section', placeholder: 'e.g. Year 8: Networks', confirmLabel: 'Next: add a page' });
     if (raw === null || !raw.trim()) return;
     addHere(raw.trim());
   };
 
-  const remove = (p: PageSummary) => {
-    if (!window.confirm(`Delete the page “${p.title}” and all its widgets? This can’t be undone.`)) return;
+  const remove = async (p: PageSummary) => {
+    if (!(await appConfirm(`Delete the page “${p.title}” and all its widgets? This can’t be undone.`, { title: 'Delete page', confirmLabel: 'Delete' }))) return;
     run(async () => {
       await apiFetch(`/api/pages/${p.id}`, { method: 'DELETE' });
       onChanged();

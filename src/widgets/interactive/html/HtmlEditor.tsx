@@ -14,6 +14,7 @@ import CodeEditorPane, { checkNewFileName, selectInEditor } from './CodeEditorPa
 import PreviewPane from './PreviewPane';
 import EditorToolbar from './EditorToolbar';
 import FilesBar from './FilesBar';
+import { appConfirm } from '../../../components/ui/siteDialog';
 
 const SYNC_DELAY = 300;
 const AUTO_LIVE_DELAY = 1200;
@@ -149,8 +150,8 @@ export default function HtmlEditor({ block, onChange }: WidgetEditorProps) {
     return null;
   };
 
-  const deleteFile = (name: string) => {
-    if (!window.confirm(`Delete ${name}? Any <link> or <script> tag that loads it is removed from index.html too.`)) return;
+  const deleteFile = async (name: string) => {
+    if (!(await appConfirm(`Delete ${name}? Any <link> or <script> tag that loads it is removed from index.html too.`, { title: 'Delete file', confirmLabel: 'Delete' }))) return;
     const current = filesRef.current;
     const next = { ...current, [INDEX_FILE]: removeFileReferences(current[INDEX_FILE] ?? '', current, name) };
     delete next[name];

@@ -5,6 +5,7 @@ import { groupBySection, type CurriculumBlock, type PageSummary } from '../../co
 import { STAGES } from '../../data/stages';
 import { apiFetch } from '../../lib/api';
 import { getWidget } from '../../widgets/registry';
+import { appConfirm } from '../ui/siteDialog';
 
 interface Props {
   block: CurriculumBlock;
@@ -46,7 +47,7 @@ export default function MoveWidgetDialog({ block, pageId, dirty, onClose, onMove
   }, [pages, pageId, query]);
 
   const move = async (to: PageSummary) => {
-    if (!window.confirm(`Move “${block.title || label}” to “${to.title}”? It goes at the end of that page.`)) return;
+    if (!(await appConfirm(`Move “${block.title || label}” to “${to.title}”? It goes at the end of that page.`, { title: 'Move widget', confirmLabel: 'Move' }))) return;
     setBusy(true);
     setError('');
     try {

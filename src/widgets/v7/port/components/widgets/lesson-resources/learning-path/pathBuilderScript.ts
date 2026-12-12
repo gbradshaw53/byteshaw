@@ -380,11 +380,34 @@ export const PATH_BUILDER_SCRIPT = `
     saveState();
   });
 
+  // ByteShaw: a box drawn in the page (the frame is sandboxed, so confirm() never opened).
+  function askConfirm(message, okLabel, onYes){
+    var wrap = document.createElement('div');
+    wrap.setAttribute('style','position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(15,35,66,.55);padding:16px;font-family:var(--font-body,inherit)');
+    wrap.innerHTML = '<div role="dialog" aria-modal="true" style="max-width:380px;width:100%;background:var(--panel,#fff);color:var(--text,#1c2840);border:2px solid var(--line,#e7dcc8);border-radius:16px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.3)">'
+      + '<p style="margin:0 0 16px;font-size:15px;line-height:1.5"></p>'
+      + '<div style="display:flex;justify-content:flex-end;gap:8px">'
+      + '<button type="button" data-no style="padding:8px 16px;border-radius:12px;border:2px solid var(--line,#e7dcc8);background:transparent;color:inherit;font-weight:800;cursor:pointer">Cancel</button>'
+      + '<button type="button" data-yes style="padding:8px 16px;border-radius:12px;border:0;background:#e85d3f;color:#fff;font-weight:800;cursor:pointer"></button>'
+      + '</div></div>';
+    wrap.querySelector('p').textContent = message;
+    wrap.querySelector('[data-yes]').textContent = okLabel;
+    function close(){ document.removeEventListener('keydown', onKey, true); wrap.remove(); }
+    function onKey(e){ if(e.key === 'Escape'){ e.preventDefault(); close(); } }
+    wrap.querySelector('[data-no]').addEventListener('click', close);
+    wrap.querySelector('[data-yes]').addEventListener('click', function(){ close(); onYes(); });
+    wrap.addEventListener('mousedown', function(e){ if(e.target === wrap) close(); });
+    document.addEventListener('keydown', onKey, true);
+    document.body.appendChild(wrap);
+    wrap.querySelector('[data-yes]').focus();
+  }
+
   document.getElementById('btnClear').addEventListener('click', function(){
-    if(!confirm('Clear the whole canvas?')) return;
-    Object.keys(state.conns).forEach(deleteConnection);
-    Object.keys(state.nodes).forEach(deleteNode);
-    saveState();
+    askConfirm('Clear the whole canvas?', 'Clear', function(){
+      Object.keys(state.conns).forEach(deleteConnection);
+      Object.keys(state.nodes).forEach(deleteNode);
+      saveState();
+    });
   });
 
   function updateCanvasSize() {

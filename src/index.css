@@ -135,6 +135,10 @@
     @apply bg-amber text-[#1a1400] hover:brightness-105;
     box-shadow: 0 4px 0 var(--color-amber-dark);
   }
+  .btn-danger {
+    @apply bg-coral text-white hover:brightness-105;
+    box-shadow: 0 4px 0 #b2402a;
+  }
   .btn-outline {
     @apply border-line bg-card hover:bg-surface;
     box-shadow: 0 3px 0 var(--color-line);

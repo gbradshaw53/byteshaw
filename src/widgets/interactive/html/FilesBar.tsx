@@ -6,6 +6,7 @@ import { deleteUpload, uploadFile } from '../../../lib/uploads';
 import { INDEX_FILE, filesBytes, formatBytes, isImageName } from './htmlDocument';
 import { MAX_PICTURE_BYTES, downloadZip, importZip, readAsDataUrl, safeFileName } from './zipFiles';
 import AssetList from './AssetList';
+import { appConfirm } from '../../../components/ui/siteDialog';
 
 /** Code (and in-page pictures) this big makes the page slow to open: warn. Uploaded files don't count. */
 const WARN_BYTES = 3 * 1024 * 1024;
@@ -39,9 +40,9 @@ export default function FilesBar(p: Props) {
   const bytes = filesBytes(p.files);
   const pictures = Object.keys(p.files).filter(isImageName);
 
-  const confirmReplace = () =>
+  const confirmReplace = async () =>
     (Object.keys(p.files).length <= 1 && !p.files[INDEX_FILE]?.trim()) ||
-    window.confirm('Replace this widget’s HTML and files with the upload? (Discard on the page bar still undoes it before saving.)');
+    appConfirm('Replace this widget’s HTML and files with the upload? (Discard on the page bar still undoes it before saving.)', { title: 'Replace files', confirmLabel: 'Replace' });
 
   /** Uploads to this widget's folder; returns the new list with same-named files replaced. */
   const toStorage = async (items: { name: string; blob: Blob }[], base: HtmlAsset[]) => {
@@ -73,7 +74,7 @@ export default function FilesBar(p: Props) {
 
   const onZip = (e: ChangeEvent<HTMLInputElement>) =>
     run(e, async ([file]) => {
-      if (!confirmReplace()) return [];
+      if (!(await confirmReplace())) return [];
       const result = await importZip(file, p.uploadsReady);
       const assets = result.uploads.length ? await toStorage(result.uploads, []) : undefined;
       p.onReplaceAll(result.files, assets);
@@ -83,7 +84,7 @@ export default function FilesBar(p: Props) {
 
   const onHtml = (e: ChangeEvent<HTMLInputElement>) =>
     run(e, async ([file]) => {
-      if (!confirmReplace()) return [];
+      if (!(await confirmReplace())) return [];
       p.onReplaceAll({ [INDEX_FILE]: await file.text() });
       return [`Loaded ${file.name} as index.html.`];
     });
@@ -122,7 +123,7 @@ export default function FilesBar(p: Props) {
     });
 
   const deleteAsset = async (a: HtmlAsset) => {
-    if (!window.confirm(`Delete ${a.filename} from storage? Copies of this widget that use it will lose it too.`)) return;
+    if (!(await appConfirm(`Delete ${a.filename} from storage? Copies of this widget that use it will lose it too.`, { title: 'Delete file', confirmLabel: 'Delete' }))) return;
     setBusy(`Deleting ${a.filename}…`);
     try {
       const path = decodeURIComponent(a.url.replace(/^\/uploads\//, ''));
@@ -168,7 +169,7 @@ export default function FilesBar(p: Props) {
           <Download size={14} /> Download .zip
         </button>
         {pictures.length > 0 && (
-          <button type="button" className={`${btn} text-coral`} disabled={!!busy} onClick={() => window.confirm(`Remove the ${pictures.length} pictures kept in the page?`) && p.onRemoveFiles(pictures)}>
+          <button type="button" className={`${btn} text-coral`} disabled={!!busy} onClick={async () => (await appConfirm(`Remove the ${pictures.length} pictures kept in the page?`, { confirmLabel: 'Remove' })) && p.onRemoveFiles(pictures)}>
             <Trash2 size={14} /> Remove in-page pictures
           </button>
         )}

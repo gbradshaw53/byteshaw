@@ -61,17 +61,5 @@ export function hasAwardedXp(blockId: string | undefined, featureKey: string): b
   return Boolean(blockId && readDone()[`${blockId}_${featureKey}`]);
 }
 
-export function appAlert(message: unknown): Promise<void> {
-  window.alert(String(message));
-  return Promise.resolve();
-}
-
-export function appConfirm(message: string): Promise<boolean> {
-  return Promise.resolve(window.confirm(message));
-}
-
-export function appPrompt(message: string, defaultValue = ''): Promise<string | null> {
-  return Promise.resolve(window.prompt(message, defaultValue));
-}
-
-export const appError = (message: string) => appAlert(message);
+// Message boxes in the site's own theme (not the browser's pop-ups).
+export { appAlert, appConfirm, appPrompt, appError } from '../../components/ui/siteDialog';

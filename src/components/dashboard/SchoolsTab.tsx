@@ -4,6 +4,7 @@ import { SCHOOL_ID, type School } from '../../content/school';
 import { apiFetch } from '../../lib/api';
 import { Card } from '../admin/appearanceParts';
 import { schoolAddress } from './useSchools';
+import { appConfirm } from '../ui/siteDialog';
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
 
@@ -29,7 +30,7 @@ function SchoolRow({ school, onChanged, onOpen }: { school: School; onChanged: (
     }
   };
   const remove = async () => {
-    if (!window.confirm(`Delete ${school.name}? Its branding, calendar, theme and skills library go too. Pages and widgets marked for this school stay, hidden from everyone but admins.`)) return;
+    if (!(await appConfirm(`Delete ${school.name}? Its branding, calendar, theme and skills library go too. Pages and widgets marked for this school stay, hidden from everyone but admins.`, { title: 'Delete school', confirmLabel: 'Delete' }))) return;
     setBusy(true);
     try {
       await apiFetch(`/api/schools/${school.id}`, { method: 'DELETE' });

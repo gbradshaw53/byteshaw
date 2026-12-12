@@ -7,6 +7,7 @@ import LearnTab from './blockCoding/LearnTab';
 import QuizTab, { NEW_QUIZ, NEW_REFLECTION, type QuizState, type ReflectionState } from './blockCoding/QuizTab';
 import { boolList, indexList, useSavedState } from './useSavedState';
 import { FullWindowButton, frameClass, useFullWindow } from './FullWindow';
+import { appConfirm } from '../../components/ui/siteDialog';
 
 interface Progress {
   openedCats: string[];
@@ -99,7 +100,7 @@ function View({ block }: WidgetViewProps) {
           <button
             type="button"
             className="inline-flex min-h-9 items-center gap-1.5 text-xs font-bold text-muted hover:text-coral"
-            onClick={() => window.confirm('Clear all your progress in this activity and start again?') && setP(fresh())}
+            onClick={async () => (await appConfirm('Clear all your progress in this activity and start again?', { confirmLabel: 'Start again' })) && setP(fresh())}
           >
             <RotateCcw size={14} /> Start again
           </button>

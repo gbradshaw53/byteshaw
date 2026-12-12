@@ -14,6 +14,7 @@ import { saveTeacherReview, TeacherReview, unsubmitPrep } from './prepCodingApi'
 import { AutoGrowTextarea } from '../../assessments/assessment-block/AutoGrowTextarea';
 import { PrepReviewQuestionCard, PrepAiMark } from './PrepReviewQuestionCard';
 import { StudentFace } from './PrepCodeView';
+import { appConfirm } from '../../../../utils/appDialog';
 
 interface Work {
   studentId: string;
@@ -161,7 +162,7 @@ export function PrepCodingTeacherReviewModal({ block, sectionId, onClose }: { bl
   const handleUnsubmit = async (questionPrompt: string | null) => {
     if (!current) return;
     const what = questionPrompt ? 'this question' : 'every question';
-    if (!window.confirm(`Unsubmit ${what} for ${current.studentName}? They'll be able to edit their code and submit again. Their old attempt is kept on record.`)) return;
+    if (!(await appConfirm(`Unsubmit ${what} for ${current.studentName}? They'll be able to edit their code and submit again. Their old attempt is kept on record.`, { confirmLabel: 'Unsubmit' }))) return;
     setUnsubmitting(questionPrompt || 'all');
     setSaveError(null);
     try {
@@ -178,7 +179,7 @@ export function PrepCodingTeacherReviewModal({ block, sectionId, onClose }: { bl
   const handleUnsubmitSelection = async () => {
     const targets = shown.filter((w) => w.aiMarks.length > 0);
     if (targets.length === 0) return;
-    if (!window.confirm(`Unsubmit every question for all ${targets.length} student${targets.length === 1 ? '' : 's'} shown? They'll all be able to edit and submit again. Old attempts are kept on record.`)) return;
+    if (!(await appConfirm(`Unsubmit every question for all ${targets.length} student${targets.length === 1 ? '' : 's'} shown? They'll all be able to edit and submit again. Old attempts are kept on record.`, { confirmLabel: 'Unsubmit' }))) return;
     setUnsubmitting('selection');
     setError(null);
     const failed: string[] = [];

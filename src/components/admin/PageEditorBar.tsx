@@ -5,6 +5,7 @@ import ThemeEditor from './ThemeEditor';
 import type { PageLayout } from '../../content/types';
 import type { PageDraft } from '../../hooks/usePageDraft';
 import { inputClass } from '../../widgets/shared/fields';
+import { appConfirm } from '../ui/siteDialog';
 
 /** Sticky bar for the page being edited: title, summary, widget layout, theme, Save and Discard. */
 export default function PageEditorBar({ draft: d }: { draft: PageDraft }) {
@@ -39,7 +40,7 @@ export default function PageEditorBar({ draft: d }: { draft: PageDraft }) {
           <span className={`text-sm font-bold ${d.dirty ? 'text-amber-ink' : 'text-muted'}`} aria-live="polite">
             {d.saving ? 'Saving…' : d.dirty ? '● Unsaved changes' : 'All changes saved'}
           </span>
-          <button type="button" className="btn btn-outline min-h-11 px-4" disabled={!d.dirty || d.saving} onClick={() => window.confirm('Throw away your unsaved changes?') && d.discard()}>
+          <button type="button" className="btn btn-outline min-h-11 px-4" disabled={!d.dirty || d.saving} onClick={async () => (await appConfirm('Throw away your unsaved changes?', { title: 'Discard changes', confirmLabel: 'Discard' })) && d.discard()}>
             <Undo2 size={16} /> Discard
           </button>
           <button type="button" className="btn btn-teal min-h-11 px-4 disabled:opacity-50" disabled={!d.dirty || d.saving || !d.draft.title.trim()} onClick={d.save}>

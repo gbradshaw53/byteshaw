@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { appAlert } from '../../components/ui/siteDialog';
 
 /** Where a widget lives, from the server's id → page index (`/api/widgets/where`). */
 export interface WidgetWhere { href: string; title: string; type: string }
@@ -45,7 +46,7 @@ export function useOpenWidgetEvents() {
       if (!id) return;
       const where = (await findWidgets([id]))[id];
       if (where) navigate(`${where.href}?open=${encodeURIComponent(id)}`);
-      else window.alert('That activity isn’t on ByteShaw (it may have been removed).');
+      else void appAlert('That activity isn’t on ByteShaw (it may have been removed).', { title: 'Activity not found' });
     };
     window.addEventListener('open-standalone-widget', onOpen);
     return () => window.removeEventListener('open-standalone-widget', onOpen);

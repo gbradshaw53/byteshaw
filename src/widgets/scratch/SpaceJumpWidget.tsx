@@ -7,6 +7,7 @@ import { getSpaceJumpSoundMuted, setSpaceJumpSoundMuted } from './spaceJump/soun
 import SpaceJumpActivity from './spaceJump/SpaceJumpActivity';
 import { boolList, useSavedState } from './useSavedState';
 import { FullWindowButton, frameClass, useFullWindow } from './FullWindow';
+import { appConfirm } from '../../components/ui/siteDialog';
 
 const fresh = () => SPACE_JUMP_LEVELS.map(() => false);
 
@@ -53,7 +54,7 @@ function View({ block }: WidgetViewProps) {
           <button
             type="button"
             className="inline-flex min-h-9 items-center gap-1.5 text-xs font-bold text-muted hover:text-coral"
-            onClick={() => window.confirm('Clear your cleared stages and start again from stage 1?') && setCleared(fresh())}
+            onClick={async () => (await appConfirm('Clear your cleared stages and start again from stage 1?', { confirmLabel: 'Start again' })) && setCleared(fresh())}
           >
             <RotateCcw size={14} /> Start again
           </button>

@@ -5,6 +5,7 @@ import type { WidgetDefinition, WidgetEditorProps, WidgetViewProps } from '../ty
 import { TextInput } from '../shared/fields';
 import HtmlViewer from './html/HtmlViewer';
 import HtmlEditor from './html/HtmlEditor';
+import { appConfirm } from '../../components/ui/siteDialog';
 
 /**
  * Tabbed HTML lesson (CompshawV7's tabbed_html): several HTML activities in
@@ -81,8 +82,8 @@ function TabbedHtmlEditor({ block, onChange }: WidgetEditorProps) {
     setTabs(next);
     setCurrent(j);
   };
-  const remove = () => {
-    if (!window.confirm(`Delete the tab “${tabs[i].label}”?`)) return;
+  const remove = async () => {
+    if (!(await appConfirm(`Delete the tab “${tabs[i].label}”?`, { title: 'Delete tab', confirmLabel: 'Delete' }))) return;
     setTabs(tabs.filter((_, n) => n !== i));
     setCurrent(Math.max(0, i - 1));
   };

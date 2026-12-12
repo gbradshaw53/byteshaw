@@ -3,6 +3,7 @@ import type { CurriculumBlock } from '../../content/types';
 import { getWidget } from '../../widgets/registry';
 import { IconButton } from '../../widgets/shared/fields';
 import AudienceSelect from './AudienceSelect';
+import { appConfirm } from '../ui/siteDialog';
 
 interface Props {
   block: CurriculumBlock;
@@ -26,8 +27,8 @@ export default function BlockFrame(p: Props) {
   const Editor = def?.Editor;
   const View = def?.View;
 
-  const remove = () => {
-    if (window.confirm(`Delete this ${def?.label ?? 'widget'}? (You can still press Discard before saving.)`)) p.onRemove();
+  const remove = async () => {
+    if (await appConfirm(`Delete this ${def?.label ?? 'widget'}? (You can still press Discard before saving.)`, { title: 'Delete widget', confirmLabel: 'Delete' })) p.onRemove();
   };
 
   return (
