@@ -34,7 +34,11 @@ function Lesson({ stage, slug }: { stage: Parameters<typeof usePage>[0]; slug: s
     },
     [setPage, reloadList],
   );
-  const draft = usePageDraft(page.data, onSaved);
+  const reloadAll = useCallback(() => {
+    page.reload();
+    reloadList();
+  }, [page, reloadList]);
+  const draft = usePageDraft(page.data, onSaved, reloadAll);
   const info = STAGES.find((s) => s.id === stage)!;
   const shown = adminMode ? draft.draft : page.data;
   usePageTitle(shown?.title ? `${shown.title} — ${info.tabLabel}` : page.error && !page.loading ? "Page not found" : info.tabLabel);

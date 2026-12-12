@@ -40,6 +40,13 @@ export interface SchoolTheme {
 /** V7's Skills Library: suggested skills per standard year ('7'…'13'). */
 export type SkillsLibrary = Record<string, string[]>;
 
+/** A school's own name for a year group (V7's Year Group Preferred Names): key 7…13. */
+export interface YearGroupName {
+  key: number;
+  customName?: string;
+  shortName?: string;
+}
+
 export interface SchoolBranding extends SiteAppearance {
   /** A line under the school's name (shown in the dashboard). */
   tagline?: string;
@@ -55,8 +62,13 @@ export interface School {
   calendar?: SchoolCalendar;
   theme?: SchoolTheme;
   skillsLibrary?: SkillsLibrary;
+  /** Its names for Years 7–13 (e.g. Remove, Lower 4th); standard names when unset. */
+  yearGroups?: YearGroupName[];
   updatedAt?: string;
 }
+
+/** Teacher planning widgets: they belong to a school's sub-domain (see the Teachers page). */
+export const TEACHER_PLANNING_TYPES = new Set<string>(['scheme_of_work', 'lesson_planner', 'year_planner', 'weekly_planner', 'curriculum_map', 'programme_map']);
 
 export const SCHOOL_ID = /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/;
 export const SUBDOMAIN = /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/;
@@ -124,6 +136,19 @@ export function cleanSkillsLibrary(input: unknown): SkillsLibrary {
   return out;
 }
 
+export function cleanYearGroups(input: unknown): YearGroupName[] {
+  const out: YearGroupName[] = [];
+  for (const y of list(input, 7)) {
+    const o = obj(y);
+    const key = Number(o.key);
+    if (!Number.isInteger(key) || key < 7 || key > 13 || out.some((g) => g.key === key)) continue;
+    const customName = text(o.customName, 40);
+    const shortName = text(o.shortName, 10);
+    if (customName || shortName) out.push({ key, ...(customName ? { customName } : {}), ...(shortName ? { shortName } : {}) });
+  }
+  return out.sort((a, b) => a.key - b.key);
+}
+
 /** Keeps only valid settings (the id comes from the address, not the body). */
 export function cleanSchool(id: string, input: unknown): School {
   const s = obj(input);
@@ -137,6 +162,7 @@ export function cleanSchool(id: string, input: unknown): School {
     ...(s.calendar ? { calendar: cleanCalendar(s.calendar) } : {}),
     ...(s.theme ? { theme: cleanSchoolTheme(s.theme) } : {}),
     ...(s.skillsLibrary ? { skillsLibrary: cleanSkillsLibrary(s.skillsLibrary) } : {}),
+    ...(s.yearGroups ? { yearGroups: cleanYearGroups(s.yearGroups) } : {}),
     ...(typeof s.updatedAt === 'string' ? { updatedAt: s.updatedAt } : {}),
   };
 }

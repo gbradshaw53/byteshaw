@@ -21,7 +21,7 @@ const wrap = (fn: Handler) => (req: Request, res: Response, next: NextFunction) 
   });
 
 /** A school's settings with nothing an admin-only screen needs. */
-const publicSchool = (s: School) => ({ id: s.id, name: s.name, subdomains: s.subdomains, branding: s.branding, calendar: s.calendar, theme: s.theme, skillsLibrary: s.skillsLibrary });
+const publicSchool = (s: School) => ({ id: s.id, name: s.name, subdomains: s.subdomains, branding: s.branding, calendar: s.calendar, theme: s.theme, skillsLibrary: s.skillsLibrary, yearGroups: s.yearGroups });
 
 /** Saves fields of a school and returns it fresh. */
 async function saveSchool(id: string, fields: Partial<School>, email: string): Promise<School> {
@@ -65,7 +65,7 @@ schoolRouter.post('/schools', requireAdmin, wrap(async (req, res) => {
   res.json(await saveSchool(id, { name: school.name, subdomains: school.subdomains, branding: school.branding }, req.user!.email));
 }));
 
-// Name, sub-domains and branding (the calendar, theme and skills have their own routes below).
+// Name, sub-domains, branding and year names (the calendar, theme and skills have their own routes below).
 schoolRouter.put('/schools/:id', requireAdmin, wrap(async (req, res) => {
   const { id } = req.params;
   if (!(await schoolById(id))) return res.status(404).json({ error: 'School not found.' });
@@ -73,7 +73,7 @@ schoolRouter.put('/schools/:id', requireAdmin, wrap(async (req, res) => {
   if (!school.subdomains.length) return res.status(400).json({ error: 'A school needs at least one sub-domain.' });
   const clash = await subdomainClash(id, school.subdomains);
   if (clash) return res.status(400).json({ error: clash });
-  res.json(await saveSchool(id, { name: school.name, subdomains: school.subdomains, branding: school.branding }, req.user!.email));
+  res.json(await saveSchool(id, { name: school.name, subdomains: school.subdomains, branding: school.branding, yearGroups: school.yearGroups ?? [] }, req.user!.email));
 }));
 
 schoolRouter.delete('/schools/:id', requireAdmin, wrap(async (req, res) => {

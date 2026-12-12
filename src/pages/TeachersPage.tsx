@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { BookOpen, BookMarked, CalendarDays, CalendarRange, ChevronRight, NotebookPen, Presentation, Search, type LucideIcon } from 'lucide-react';
+import { BookOpen, BookMarked, CalendarDays, CalendarRange, ChevronRight, Map as MapIcon, NotebookPen, Route, Presentation, Search, type LucideIcon } from 'lucide-react';
 import { STAGES } from '../data/stages';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { useSchool } from '../theme/schoolStore';
+import { useAdmin } from '../admin/AdminContext';
 import LessonsList, { useLessons } from '../components/teachers/LessonsList';
 
 /** The teacher planning widgets this page lists (V7's Scheme of Work, lesson plans and planners). */
@@ -12,6 +13,8 @@ const KINDS: { type: string; label: string; plural: string; Icon: LucideIcon; to
   { type: 'lesson_planner', label: 'Lesson plan', plural: 'Lesson plans', Icon: NotebookPen, tone: 'bg-coral/12 text-coral' },
   { type: 'year_planner', label: 'Year planner', plural: 'Year planners', Icon: CalendarRange, tone: 'bg-amber/18 text-amber-ink' },
   { type: 'weekly_planner', label: 'Weekly planner', plural: 'Weekly planners', Icon: CalendarDays, tone: 'bg-sky/12 text-sky' },
+  { type: 'curriculum_map', label: 'Curriculum map', plural: 'Curriculum maps', Icon: MapIcon, tone: 'bg-teal/12 text-teal' },
+  { type: 'programme_map', label: 'Programme map', plural: 'Programme maps', Icon: Route, tone: 'bg-coral/12 text-coral' },
 ];
 
 interface Item {
@@ -31,6 +34,7 @@ interface Item {
 export default function TeachersPage() {
   usePageTitle('For teachers');
   const school = useSchool();
+  const { isAdmin } = useAdmin();
   const [items, setItems] = useState<Item[] | null>(null);
   const [error, setError] = useState('');
   const [kind, setKind] = useState<string>('all');
@@ -56,6 +60,16 @@ export default function TeachersPage() {
       return { stage, sections: [...sections.entries()] };
     }).filter((g) => g.sections.length);
   }, [items, kind, query]);
+
+  if (!school && !isAdmin) {
+    return (
+      <section className="section wrap">
+        <h1 className="mt-0 flex items-center gap-2"><Presentation className="text-teal" /> For teachers</h1>
+        <p className="max-w-[640px] text-muted">The teachers’ area (schemes of work, lesson plans, planners and lessons) is on your school’s own ByteShaw address, for example <b>dhs-cs.byteshaw.com</b>.</p>
+        <Link to="/" className="btn btn-outline min-h-11 px-4">Back to the home page</Link>
+      </section>
+    );
+  }
 
   const count = (type: string) => (items ?? []).filter((i) => i.type === type).length;
 

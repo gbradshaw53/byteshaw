@@ -11,6 +11,7 @@ import { uploadRouter, uploadServeRouter } from './server/routes/uploadRoutes';
 import { thumbRouter } from './server/routes/thumbRoutes';
 import { siteRouter } from './server/routes/siteRoutes';
 import { schoolRouter } from './server/routes/schoolRoutes';
+import { moveWidgetRouter } from './server/routes/moveWidgetRoute';
 import { widgetRouter, widgetShortLinkRouter } from './server/routes/widgetRoutes';
 import { vendorFileFilter, vendorRouter } from './server/routes/vendorRoutes';
 import { initFirebaseAdmin } from './server/firebaseAdmin';
@@ -42,6 +43,7 @@ async function startServer() {
 
   app.use('/api', healthRouter);
   app.use('/api', pageRouter);
+  app.use('/api', moveWidgetRouter);
   app.use('/api', uploadRouter);
   app.use('/api', siteRouter);
   app.use('/api', schoolRouter);

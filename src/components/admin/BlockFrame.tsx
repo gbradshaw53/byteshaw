@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Copy, Lock, LockOpen, Pencil, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Copy, FolderInput, Lock, LockOpen, Pencil, Trash2 } from 'lucide-react';
 import type { CurriculumBlock } from '../../content/types';
 import { getWidget } from '../../widgets/registry';
 import { IconButton } from '../../widgets/shared/fields';
@@ -15,6 +15,8 @@ interface Props {
   onDuplicate: () => void;
   onRemove: () => void;
   onToggleLock: () => void;
+  /** Move to another page (any stage or section). */
+  onMoveToPage?: () => void;
 }
 
 /** One widget in admin mode: its toolbar, its settings panel, and a live preview. */
@@ -46,6 +48,7 @@ export default function BlockFrame(p: Props) {
           )}
           <IconButton label="Move up" disabled={p.index === 0} onClick={() => p.onMove(-1)}><ArrowUp size={15} /></IconButton>
           <IconButton label="Move down" disabled={p.index === p.count - 1} onClick={() => p.onMove(1)}><ArrowDown size={15} /></IconButton>
+          {p.onMoveToPage && <IconButton label="Move to another page or section" onClick={p.onMoveToPage}><FolderInput size={15} /></IconButton>}
           <IconButton label="Duplicate" onClick={p.onDuplicate}><Copy size={15} /></IconButton>
           <IconButton label={p.block.locked ? 'Unlock (allow deleting)' : 'Lock (stop it being deleted)'} active={p.block.locked} onClick={p.onToggleLock}>
             {p.block.locked ? <Lock size={15} /> : <LockOpen size={15} />}

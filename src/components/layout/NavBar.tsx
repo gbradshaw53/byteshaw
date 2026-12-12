@@ -5,10 +5,14 @@ import Logo from './Logo';
 import { NAV_LINKS } from '../../data/siteContent';
 import { useAdmin } from '../../admin/AdminContext';
 import AdminToggle from '../admin/AdminToggle';
+import { useSchool } from '../../theme/schoolStore';
 
 export default function NavBar() {
   const [open, setOpen] = useState(false);
-  const { user, adminMode } = useAdmin();
+  const { user, adminMode, isAdmin } = useAdmin();
+  const school = useSchool();
+  // The teachers' area belongs to a school's sub-domain; on the main site "Teachers" is the home page's section.
+  const hrefFor = (href: string) => (href === '/teachers' && !school && !isAdmin ? '/#teachers' : href);
   const close = () => setOpen(false);
 
   return (
@@ -31,7 +35,7 @@ export default function NavBar() {
           className={`${open ? 'flex' : 'hidden'} absolute top-[72px] right-5 left-5 flex-col items-stretch gap-1.5 rounded-2xl border border-line bg-card p-3 shadow-2xl nav:static nav:flex nav:flex-row nav:items-center nav:border-0 nav:bg-transparent nav:p-0 nav:shadow-none`}
         >
           {NAV_LINKS.map((l) => (
-            <Link key={l.href} to={l.href} onClick={close} className="rounded-full px-3 py-2.5 text-[15px] font-semibold hover:bg-surface">
+            <Link key={l.href} to={hrefFor(l.href)} onClick={close} className="rounded-full px-3 py-2.5 text-[15px] font-semibold hover:bg-surface">
               {l.label}
             </Link>
           ))}

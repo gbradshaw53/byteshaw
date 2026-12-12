@@ -21,6 +21,7 @@ export function primeV7Storage(s: School | null) {
     const put = (key: string, value: unknown) => (value === undefined ? localStorage.removeItem(key) : localStorage.setItem(key, JSON.stringify(value)));
     put(`cs_school_theme_${id}`, s?.theme);
     put(`cs_skills_library_${id}`, s?.skillsLibrary);
+    put(`cs_year_group_names_${id}`, s?.yearGroups?.length ? s.yearGroups : undefined);
     put(`cs_school_calendar_terms_${id}`, s?.calendar?.termDates);
     put(`cs_school_calendar_halfterms_${id}`, s?.calendar?.halfTerms);
     // V7 also reads these unscoped copies first; keep them in step (or gone) so another school's dates never show.

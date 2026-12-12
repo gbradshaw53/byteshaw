@@ -4,12 +4,14 @@ import { createBlock } from '../widgets/registry';
 import { newId } from '../widgets/shared/fields';
 import { apiFetch } from '../lib/api';
 import { useAdmin } from '../admin/AdminContext';
+import { getSchool } from '../theme/schoolStore';
+import { TEACHER_PLANNING_TYPES } from '../content/school';
 
 /**
  * Admin edits to a page are kept as a local draft until "Save" sends the
  * whole page to the server in one go (like Compshaw's per-page save).
  */
-export function usePageDraft(page: Page | null, onSaved: (page: Page) => void) {
+export function usePageDraft(page: Page | null, onSaved: (page: Page) => void, reload: () => void = () => {}) {
   const { setHasUnsavedChanges } = useAdmin();
   const [draft, setDraft] = useState<Page | null>(page);
   const [saving, setSaving] = useState(false);
@@ -40,7 +42,9 @@ export function usePageDraft(page: Page | null, onSaved: (page: Page) => void) {
       setMeta: (patch: Partial<Pick<Page, 'title' | 'summary' | 'layout' | 'theme' | 'audience'>>) => setDraft((d) => (d ? { ...d, ...patch } : d)),
       updateBlock: (block: CurriculumBlock) => setBlocks((bs) => bs.map((b) => (b.id === block.id ? block : b))),
       insertBlock: (index: number, type: BlockType) => {
-        const block = createBlock(type);
+        // Teacher planning added on a school's address belongs to that school ("Shown to" can change it).
+        const school = getSchool();
+        const block = { ...createBlock(type), ...(school && TEACHER_PLANNING_TYPES.has(type) ? { audience: school.id } : {}) };
         setBlocks((bs) => [...bs.slice(0, index), block, ...bs.slice(index)]);
         return block.id;
       },
@@ -87,7 +91,7 @@ export function usePageDraft(page: Page | null, onSaved: (page: Page) => void) {
     }
   }, [draft, onSaved]);
 
-  return { draft, dirty, saving, error, save, ...actions };
+  return { draft, dirty, saving, error, save, reload, ...actions };
 }
 
 export type PageDraft = ReturnType<typeof usePageDraft>;

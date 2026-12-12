@@ -1,10 +1,11 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { BookMarked, CalendarDays, LayoutDashboard, Palette, School as SchoolIcon, Sparkles } from 'lucide-react';
+import { BookMarked, CalendarDays, LayoutDashboard, Palette, School as SchoolIcon, Sparkles, Users } from 'lucide-react';
 import { useAdmin } from '../admin/AdminContext';
 import type { School } from '../content/school';
 import SchoolsTab from '../components/dashboard/SchoolsTab';
 import SchoolBrandingTab from '../components/dashboard/SchoolBrandingTab';
+import YearGroupsTab from '../components/dashboard/YearGroupsTab';
 import { useSchools } from '../components/dashboard/useSchools';
 import { usePageTitle } from '../hooks/usePageTitle';
 import '../components/dashboard/v7Dashboard.css';
@@ -14,10 +15,11 @@ const SchoolCalendarTab = lazy(() => import('../widgets/v7/port/components/dashb
 const SchoolThemeTab = lazy(() => import('../widgets/v7/port/components/dashboard/SchoolThemeTab').then((m) => ({ default: m.SchoolThemeTab })));
 const SkillsLibraryTab = lazy(() => import('../widgets/v7/port/components/dashboard/SkillsLibraryTab').then((m) => ({ default: m.SkillsLibraryTab })));
 
-type Tab = 'schools' | 'branding' | 'calendar' | 'theme' | 'skills';
+type Tab = 'schools' | 'branding' | 'years' | 'calendar' | 'theme' | 'skills';
 const TABS: { id: Tab; label: string; Icon: typeof Palette }[] = [
   { id: 'schools', label: 'Schools', Icon: SchoolIcon },
   { id: 'branding', label: 'Branding & theme', Icon: Palette },
+  { id: 'years', label: 'Year groups', Icon: Users },
   { id: 'calendar', label: 'Calendar', Icon: CalendarDays },
   { id: 'theme', label: 'School theme', Icon: Sparkles },
   { id: 'skills', label: 'Skills library', Icon: BookMarked },
@@ -43,6 +45,16 @@ export default function DashboardPage() {
   const { isAdmin } = useAdmin();
   const [tab, setTab] = useState<Tab>('schools');
   const { schools, error, selected, selectedId, setSelectedId, changed } = useSchools();
+  // V7's tabs read the year names from browser storage: give them the chosen school's.
+  useEffect(() => {
+    if (!selected) return;
+    try {
+      if (selected.yearGroups?.length) localStorage.setItem(`cs_year_group_names_${selected.id}`, JSON.stringify(selected.yearGroups));
+      else localStorage.removeItem(`cs_year_group_names_${selected.id}`);
+    } catch {
+      /* private browsing */
+    }
+  }, [selected]);
   // V7's pop-ups (date pickers, import previews) open outside the page: give them the site's colours too (v7Dashboard.css).
   useEffect(() => {
     document.body.classList.add('v7-dash-open');
@@ -67,6 +79,7 @@ export default function DashboardPage() {
     const props = { schoolId: selected.id };
     body = (
       <Suspense fallback={<Loading />}>
+        {tab === 'years' && <YearGroupsTab key={`${selected.id}-${selected.updatedAt}`} school={selected} onChanged={changed} />}
         {tab === 'branding' && <SchoolBrandingTab key={`${selected.id}-${selected.updatedAt}`} school={selected} onChanged={changed} />}
         {/* V7's tabs read their starting data once, so a different school gets a fresh copy (key). */}
         {tab === 'calendar' && <div className="v7-themed rounded-2xl border border-line bg-card p-4"><SchoolCalendarTab key={selected.id} {...props} sections={calendarSections(selected) as never} setYearGroups={() => { changed(selected.id); }} /></div>}

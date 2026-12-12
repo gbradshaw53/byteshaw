@@ -5,6 +5,7 @@ import type { PageDraft } from '../../hooks/usePageDraft';
 import { getWidget } from '../../widgets/registry';
 import BlockFrame from '../admin/BlockFrame';
 import AddWidgetButton from '../admin/AddWidgetButton';
+import MoveWidgetDialog from '../admin/MoveWidgetDialog';
 import { PageSaveContext } from '../../admin/PageSaveContext';
 
 const noop = () => {};
@@ -32,6 +33,7 @@ export function BlockView({ blocks, layout = 'icons' }: { blocks: CurriculumBloc
 /** A page's widgets in admin mode, with toolbars and "Add widget" between them. */
 export function BlockEditor({ draft: d }: { draft: PageDraft }) {
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [moving, setMoving] = useState<CurriculumBlock | null>(null);
   const blocks = d.draft?.blocks ?? [];
   const pageSave = useMemo(() => ({ save: d.save, saving: d.saving, dirty: d.dirty, error: d.error }), [d.save, d.saving, d.dirty, d.error]);
 
@@ -63,11 +65,13 @@ export function BlockEditor({ draft: d }: { draft: PageDraft }) {
             onDuplicate={() => d.duplicateBlock(b.id)}
             onRemove={() => d.removeBlock(b.id)}
             onToggleLock={() => d.toggleLock(b.id)}
+            onMoveToPage={() => setMoving(b)}
           />
           <AddWidgetButton onAdd={(t) => add(i + 1, t)} />
         </div>
       ))}
     </div>
+    {moving && d.draft && <MoveWidgetDialog block={moving} pageId={d.draft.id} dirty={d.dirty} onClose={() => setMoving(null)} onMoved={d.reload} />}
     </PageSaveContext.Provider>
   );
 }

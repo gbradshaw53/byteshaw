@@ -1,4 +1,9 @@
-/** Year group names (V7's; ByteShaw uses the standard names, no school renames). */
+/**
+ * Year group names (V7's). On a school's sub-domain they are the school's own
+ * (e.g. Downe House: Remove, Lower 4th…), set in the dashboard's Year groups tab;
+ * ByteShaw's schoolStore puts them in browser storage (cs_year_group_names_<school id>).
+ * Elsewhere the standard Year 7…13.
+ */
 export interface YearGroupDefinition {
   key: number; // Standard numerical key: 7, 8, 9, 10, 11, 12, 13
   defaultName: string; // Default system name: 'Year 7', 'Year 8', ...
@@ -32,12 +37,33 @@ export const DOWNE_HOUSE_YEAR_GROUPS: YearGroupDefinition[] = [
   { key: 13, defaultName: 'Year 13', customName: 'Upper 6th', shortName: 'UVI' },
 ];
 
-export function getSchoolYearGroupConfigs(_schoolId: string | null = null): YearGroupDefinition[] {
+/** The school the visitor is on (set by ByteShaw's schoolStore), or 'byteshaw'. */
+export function viewedSchoolId(): string {
+  try {
+    return localStorage.getItem('cs_school_id') || 'byteshaw';
+  } catch {
+    return 'byteshaw';
+  }
+}
+
+export function getSchoolYearGroupConfigs(schoolId: string | null = null): YearGroupDefinition[] {
+  try {
+    const saved = localStorage.getItem(`cs_year_group_names_${schoolId || viewedSchoolId()}`);
+    const parsed = saved ? JSON.parse(saved) : null;
+    if (Array.isArray(parsed) && parsed.length) {
+      return BASE_YEAR_GROUPS.map((base) => {
+        const m = parsed.find((p: Partial<YearGroupDefinition>) => String(p?.key) === String(base.key));
+        return m ? { ...base, customName: m.customName || base.customName, shortName: m.shortName || base.shortName } : base;
+      });
+    }
+  } catch {
+    /* fall back to the standard names */
+  }
   return BASE_YEAR_GROUPS;
 }
 
-export async function fetchSchoolYearGroupConfigs(_schoolId: string | null = null): Promise<YearGroupDefinition[]> {
-  return BASE_YEAR_GROUPS;
+export async function fetchSchoolYearGroupConfigs(schoolId: string | null = null): Promise<YearGroupDefinition[]> {
+  return getSchoolYearGroupConfigs(schoolId);
 }
 
 export function getYearGroupDisplayName(yearKey: string | number, configs?: YearGroupDefinition[]): string {
