@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { GraduationCap, Loader2, Palette, Save, Undo2 } from 'lucide-react';
+import { Loader2, Palette, Save, Undo2 } from 'lucide-react';
+import AudienceSelect from './AudienceSelect';
 import ThemeEditor from './ThemeEditor';
 import type { PageLayout } from '../../content/types';
 import type { PageDraft } from '../../hooks/usePageDraft';
@@ -30,14 +31,10 @@ export default function PageEditorBar({ draft: d }: { draft: PageDraft }) {
         <button type="button" onClick={() => setThemeOpen((o) => !o)} aria-expanded={themeOpen} className={`btn min-h-11 px-4 ${themeOpen || d.draft.theme ? 'btn-amber' : 'btn-outline'}`}>
           <Palette size={16} /> Theme
         </button>
-        <button
-          type="button"
-          title="Only shown on dhs-cs.byteshaw.com, hidden on the public site"
-          className={`btn min-h-11 px-4 ${d.draft.audience === 'downehouse' ? 'btn-amber' : 'btn-outline'}`}
-          onClick={() => d.setMeta({ audience: d.draft!.audience === 'downehouse' ? undefined : 'downehouse' })}
-        >
-          <GraduationCap size={16} /> Downe House only
-        </button>
+        <label className="grid gap-1 text-xs font-bold text-muted">
+          Shown to
+          <AudienceSelect value={d.draft.audience} onChange={(audience) => d.setMeta({ audience })} className={`${inputClass} text-ink`} />
+        </label>
         <div className="flex items-center gap-2">
           <span className={`text-sm font-bold ${d.dirty ? 'text-amber-ink' : 'text-muted'}`} aria-live="polite">
             {d.saving ? 'Saving…' : d.dirty ? '● Unsaved changes' : 'All changes saved'}

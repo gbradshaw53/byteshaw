@@ -1,4 +1,5 @@
 import { isStoredRef } from './pageBlocks';
+import { SCHOOL_ID } from '../src/content/school';
 import { BLOCK_FIELDS, BLOCK_TYPES, MAX_CODE_FILES, isValidCodeFileName, type CurriculumBlock } from '../src/content/types';
 
 const MAX_BLOCKS = 200;
@@ -23,8 +24,9 @@ export function cleanSection(value: unknown): string {
   return cleanText(value, 100).trim();
 }
 
-export function cleanAudience(value: unknown): 'downehouse' | undefined {
-  return value === 'downehouse' ? 'downehouse' : undefined;
+/** A school id (pages shown only on that school's sub-domain), or undefined for everyone. */
+export function cleanAudience(value: unknown): string | undefined {
+  return typeof value === 'string' && SCHOOL_ID.test(value) ? value : undefined;
 }
 
 /** HTML widget files: a plain { name: text } map with safe names. */
@@ -105,6 +107,9 @@ export function cleanBlocks(input: unknown): CurriculumBlock[] {
     seen.add(id);
     const out: Record<string, unknown> = {};
     for (const key of BLOCK_FIELDS) if (b[key] !== undefined) out[key] = b[key];
+    const audience = cleanAudience(b.audience);
+    if (audience) out.audience = audience;
+    else delete out.audience;
     out.id = id;
     out.title = cleanText(b.title, 200);
     out.content = cleanText(b.content, 5_000_000);

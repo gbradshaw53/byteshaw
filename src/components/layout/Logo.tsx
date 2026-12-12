@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom';
 import { useAppearance } from '../../theme/siteAppearanceStore';
-import { isDowneHouseSite } from '../../lib/schoolSite';
+import { useSchool } from '../../theme/schoolStore';
 
 export default function Logo({ className = '' }: { className?: string }) {
-  const { logoUrl, schoolLogoUrl } = useAppearance();
-  const school = isDowneHouseSite() && schoolLogoUrl;
+  const { logoUrl } = useAppearance();
+  const school = useSchool();
+  const schoolLogo = school?.branding.logoUrl;
   return (
     <div className={`flex items-center gap-3 ${className}`}>
-      {school && <img src={schoolLogoUrl} alt="Downe House" className="h-[46px] w-[46px] shrink-0 rounded-[10px] object-contain" />}
+      {schoolLogo && <img src={schoolLogo} alt={school!.name} title={school!.name} className="h-[46px] w-[46px] shrink-0 rounded-[10px] object-contain" />}
       <Link to="/" className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight" aria-label="ByteShaw home">
         {logoUrl ? (
           <img src={logoUrl} alt="" className="h-[42px] w-[42px] rounded-[10px] object-contain" />

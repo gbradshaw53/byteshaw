@@ -7,7 +7,7 @@ import { readUser, requireAdmin } from '../auth';
 import { uploadsProblem } from '../fileStorage';
 import { clearWidgetIndex } from './widgetRoutes';
 import { cleanAudience, cleanBlocks, cleanSection, cleanSummary, cleanTitle, slugify, ValidationError } from '../pageValidation';
-import { isDowneHouseHost } from '../tenant';
+import { audienceFilter } from '../tenant';
 import { loadBlocks, PageTooBigError, pruneParts, storeBlocks, type StoredBlock } from '../pageBlocks';
 import { isStage, type CurriculumBlock, type Page, type PageSummary } from '../../src/content/types';
 
@@ -33,15 +33,9 @@ function pages() {
 }
 
 function toSummary(id: string, d: DocumentData): PageSummary {
-  return { id, stage: d.stage, slug: d.slug, title: d.title, summary: d.summary || '', section: d.section || '', ...(d.unlisted === true ? { unlisted: true } : {}), ...(d.audience === 'downehouse' ? { audience: 'downehouse' } : {}), ...(d.card ? { card: d.card } : {}), order: d.order ?? 0, updatedAt: d.updatedAt };
+  return { id, stage: d.stage, slug: d.slug, title: d.title, summary: d.summary || '', section: d.section || '', ...(d.unlisted === true ? { unlisted: true } : {}), ...(typeof d.audience === 'string' && d.audience ? { audience: d.audience } : {}), ...(d.card ? { card: d.card } : {}), order: d.order ?? 0, updatedAt: d.updatedAt };
 }
 
-/** Downe House pages are hidden from everyone else, except admins managing the site from any address. */
-async function canSeeDowneHouse(req: Request): Promise<boolean> {
-  if (isDowneHouseHost(req)) return true;
-  const user = await readUser(req);
-  return user?.isAdmin ?? false;
-}
 
 /** Responds 503 when Firestore isn't set up; returns the collection otherwise. */
 function collectionOr503(res: Response) {
@@ -72,7 +66,8 @@ pageRouter.get('/pages', wrap(async (req, res) => {
   if (!isStage(stage)) return res.status(400).json({ error: 'Unknown stage.' });
   const snap = await col.where('stage', '==', stage).select('stage', 'slug', 'title', 'summary', 'section', 'unlisted', 'audience', 'card', 'order', 'updatedAt').get();
   let list = snap.docs.map((d) => toSummary(d.id, d.data())).sort((a, b) => a.order - b.order);
-  if (!(await canSeeDowneHouse(req))) list = list.filter((p) => p.audience !== 'downehouse');
+  const canSee = await audienceFilter(req);
+  list = list.filter((p) => canSee(p.audience));
   res.json(list);
 }));
 
@@ -86,7 +81,9 @@ pageRouter.get('/pages/:stage/:slug', wrap(async (req, res) => {
   if (snap.empty) return res.status(404).json({ error: 'Page not found.' });
   const doc = snap.docs[0];
   const page: Page = { ...toSummary(doc.id, doc.data()), blocks: await loadBlocks(doc.ref.firestore, doc.ref, doc.get('blocks')), layout: doc.get('layout') === 'full' ? 'full' : 'icons', ...(doc.get('theme') ? { theme: doc.get('theme') } : {}) };
-  if (page.audience === 'downehouse' && !(await canSeeDowneHouse(req))) return res.status(404).json({ error: 'Page not found.' });
+  const canSee = await audienceFilter(req);
+  page.blocks = page.blocks.filter((b) => canSee(b.audience));
+  if (!canSee(page.audience)) return res.status(404).json({ error: 'Page not found.' });
   res.json(page);
 }));
 

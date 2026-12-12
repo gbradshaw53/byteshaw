@@ -1,4 +1,21 @@
-/** School themes (V7 school settings) aren't on ByteShaw: always empty. */
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { apiFetch } from './api';
+import { getFreshIdToken } from './firebaseClient';
+
+// A single school-wide "theme" — e.g. a named 7-point teaching & learning
+// charter, a set of "learning powers", cross-curricular priorities, or
+// similar — managed once in School Settings > School Theme and then offered
+// as autocomplete/tag suggestions everywhere a Scheme of Work unit/lesson or
+// a Lesson Plan gets tagged with it. Deliberately one shared list for the
+// whole school (not per year group like SkillsLibrary — see
+// skillsLibraryUtils.ts) since a school's own charter is meant to be the
+// same set of points everywhere. Storage/fetch/save pattern mirrors
+// skillsLibraryUtils.ts exactly (localStorage cache, best-effort backend
+// sync, same schoolId fallback).
 export interface SchoolTheme {
   /** e.g. "Learning Powers", "Our 7 Habits" — shown as this field's label
    * wherever it's tagged, instead of a generic "School Theme". */
@@ -40,6 +57,69 @@ export function parseThemeTag(tag: string): { point: string; rationale?: string 
   return { point: tag.trim() };
 }
 
-export function getSchoolTheme(_schoolId: string | null = null): SchoolTheme {
+function storageKey(schoolId: string): string {
+  return `cs_school_theme_${schoolId}`;
+}
+
+function activeSchoolId(schoolId: string | null): string {
+  return schoolId || localStorage.getItem('cs_school_id') || 'default-school';
+}
+
+export function getSchoolTheme(schoolId: string | null = null): SchoolTheme {
+  try {
+    const saved = localStorage.getItem(storageKey(activeSchoolId(schoolId)));
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && typeof parsed === 'object' && Array.isArray(parsed.points)) return parsed;
+    }
+  } catch (err) {
+    console.warn('[SchoolTheme] Failed to read cached school theme:', err);
+  }
   return EMPTY_THEME;
+}
+
+export async function fetchSchoolTheme(schoolId: string | null = null): Promise<SchoolTheme> {
+  const id = activeSchoolId(schoolId);
+  try {
+    const token = await getFreshIdToken();
+    const response = await apiFetch('/api/school-theme', {
+      headers: {
+        'Authorization': `Bearer ${token || ''}`,
+        'x-school-id': id,
+      },
+    });
+    const res: Partial<SchoolTheme> = await response.json();
+    if (res && Array.isArray(res.points)) {
+      const theme: SchoolTheme = { name: res.name || '', points: res.points, descriptions: res.descriptions || {} };
+      localStorage.setItem(storageKey(id), JSON.stringify(theme));
+      return theme;
+    }
+  } catch (err) {
+    console.warn('[SchoolTheme] Failed to fetch backend school theme:', err);
+  }
+  return getSchoolTheme(id);
+}
+
+export async function saveSchoolTheme(theme: SchoolTheme, schoolId: string | null = null): Promise<void> {
+  const id = activeSchoolId(schoolId);
+  try {
+    localStorage.setItem(storageKey(id), JSON.stringify(theme));
+  } catch (err) {
+    console.warn('[SchoolTheme] Failed to save school theme to localStorage:', err);
+  }
+
+  try {
+    const token = await getFreshIdToken();
+    await apiFetch('/api/school-theme', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token || ''}`,
+        'x-school-id': id,
+      },
+      body: JSON.stringify(theme),
+    });
+  } catch (err) {
+    console.warn('[SchoolTheme] Failed to save school theme to backend:', err);
+  }
 }

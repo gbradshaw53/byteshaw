@@ -1,5 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import { getDb } from '../firebaseAdmin';
+import { audienceFilter } from '../tenant';
 import type { CurriculumBlock } from '../../src/content/types';
 
 /**
@@ -8,7 +9,15 @@ import type { CurriculumBlock } from '../../src/content/types';
  * keeps a small id → page index, rebuilt at most every 10 minutes (or after a
  * page is saved on this instance), so these links cost few Firestore reads.
  */
-export interface WidgetWhere { href: string; title: string; type: string }
+export interface WidgetWhere {
+  href: string;
+  title: string;
+  type: string;
+  /** The page it's on: title, stage, section (for the Teachers list). */
+  page: { title: string; stage: string; section: string; order: number };
+  /** School id when the widget or its page shows only on that school's sub-domain. */
+  audience?: string;
+}
 
 const MAX_AGE_MS = 10 * 60 * 1000;
 let index: Map<string, WidgetWhere> | null = null;
@@ -24,14 +33,16 @@ async function buildIndex(): Promise<Map<string, WidgetWhere>> {
   const db = getDb();
   const map = new Map<string, WidgetWhere>();
   if (!db) return map;
-  const snap = await db.collection('pages').select('stage', 'slug', 'blocks').get();
+  const snap = await db.collection('pages').select('stage', 'slug', 'title', 'section', 'order', 'audience', 'blocks').get();
   for (const doc of snap.docs) {
-    const { stage, slug } = doc.data();
+    const { stage, slug, title, section, order, audience: pageAudience } = doc.data();
     const href = `/learn/${stage}/${slug}`;
+    const page = { title: title || '', stage, section: section || '', order: order ?? 0 };
     for (const b of (doc.get('blocks') || []) as CurriculumBlock[]) {
       // A "widget_link" tile only points at the real widget: never list it as its home.
       if (!b?.id || b.type === 'widget_link') continue;
-      if (!map.has(b.id)) map.set(b.id, { href, title: b.title || '', type: b.type });
+      const audience = pageAudience || b.audience || undefined;
+      if (!map.has(b.id)) map.set(b.id, { href, title: b.title || '', type: b.type, page, ...(audience ? { audience } : {}) });
     }
   }
   return map;
@@ -54,12 +65,26 @@ widgetRouter.get('/widgets/where', async (req: Request, res: Response) => {
   try {
     const ids = String(req.query.ids || '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 200);
     const map = await getIndex();
+    const canSee = await audienceFilter(req);
     const out: Record<string, WidgetWhere> = {};
     for (const id of ids) {
       const w = map.get(id);
-      if (w) out[id] = w;
+      if (w && canSee(w.audience)) out[id] = w;
     }
-    res.set('Cache-Control', 'public, max-age=300').json(out);
+    res.set('Cache-Control', 'private, max-age=300').json(out);
+  } catch (err) {
+    console.error('[widgets]', err);
+    res.status(500).json({ error: 'Something went wrong on the server.' });
+  }
+});
+
+// GET /api/widgets/by-type?types=scheme_of_work,lesson_planner → [{ id, ...where }] the visitor can see (Teachers page).
+widgetRouter.get('/widgets/by-type', async (req: Request, res: Response) => {
+  try {
+    const types = new Set(String(req.query.types || '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 20));
+    const canSee = await audienceFilter(req);
+    const out = [...(await getIndex()).entries()].filter(([, w]) => types.has(w.type) && canSee(w.audience)).map(([id, w]) => ({ id, ...w }));
+    res.set('Cache-Control', 'private, max-age=120').json(out);
   } catch (err) {
     console.error('[widgets]', err);
     res.status(500).json({ error: 'Something went wrong on the server.' });
@@ -71,7 +96,7 @@ export const widgetShortLinkRouter = Router();
 widgetShortLinkRouter.get('/w/:id', async (req: Request, res: Response) => {
   try {
     const w = (await getIndex()).get(req.params.id);
-    if (!w) return res.redirect(302, '/');
+    if (!w || !(await audienceFilter(req))(w.audience)) return res.redirect(302, '/');
     res.redirect(302, `${w.href}?open=${encodeURIComponent(req.params.id)}`);
   } catch {
     res.redirect(302, '/');

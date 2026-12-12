@@ -1,0 +1,71 @@
+/*
+ * V7's dashboard tabs (calendar, school theme, skills library) are drawn in
+ * V7's fixed dark slate/indigo colours. Tailwind builds those classes from
+ * colour variables, so here they point at ByteShaw's own tokens instead: the
+ * tabs then follow the site (and a school's colours, and light/dark mode).
+ * .v7-themed wraps the tabs; V7's pop-ups render straight into <body>
+ * (createPortal), so while the dashboard is open those get the same colours
+ * (body.v7-dash-open > anything that isn't the app's #root).
+ */
+:is(.v7-themed, body.v7-dash-open > :not(#root)) {
+  --color-slate-950: var(--color-surface);
+  --color-slate-900: var(--color-card);
+  --color-slate-800: var(--color-line);
+  --color-slate-700: color-mix(in srgb, var(--color-line) 70%, var(--color-muted));
+  --color-slate-600: var(--color-muted);
+  --color-slate-500: var(--color-muted);
+  --color-slate-400: var(--color-muted);
+  --color-slate-300: var(--color-ink);
+  --color-slate-200: var(--color-ink);
+  --color-slate-100: var(--color-ink);
+
+  --color-indigo-950: var(--color-gcse-soft);
+  --color-indigo-800: var(--color-line);
+  --color-indigo-600: var(--color-teal);
+  --color-indigo-500: var(--color-teal);
+  --color-indigo-400: var(--color-teal);
+  --color-indigo-300: var(--color-teal);
+  --color-indigo-200: var(--color-teal);
+
+  --color-purple-800: var(--color-line);
+  --color-purple-600: var(--color-teal-dark);
+  --color-purple-500: var(--color-teal-dark);
+  --color-purple-400: var(--color-teal-dark);
+  --color-purple-300: var(--color-teal-dark);
+  --color-purple-200: var(--color-teal-dark);
+
+  --color-amber-950: var(--color-amber-soft);
+  --color-amber-600: var(--color-amber-dark);
+  --color-amber-500: var(--color-amber);
+  --color-amber-400: var(--color-amber-ink);
+  --color-amber-300: var(--color-amber-ink);
+  --color-amber-200: var(--color-amber-ink);
+  --color-amber-100: var(--color-amber-ink);
+
+  --color-rose-950: var(--color-coral-soft);
+  --color-rose-800: var(--color-coral);
+  --color-rose-500: var(--color-coral);
+  --color-rose-400: var(--color-coral);
+  --color-rose-300: var(--color-coral);
+  --color-rose-200: var(--color-coral);
+
+  --color-emerald-950: var(--color-correct);
+  --color-emerald-500: var(--color-teal);
+  --color-emerald-300: var(--color-correct-ink);
+  color: var(--color-ink);
+}
+
+/* V7's "white" text sat on dark panels: on ByteShaw's panels it's the ink colour… */
+:is(.v7-themed, body.v7-dash-open > :not(#root)) .text-white {
+  color: var(--color-ink);
+}
+/* …except on V7's coloured buttons and badges, which keep white text. */
+:is(.v7-themed, body.v7-dash-open > :not(#root)) :is(.bg-indigo-600, .bg-indigo-500, .bg-purple-600, .bg-purple-500, .bg-amber-600, .bg-emerald-600, .bg-rose-600, .bg-teal-600),
+:is(.v7-themed, body.v7-dash-open > :not(#root)) :is(.bg-indigo-600, .bg-indigo-500, .bg-purple-600, .bg-purple-500, .bg-amber-600, .bg-emerald-600, .bg-rose-600, .bg-teal-600) .text-white,
+:is(.v7-themed, body.v7-dash-open > :not(#root)) :is(.bg-indigo-600, .bg-indigo-500, .bg-purple-600, .bg-purple-500, .bg-amber-600, .bg-emerald-600, .bg-rose-600, .bg-teal-600).text-white {
+  color: #fff;
+}
+/* Dark text V7 put on its amber buttons. */
+:is(.v7-themed, body.v7-dash-open > :not(#root)) .text-slate-950 {
+  color: #1a1400;
+}

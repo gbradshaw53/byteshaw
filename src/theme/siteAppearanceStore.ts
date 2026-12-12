@@ -10,6 +10,8 @@ const CACHE_KEY = 'byteshawAppearance';
 let current: SiteAppearance = {};
 let saved: SiteAppearance = {};
 const listeners = new Set<() => void>();
+/** A school's colours and font on its sub-domain, on top of the site's (see schoolStore.ts). */
+let schoolLook: SiteAppearance = {};
 
 function loadFont(a: SiteAppearance) {
   const font = SITE_FONTS.find((f) => f.key === a.font);
@@ -38,9 +40,17 @@ export function applyAppearance(a: SiteAppearance) {
     style.id = 'site-appearance';
     document.head.appendChild(style);
   }
-  style.textContent = appearanceCss(a);
-  loadFont(a);
+  const shown = { ...a, ...schoolLook };
+  style.textContent = appearanceCss(shown);
+  loadFont(shown);
   listeners.forEach((l) => l());
+}
+
+/** Shows a school's colours and font over the site's (its logo is shown separately). Pass {} for none. */
+export function setSchoolLook(look: SiteAppearance) {
+  const { logoUrl: _logo, ...rest } = look;
+  schoolLook = rest;
+  applyAppearance(current);
 }
 
 /** Records the saved appearance (after loading or saving) and shows it. */

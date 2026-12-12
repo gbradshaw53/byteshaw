@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { LayoutDashboard, Menu, X } from 'lucide-react';
 import Logo from './Logo';
 import { NAV_LINKS } from '../../data/siteContent';
 import { useAdmin } from '../../admin/AdminContext';
@@ -8,7 +8,7 @@ import AdminToggle from '../admin/AdminToggle';
 
 export default function NavBar() {
   const [open, setOpen] = useState(false);
-  const { user } = useAdmin();
+  const { user, adminMode } = useAdmin();
   const close = () => setOpen(false);
 
   return (
@@ -35,6 +35,11 @@ export default function NavBar() {
               {l.label}
             </Link>
           ))}
+          {adminMode && (
+            <Link to="/admin/dashboard" onClick={close} className="flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-amber px-3.5 text-sm font-bold hover:bg-amber/15">
+              <LayoutDashboard size={16} /> Dashboard
+            </Link>
+          )}
           <AdminToggle onToggled={close} />
           <Link to="/login" onClick={close} className="btn btn-outline min-h-11">
             {user ? 'Account' : 'Log in'}

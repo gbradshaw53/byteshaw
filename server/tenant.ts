@@ -1,13 +1,16 @@
 import type { Request } from 'express';
-import { isDowneHouseHostname } from '../src/content/schoolHost';
+import { readUser } from './auth';
+import { schoolForRequest } from './schools';
 
 /**
- * True for requests to a Downe House sub-domain (dhs-cs.<domain>, or the older
- * downehouse.<domain>), which sees everything the public site does plus pages
- * marked audience: 'downehouse'.
- * Reads the real host directly, unlike seo.ts's siteUrl() which SITE_URL can override.
+ * Which pages a request may see. Pages marked audience: <school id> show only on
+ * that school's sub-domain (e.g. dhs-cs.byteshaw.com), and to admins anywhere.
  */
-export function isDowneHouseHost(req: Request): boolean {
-  const host = String(req.headers['x-forwarded-host'] || req.get('host') || '').split(',')[0].trim();
-  return isDowneHouseHostname(host);
+export async function audienceFilter(req: Request): Promise<(audience?: string) => boolean> {
+  const school = await schoolForRequest(req);
+  let admin: boolean | null = null;
+  const isAdmin = async () => (admin ??= (await readUser(req))?.isAdmin ?? false);
+  // Admins see everything; work it out once so the filter itself stays synchronous.
+  if (await isAdmin()) return () => true;
+  return (audience) => !audience || audience === school?.id;
 }

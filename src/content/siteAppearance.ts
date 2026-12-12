@@ -16,8 +16,6 @@ export interface SiteAppearance {
   font?: string;
   /** A logo picture uploaded to ByteShaw (/uploads/...), shown instead of the </> square. */
   logoUrl?: string;
-  /** Downe House's logo (/uploads/...), shown top-left on dhs-cs.<domain> only. */
-  schoolLogoUrl?: string;
 }
 
 export const DEFAULT_APPEARANCE: Required<Pick<SiteAppearance, 'main' | 'accent' | 'highlight' | 'dark'>> = {
@@ -68,7 +66,7 @@ export function cleanAppearance(input: unknown): SiteAppearance {
   const out: SiteAppearance = {};
   for (const k of ['main', 'accent', 'highlight', 'dark'] as const) if (typeof a[k] === 'string' && COLOUR.test(a[k] as string)) out[k] = a[k] as string;
   if (typeof a.font === 'string' && SITE_FONTS.some((f) => f.key === a.font)) out.font = a.font;
-  for (const k of ['logoUrl', 'schoolLogoUrl'] as const) if (typeof a[k] === 'string' && UPLOAD_URL.test(a[k] as string)) out[k] = a[k] as string;
+  for (const k of ['logoUrl'] as const) if (typeof a[k] === 'string' && UPLOAD_URL.test(a[k] as string)) out[k] = a[k] as string;
   return out;
 }
 

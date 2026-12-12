@@ -13,6 +13,7 @@ function AdminBanner() {
     <div className="bg-amber text-[13px] font-semibold text-[#1a1400]" role="status">
       <div className="wrap flex flex-wrap items-center gap-x-4 py-1.5">
         <span className="flex-1">Admin mode is on — open a KS3, GCSE or A Level page to add pages and widgets. Edits go live when you press Save.</span>
+        <Link to="/admin/dashboard" className="font-extrabold underline">Dashboard</Link>
         <Link to="/admin/appearance" className="font-extrabold underline">Site appearance</Link>
       </div>
     </div>

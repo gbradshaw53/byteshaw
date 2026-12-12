@@ -15,6 +15,7 @@ import { FullWindowButton, frameClass, useFullWindow } from '../scratch/FullWind
 import { usePageBlocks } from '../pageBlocks';
 import { TextInput } from '../shared/fields';
 import { safeLocalStorageGet, safeLocalStorageSet } from './shims';
+import { schoolSections } from '../../theme/schoolStore';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type V7Component = ComponentType<any>;
@@ -90,7 +91,7 @@ function baseProps(block: CurriculumBlock, teacher: boolean, editing: boolean, u
     setIsFullscreen: setFull,
     isStandalone: false,
     allBlocks,
-    sections: [],
+    sections: schoolSections(),
     allPages: {},
     getBlockPathInfo: () => '',
     curriculumActions: undefined,

@@ -5,7 +5,7 @@ export const NAV_LINKS = [
   { href: '/learn/gcse', label: 'GCSE' },
   { href: '/learn/alevel', label: 'A Level' },
   { href: '/#exams', label: 'Exams' },
-  { href: '/#teachers', label: 'Teachers' },
+  { href: '/teachers', label: 'Teachers' },
 ];
 
 export const HERO_STATS = [

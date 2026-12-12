@@ -190,6 +190,8 @@ export interface CurriculumBlock extends V7WidgetFields {
   content: string;
   /** A locked widget can't be deleted until it's unlocked (enforced by the server too). */
   locked?: boolean;
+  /** A school id: the widget shows only on that school's sub-domain (and to admins). Unset = public. */
+  audience?: string;
   imageData?: ImageData;
   youtubeId?: string;
   calloutData?: CalloutData;
@@ -231,7 +233,7 @@ export function isValidCodeFileName(name: string): boolean {
 
 /** Every block field the server keeps; anything else sent is dropped. */
 export const BLOCK_FIELDS: (keyof CurriculumBlock)[] = [
-  'id', 'type', 'title', 'content', 'locked', 'imageData', 'youtubeId', 'calloutData', 'quizData', 'codeData',
+  'id', 'type', 'title', 'content', 'locked', 'audience', 'imageData', 'youtubeId', 'calloutData', 'quizData', 'codeData',
   'dictionaryData', 'webLinks', 'bubbleSortData', 'binaryConverterData', 'logicGateBuilderData', 'htmlAppData',
   'codeFiles', 'htmlImages', 'spotlight', 'activities', 'resources', 'cardContainerData', 'gcsePythonData', 'data',
   'cardDescription', 'linkTarget',
@@ -248,8 +250,8 @@ export interface PageSummary {
   section?: string;
   /** Not listed on the stage page or sidebar: reached from a lesson-card widget instead (e.g. one lesson of a series). */
   unlisted?: boolean;
-  /** Only served on dhs-cs.<domain>: hidden (404) on the public site. Set by admins in the page editor bar. */
-  audience?: 'downehouse';
+  /** A school id: the page shows only on that school's sub-domain (and to admins); hidden (404) elsewhere. Set by admins in the page editor bar. */
+  audience?: string;
   /** Picture and counts for the page's card on its stage (see pageCard.ts). */
   card?: PageCard;
   order: number;

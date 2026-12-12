@@ -2,6 +2,7 @@ import { ArrowDown, ArrowUp, Copy, Lock, LockOpen, Pencil, Trash2 } from 'lucide
 import type { CurriculumBlock } from '../../content/types';
 import { getWidget } from '../../widgets/registry';
 import { IconButton } from '../../widgets/shared/fields';
+import AudienceSelect from './AudienceSelect';
 
 interface Props {
   block: CurriculumBlock;
@@ -34,8 +35,10 @@ export default function BlockFrame(p: Props) {
           {Icon && <Icon size={16} className="text-teal" />}
           {def?.label ?? p.block.type}
           {p.block.locked && <span className="chip bg-amber-soft px-2 py-0.5 text-[11px]">Locked</span>}
+          {p.block.audience && <span className="chip bg-amber-soft px-2 py-0.5 text-[11px]">School only</span>}
         </span>
-        <div className="flex flex-wrap gap-1">
+        <div className="flex flex-wrap items-center gap-1">
+          <AudienceSelect compact value={p.block.audience} onChange={(audience) => p.onChange({ ...p.block, audience })} className="mr-1 rounded-lg border border-line bg-surface px-2 py-1 text-xs" />
           {Editor && (
             <IconButton label={p.editing ? 'Close settings' : 'Edit'} active={p.editing} onClick={p.onToggleEdit}>
               <Pencil size={15} />

@@ -8,6 +8,8 @@ import NotFoundPage from './pages/NotFoundPage';
 
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const AppearancePage = lazy(() => import('./pages/AppearancePage'));
+const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const TeachersPage = lazy(() => import('./pages/TeachersPage'));
 
 export default function App() {
   return (
@@ -29,6 +31,22 @@ export default function App() {
           element={
             <Suspense fallback={<div className="section wrap text-muted">Loading…</div>}>
               <AppearancePage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="teachers"
+          element={
+            <Suspense fallback={<div className="section wrap text-muted">Loading…</div>}>
+              <TeachersPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="admin/dashboard"
+          element={
+            <Suspense fallback={<div className="section wrap text-muted">Loading…</div>}>
+              <DashboardPage />
             </Suspense>
           }
         />

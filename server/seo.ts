@@ -9,7 +9,7 @@
  */
 import { Router, type Request } from 'express';
 import { getDb } from './firebaseAdmin';
-import { isDowneHouseHost } from './tenant';
+import { schoolForRequest } from './schools';
 import { STAGES } from '../src/data/stages';
 import { isStage, type StageKey } from '../src/content/types';
 import type { PageCard } from '../src/content/pageCard';
@@ -42,7 +42,7 @@ export function siteUrl(req: Request): string {
   return `${proto}://${host}`;
 }
 
-interface PageInfo { title: string; summary: string; section: string; card?: PageCard; updatedAt?: string; audience?: 'downehouse' }
+interface PageInfo { title: string; summary: string; section: string; card?: PageCard; updatedAt?: string; audience?: string }
 
 /** Page details are looked up once a minute at most per address. */
 const cache = new Map<string, { at: number; info: PageInfo | null }>();
@@ -55,7 +55,7 @@ async function pageInfo(stage: StageKey, slug: string): Promise<PageInfo | null>
   const snap = await db.collection('pages').where('stage', '==', stage).where('slug', '==', slug)
     .select('title', 'summary', 'section', 'card', 'updatedAt', 'audience').limit(1).get();
   const d = snap.docs[0]?.data();
-  const info = d ? { title: d.title, summary: d.summary || '', section: d.section || '', card: d.card, updatedAt: d.updatedAt, audience: d.audience === 'downehouse' ? 'downehouse' as const : undefined } : null;
+  const info = d ? { title: d.title, summary: d.summary || '', section: d.section || '', card: d.card, updatedAt: d.updatedAt, audience: typeof d.audience === 'string' && d.audience ? d.audience : undefined } : null;
   if (cache.size > 2000) cache.clear();
   cache.set(key, { at: Date.now(), info });
   return info;
@@ -73,7 +73,7 @@ function describePage(stage: StageKey, p: PageInfo): string {
   return `${p.title}: ${counts}Free ${STAGE_NAME[stage]} Computer Science${where} from ${SITE_NAME}.`;
 }
 
-async function rawMetaFor(path: string, base: string, downeHouse: boolean): Promise<Meta> {
+async function rawMetaFor(path: string, base: string, schoolId: string | null): Promise<Meta> {
   const home: Meta = {
     title: HOME_TITLE,
     description: HOME_DESCRIPTION,
@@ -82,6 +82,7 @@ async function rawMetaFor(path: string, base: string, downeHouse: boolean): Prom
   };
   if (path === '/' || path === '') return home;
   if (/^\/(admin|login)(\/|$)/.test(path)) return { ...home, title: `${SITE_NAME}`, noindex: true, jsonLd: [] };
+  if (/^\/teachers\/?$/.test(path)) return { ...home, title: `Schemes of work and lesson plans for teachers — ${SITE_NAME}`, description: 'Free Computer Science schemes of work, lesson plans and year and weekly planners for KS3, GCSE and A Level.' };
 
   const m = /^\/learn\/([^/]+)(?:\/([^/]+))?\/?$/.exec(path);
   const notFound: Meta = { ...home, title: `Page not found — ${SITE_NAME}`, noindex: true, notFound: true, jsonLd: [] };
@@ -110,7 +111,7 @@ async function rawMetaFor(path: string, base: string, downeHouse: boolean): Prom
 
   let page: PageInfo | null = null;
   try { page = await pageInfo(stage, decodeURIComponent(m[2])); } catch { /* storage not reachable: general tags */ }
-  if (!page || (page.audience === 'downehouse' && !downeHouse)) return notFound;
+  if (!page || (page.audience && page.audience !== schoolId)) return notFound;
   const description = describePage(stage, page);
   return {
     title: `${page.title} — ${stageName} Computer Science | ${SITE_NAME}`,
@@ -135,10 +136,10 @@ async function rawMetaFor(path: string, base: string, downeHouse: boolean): Prom
   };
 }
 
-/** The tags for an address (path without the query). downeHouse: the request is for dhs-cs.<domain> — not search-indexed. */
-export async function metaFor(path: string, base: string, downeHouse: boolean): Promise<Meta> {
-  const meta = await rawMetaFor(path, base, downeHouse);
-  return downeHouse ? { ...meta, noindex: true } : meta;
+/** The tags for an address (path without the query). schoolId: the request is for a school's sub-domain — not search-indexed. */
+export async function metaFor(path: string, base: string, schoolId: string | null): Promise<Meta> {
+  const meta = await rawMetaFor(path, base, schoolId);
+  return schoolId ? { ...meta, noindex: true } : meta;
 }
 
 const escapeAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -171,24 +172,24 @@ export function injectMeta(html: string, meta: Meta, base: string, path: string)
 
 export const seoRouter = Router();
 
-seoRouter.get('/robots.txt', (req, res) => {
-  if (isDowneHouseHost(req)) return res.type('text/plain').send('User-agent: *\nDisallow: /\n');
+seoRouter.get('/robots.txt', async (req, res) => {
+  if (await schoolForRequest(req)) return res.type('text/plain').send('User-agent: *\nDisallow: /\n');
   res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /login\nDisallow: /api/\n\nSitemap: ${siteUrl(req)}/sitemap.xml\n`);
 });
 
 let sitemap: { at: number; base: string; xml: string } | null = null;
 seoRouter.get('/sitemap.xml', async (req, res, next) => {
   try {
-    if (isDowneHouseHost(req)) return res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>\n');
+    if (await schoolForRequest(req)) return res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>\n');
     const base = siteUrl(req);
     if (!sitemap || sitemap.base !== base || Date.now() - sitemap.at > 10 * 60_000) {
-      const urls: { loc: string; lastmod?: string }[] = [{ loc: `${base}/` }, ...STAGES.map((s) => ({ loc: `${base}/learn/${s.id}` }))];
+      const urls: { loc: string; lastmod?: string }[] = [{ loc: `${base}/` }, { loc: `${base}/teachers` }, ...STAGES.map((s) => ({ loc: `${base}/learn/${s.id}` }))];
       const db = getDb();
       if (db) {
         const snap = await db.collection('pages').select('stage', 'slug', 'updatedAt', 'audience').get();
         for (const d of snap.docs) {
           const { stage, slug, updatedAt, audience } = d.data();
-          if (isStage(stage) && slug && audience !== 'downehouse') urls.push({ loc: `${base}/learn/${stage}/${encodeURIComponent(slug)}`, lastmod: typeof updatedAt === 'string' ? updatedAt.slice(0, 10) : undefined });
+          if (isStage(stage) && slug && !audience) urls.push({ loc: `${base}/learn/${stage}/${encodeURIComponent(slug)}`, lastmod: typeof updatedAt === 'string' ? updatedAt.slice(0, 10) : undefined });
         }
       }
       const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls

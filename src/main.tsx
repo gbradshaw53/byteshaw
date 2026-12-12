@@ -15,9 +15,12 @@ import '@fontsource/ibm-plex-mono/latin-500.css';
 import '@fontsource/ibm-plex-mono/latin-600.css';
 import './index.css';
 import { initAppearance } from './theme/siteAppearanceStore';
+import { initSchool } from './theme/schoolStore';
 
 // The site's colours, font and logo chosen by admins (Site appearance).
 initAppearance();
+// The school for this sub-domain (its logo, colours, calendar…), if any.
+initSchool();
 
 // A new version was deployed while this page was open: the code a widget loads on demand has gone.
 // Reload once to get the new version (at most once a minute, so a real fault can't loop).
