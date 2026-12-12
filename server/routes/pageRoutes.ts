@@ -149,6 +149,25 @@ pageRouter.patch('/pages/:id', requireAdmin, wrap(async (req, res) => {
   res.json(toSummary(ref.id, { ...current.data(), section, updatedAt }));
 }));
 
+// Rename a section heading on a stage: every page under it gets the new heading. Body { from, to }.
+pageRouter.put('/stages/:stage/sections/rename', requireAdmin, wrap(async (req, res) => {
+  const col = collectionOr503(res);
+  if (!col) return;
+  const { stage } = req.params;
+  if (!isStage(stage)) return res.status(400).json({ error: 'Unknown stage.' });
+  const from = cleanSection(req.body?.from);
+  const to = cleanSection(req.body?.to);
+  if (!from) return res.status(400).json({ error: 'Choose a section to rename.' });
+  const snap = await col.where('stage', '==', stage).where('section', '==', from).get();
+  if (snap.empty) return res.status(404).json({ error: 'No pages are in that section.' });
+  const updatedAt = new Date().toISOString();
+  const batch = getDb()!.batch();
+  snap.docs.forEach((d) => batch.update(d.ref, { section: to, updatedAt, updatedBy: req.user!.email }));
+  await batch.commit();
+  clearWidgetIndex();
+  res.json({ ok: true, pages: snap.size });
+}));
+
 // Delete a page (refused while it has locked widgets).
 pageRouter.delete('/pages/:id', requireAdmin, wrap(async (req, res) => {
   const col = collectionOr503(res);

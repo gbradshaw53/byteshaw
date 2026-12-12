@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowDown, ArrowUp, ChevronDown, FolderInput, Plus, Search, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronDown, FolderInput, FolderPlus, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { groupBySection, type Page, type PageSummary, type StageKey } from '../../content/types';
 import { apiFetch } from '../../lib/api';
 import { IconButton, inputClass } from '../../widgets/shared/fields';
@@ -45,6 +45,13 @@ export default function StagePageManager({ stage, pages, onChanged }: Props) {
     if (!title.trim()) return;
     run(async () => {
       const page = await apiFetch<Page>('/api/pages', { method: 'POST', body: { stage, title: title.trim(), section: section.trim() } });
+      // New pages go to the end of the stage: put this one after the last page of its section instead.
+      const last = [...pages].reverse().find((x) => (x.section || '') === section.trim());
+      if (last && last.id !== pages[pages.length - 1]?.id) {
+        const ids = pages.map((x) => x.id);
+        ids.splice(ids.indexOf(last.id) + 1, 0, page.id);
+        await apiFetch(`/api/stages/${stage}/order`, { method: 'PUT', body: { ids } });
+      }
       setTitle('');
       navigate(`/learn/${stage}/${page.slug}`);
     });
@@ -60,13 +67,37 @@ export default function StagePageManager({ stage, pages, onChanged }: Props) {
       onChanged();
     });
 
+  /** Puts a page under another heading and moves it to the end of that section (or the end of the stage for a new one), so sections stay together. */
   const changeSection = (p: PageSummary) => {
-    const next = window.prompt(`Section heading for “${p.title}” (leave empty for none):`, p.section || '');
-    if (next === null) return;
+    const list = sections.length ? `\n\nSections: ${sections.join(' · ')}` : '';
+    const raw = window.prompt(`Section for “${p.title}” — type an existing one or a new name (leave empty for none):${list}`, p.section || '');
+    if (raw === null) return;
+    const next = raw.trim();
+    if (next === (p.section || '')) return;
     run(async () => {
-      await apiFetch(`/api/pages/${p.id}`, { method: 'PATCH', body: { section: next.trim() } });
+      await apiFetch(`/api/pages/${p.id}`, { method: 'PATCH', body: { section: next } });
+      const ids = pages.map((x) => x.id).filter((id) => id !== p.id);
+      const lastInSection = [...pages].reverse().find((x) => x.id !== p.id && (x.section || '') === next);
+      ids.splice(lastInSection ? ids.indexOf(lastInSection.id) + 1 : ids.length, 0, p.id);
+      await apiFetch(`/api/stages/${stage}/order`, { method: 'PUT', body: { ids } });
       onChanged();
     });
+  };
+
+  const renameSection = (from: string) => {
+    const raw = window.prompt(`New name for the section “${from}”:`, from);
+    if (raw === null || !raw.trim() || raw.trim() === from) return;
+    run(async () => {
+      await apiFetch(`/api/stages/${stage}/sections/rename`, { method: 'PUT', body: { from, to: raw.trim() } });
+      onChanged();
+    });
+  };
+
+  /** A section exists once it has a page: name it, then give its first page a title. */
+  const newSection = () => {
+    const raw = window.prompt('Name of the new section, e.g. "Year 8: Networks":');
+    if (raw === null || !raw.trim()) return;
+    addHere(raw.trim());
   };
 
   const remove = (p: PageSummary) => {
@@ -96,6 +127,9 @@ export default function StagePageManager({ stage, pages, onChanged }: Props) {
     <div className="mb-6 rounded-2xl border-2 border-amber bg-card p-4">
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <h2 className="m-0 flex-1 text-lg">Admin: manage pages</h2>
+        <button type="button" className="btn btn-outline min-h-9" disabled={busy} onClick={newSection}>
+          <FolderPlus size={16} /> New section
+        </button>
         <label className="relative">
           <Search size={15} className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-muted" aria-hidden="true" />
           <input className={`${inputClass} min-h-9 w-[220px] py-1.5 pl-8`} placeholder="Find a page…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Find a page" />
@@ -110,6 +144,9 @@ export default function StagePageManager({ stage, pages, onChanged }: Props) {
           <Plus size={16} /> Add page
         </button>
       </form>
+      {section.trim() && !sections.includes(section.trim()) && (
+        <p className="-mt-2 mb-4 text-sm text-muted">“{section.trim()}” is a new section: it appears once you add its first page.</p>
+      )}
 
       <div className="grid gap-2">
         {groups.map((g) => {
@@ -130,6 +167,7 @@ export default function StagePageManager({ stage, pages, onChanged }: Props) {
                     {lessons.length > 0 && ` + ${lessons.length} lesson page${lessons.length === 1 ? '' : 's'}`}
                   </span>
                 </button>
+                {g.section && <IconButton label={`Rename the section ${g.section}`} disabled={busy} onClick={() => renameSection(g.section)}><Pencil size={15} /></IconButton>}
                 <IconButton label={`Add a page to ${g.section || 'no section'}`} disabled={busy} onClick={() => addHere(g.section)}><Plus size={15} /></IconButton>
               </div>
               {expanded && (
