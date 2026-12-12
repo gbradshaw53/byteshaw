@@ -7,6 +7,7 @@ import dotenv from 'dotenv';
 import { securityHeaders } from './server/securityHeaders';
 import { healthRouter } from './server/routes/healthRoutes';
 import { pageRouter } from './server/routes/pageRoutes';
+import { sectionRouter } from './server/routes/sectionRoutes';
 import { uploadRouter, uploadServeRouter } from './server/routes/uploadRoutes';
 import { thumbRouter } from './server/routes/thumbRoutes';
 import { siteRouter } from './server/routes/siteRoutes';
@@ -43,6 +44,7 @@ async function startServer() {
 
   app.use('/api', healthRouter);
   app.use('/api', pageRouter);
+  app.use('/api', sectionRouter);
   app.use('/api', moveWidgetRouter);
   app.use('/api', uploadRouter);
   app.use('/api', siteRouter);

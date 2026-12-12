@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowDown, ArrowUp, ChevronDown, FolderInput, FolderPlus, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { groupBySection, type Page, type PageSummary, type StageKey } from '../../content/types';
@@ -27,7 +27,18 @@ export default function StagePageManager({ stage, pages, onChanged }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const titleRef = useRef<HTMLInputElement>(null);
-  const sections = [...new Set(pages.map((p) => p.section).filter(Boolean))] as string[];
+  // Sections with no pages yet are saved on the server (server/routes/sectionRoutes.ts).
+  const [saved, setSaved] = useState<string[]>([]);
+  const loadSaved = useCallback(
+    () => apiFetch<{ sections: string[] }>(`/api/stages/${stage}/sections`).then((r) => setSaved(r.sections)).catch(() => undefined),
+    [stage],
+  );
+  useEffect(() => {
+    loadSaved();
+  }, [loadSaved]);
+  const pageSections = [...new Set(pages.map((p) => p.section).filter(Boolean))] as string[];
+  const emptySections = saved.filter((s) => !pageSections.includes(s));
+  const sections = [...pageSections, ...emptySections];
 
   const run = async (fn: () => Promise<unknown>) => {
     setBusy(true);
@@ -95,15 +106,30 @@ export default function StagePageManager({ stage, pages, onChanged }: Props) {
     if (raw === null || !raw.trim() || raw.trim() === from) return;
     run(async () => {
       await apiFetch(`/api/stages/${stage}/sections/rename`, { method: 'PUT', body: { from, to: raw.trim() } });
+      await loadSaved();
       onChanged();
     });
   };
 
-  /** A section exists once it has a page: name it, then give its first page a title. */
+  /** Saves a new (empty) section: it shows here and in "Change section" straight away; visitors see it once it has pages. */
   const newSection = async () => {
-    const raw = await appPrompt('Name of the new section. It appears once you add its first page.', '', { title: 'New section', placeholder: 'e.g. Year 8: Networks', confirmLabel: 'Next: add a page' });
-    if (raw === null || !raw.trim()) return;
-    addHere(raw.trim());
+    const raw = await appPrompt('Name of the new section. Visitors see it once it has a page; you can add pages or move pages into it now.', '', { title: 'New section', placeholder: 'e.g. Year 8: Networks', confirmLabel: 'Add section' });
+    const name = raw?.trim();
+    if (!name) return;
+    if (sections.includes(name)) return setOpen((o) => new Set(o).add(name));
+    run(async () => {
+      const r = await apiFetch<{ sections: string[] }>(`/api/stages/${stage}/sections`, { method: 'POST', body: { name } });
+      setSaved(r.sections);
+      setOpen((o) => new Set(o).add(name));
+    });
+  };
+
+  const removeEmptySection = async (name: string) => {
+    if (!(await appConfirm(`Remove the empty section “${name}”?`, { title: 'Remove section', confirmLabel: 'Remove' }))) return;
+    run(async () => {
+      const r = await apiFetch<{ sections: string[] }>(`/api/stages/${stage}/sections?name=${encodeURIComponent(name)}`, { method: 'DELETE' });
+      setSaved(r.sections);
+    });
   };
 
   const remove = async (p: PageSummary) => {
@@ -127,7 +153,7 @@ export default function StagePageManager({ stage, pages, onChanged }: Props) {
   };
 
   const q = query.trim().toLowerCase();
-  const groups = groupBySection(pages);
+  const groups = [...groupBySection(pages), ...emptySections.map((s) => ({ section: s, pages: [] as PageSummary[] }))];
 
   return (
     <div className="mb-6 rounded-2xl border-2 border-amber bg-card p-4">
@@ -151,7 +177,7 @@ export default function StagePageManager({ stage, pages, onChanged }: Props) {
         </button>
       </form>
       {section.trim() && !sections.includes(section.trim()) && (
-        <p className="-mt-2 mb-4 text-sm text-muted">“{section.trim()}” is a new section: it appears once you add its first page.</p>
+        <p className="-mt-2 mb-4 text-sm text-muted">“{section.trim()}” is a new section: adding this page creates it.</p>
       )}
 
       <div className="grid gap-2">
@@ -161,6 +187,7 @@ export default function StagePageManager({ stage, pages, onChanged }: Props) {
           const lessonsShown = showLessons.has(key) || !!q;
           const rows = g.pages.filter((p) => (lessonsShown || !p.unlisted) && (!q || p.title.toLowerCase().includes(q)));
           if (q && !rows.length) return null;
+          const empty = !g.pages.length;
           const expanded = open.has(key) || !!q;
           return (
             <section key={key} className="rounded-xl border border-line">
@@ -174,10 +201,12 @@ export default function StagePageManager({ stage, pages, onChanged }: Props) {
                   </span>
                 </button>
                 {g.section && <IconButton label={`Rename the section ${g.section}`} disabled={busy} onClick={() => renameSection(g.section)}><Pencil size={15} /></IconButton>}
+                {empty && <IconButton label={`Remove the empty section ${g.section}`} disabled={busy} onClick={() => removeEmptySection(g.section)}><Trash2 size={15} /></IconButton>}
                 <IconButton label={`Add a page to ${g.section || 'no section'}`} disabled={busy} onClick={() => addHere(g.section)}><Plus size={15} /></IconButton>
               </div>
               {expanded && (
                 <div className="border-t border-line px-2 py-2">
+                  {empty && <p className="m-0 px-2.5 py-1 text-sm text-muted">No pages yet. Use + to add one, or the folder button on any page to move it here.</p>}
                   <ol className="m-0 grid list-none gap-1 p-0">
                     {rows.map((p, i) => (
                       <li key={p.id} className={`flex items-center gap-2 rounded-lg px-2.5 py-1 ${p.unlisted ? 'bg-surface/60' : 'bg-surface'}`}>
