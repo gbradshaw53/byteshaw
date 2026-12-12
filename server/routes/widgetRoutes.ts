@@ -17,7 +17,11 @@ export interface WidgetWhere {
   page: { title: string; stage: string; section: string; order: number };
   /** School id when the widget or its page shows only on that school's sub-domain. */
   audience?: string;
+  /** A lesson-card deck's lessons (card_container), for the Teachers page. */
+  lessons?: Lesson[];
 }
+
+export interface Lesson { id: string; title: string; summary?: string; href: string; picture?: string; unit?: string }
 
 const MAX_AGE_MS = 10 * 60 * 1000;
 let index: Map<string, WidgetWhere> | null = null;
@@ -27,6 +31,19 @@ let building: Promise<Map<string, WidgetWhere>> | null = null;
 /** Call after a page is saved or deleted so the next lookup rebuilds. */
 export function clearWidgetIndex() {
   index = null;
+}
+
+/** The lessons in a lesson-card deck, with their unit's name. */
+function deckLessons(b: CurriculumBlock): Lesson[] {
+  const d = b.cardContainerData;
+  if (!d?.cards?.length) return [];
+  const units = new Map((d.units ?? []).map((u) => [u.id, u.name]));
+  return d.cards.filter((c) => c?.href && c.title).map((c) => ({
+    id: c.id, title: c.title, href: c.href,
+    ...(c.summary ? { summary: c.summary } : {}),
+    ...(c.picture ? { picture: c.picture } : {}),
+    ...(c.unitId && units.get(c.unitId) ? { unit: units.get(c.unitId) } : {}),
+  }));
 }
 
 async function buildIndex(): Promise<Map<string, WidgetWhere>> {
@@ -42,7 +59,8 @@ async function buildIndex(): Promise<Map<string, WidgetWhere>> {
       // A "widget_link" tile only points at the real widget: never list it as its home.
       if (!b?.id || b.type === 'widget_link') continue;
       const audience = pageAudience || b.audience || undefined;
-      if (!map.has(b.id)) map.set(b.id, { href, title: b.title || '', type: b.type, page, ...(audience ? { audience } : {}) });
+      const lessons = b.type === 'card_container' ? deckLessons(b) : undefined;
+      if (!map.has(b.id)) map.set(b.id, { href, title: b.title || '', type: b.type, page, ...(audience ? { audience } : {}), ...(lessons?.length ? { lessons } : {}) });
     }
   }
   return map;
@@ -84,6 +102,20 @@ widgetRouter.get('/widgets/by-type', async (req: Request, res: Response) => {
     const types = new Set(String(req.query.types || '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 20));
     const canSee = await audienceFilter(req);
     const out = [...(await getIndex()).entries()].filter(([, w]) => types.has(w.type) && canSee(w.audience)).map(([id, w]) => ({ id, ...w }));
+    res.set('Cache-Control', 'private, max-age=120').json(out);
+  } catch (err) {
+    console.error('[widgets]', err);
+    res.status(500).json({ error: 'Something went wrong on the server.' });
+  }
+});
+
+// GET /api/widgets/lessons → every lesson (from lesson-card decks) the visitor can see, with its deck and page (Teachers page).
+widgetRouter.get('/widgets/lessons', async (req: Request, res: Response) => {
+  try {
+    const canSee = await audienceFilter(req);
+    const out = [...(await getIndex()).entries()]
+      .filter(([, w]) => w.lessons && canSee(w.audience))
+      .flatMap(([deckId, w]) => w.lessons!.map((l) => ({ ...l, deck: { id: deckId, title: w.title, href: w.href }, page: w.page, ...(w.audience ? { audience: w.audience } : {}) })));
     res.set('Cache-Control', 'private, max-age=120').json(out);
   } catch (err) {
     console.error('[widgets]', err);

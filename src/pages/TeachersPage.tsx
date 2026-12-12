@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { BookMarked, CalendarDays, CalendarRange, ChevronRight, NotebookPen, Presentation, Search, type LucideIcon } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { BookOpen, BookMarked, CalendarDays, CalendarRange, ChevronRight, NotebookPen, Presentation, Search, type LucideIcon } from 'lucide-react';
 import { STAGES } from '../data/stages';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { useSchool } from '../theme/schoolStore';
+import LessonsList, { useLessons } from '../components/teachers/LessonsList';
 
 /** The teacher planning widgets this page lists (V7's Scheme of Work, lesson plans and planners). */
 const KINDS: { type: string; label: string; plural: string; Icon: LucideIcon; tone: string }[] = [
@@ -34,6 +35,9 @@ export default function TeachersPage() {
   const [error, setError] = useState('');
   const [kind, setKind] = useState<string>('all');
   const [query, setQuery] = useState('');
+  const [params, setParams] = useSearchParams();
+  const view = params.get('view') === 'lessons' ? 'lessons' : 'planning';
+  const { lessons, error: lessonsError } = useLessons();
 
   useEffect(() => {
     fetch(`/api/widgets/by-type?types=${KINDS.map((k) => k.type).join(',')}`)
@@ -60,22 +64,35 @@ export default function TeachersPage() {
       <div className="wrap">
         <h1 className="mt-0 mb-1 flex items-center gap-2 text-[clamp(28px,4vw,40px)]"><Presentation className="text-teal" /> For teachers</h1>
         <p className="mt-0 mb-5 max-w-[760px] text-muted">
-          Schemes of work, lesson plans and planners for every stage{school ? `, including ${school.name}’s own` : ''}. Each opens on its page; changes you make stay in your browser.
+          Schemes of work, lesson plans, planners and lessons for every stage{school ? `, including ${school.name}’s own` : ''}. Each opens on its page; changes you make stay in your browser.
         </p>
 
+        <div className="mb-5 inline-flex rounded-2xl border border-line bg-surface p-1" role="tablist" aria-label="For teachers">
+          {([['planning', 'Planning', Presentation, (items?.length ?? 0)], ['lessons', 'Lessons', BookOpen, (lessons?.length ?? 0)]] as const).map(([id, label, Icon, n]) => (
+            <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setParams(id === 'lessons' ? { view: 'lessons' } : {}, { replace: true })} className={`flex items-center gap-2 rounded-xl px-4 py-2 text-[15px] font-extrabold ${view === id ? 'bg-card text-teal shadow-sm' : 'text-muted hover:text-ink'}`}>
+              <Icon size={17} /> {label} <span className="rounded-full bg-surface2 px-2 text-xs">{n}</span>
+            </button>
+          ))}
+        </div>
+
         <div className="mb-6 flex flex-wrap items-center gap-2">
+          {view === 'planning' && <>
           <button type="button" onClick={() => setKind('all')} className={`rounded-full px-3.5 py-2 text-sm font-bold ${kind === 'all' ? 'bg-teal text-white' : 'bg-surface hover:bg-surface2'}`}>All ({items?.length ?? 0})</button>
           {KINDS.map((k) => (
             <button key={k.type} type="button" onClick={() => setKind(k.type)} className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-bold ${kind === k.type ? 'bg-teal text-white' : 'bg-surface hover:bg-surface2'}`}>
               <k.Icon size={15} /> {k.plural} ({count(k.type)})
             </button>
           ))}
+          </>}
           <label className="ml-auto flex min-w-[220px] items-center gap-2 rounded-full border border-line bg-card px-3.5 py-2">
             <Search size={16} className="text-muted" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search plans" aria-label="Search plans" className="w-full bg-transparent outline-none" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={view === 'lessons' ? 'Search lessons' : 'Search plans'} aria-label="Search" className="w-full bg-transparent outline-none" />
           </label>
         </div>
 
+        {view === 'lessons' ? (
+          lessonsError ? <p className="font-semibold text-coral" role="alert">{lessonsError}</p> : !lessons ? <p className="text-muted">Loading…</p> : <LessonsList lessons={lessons} query={query} />
+        ) : <>
         {error && <p className="font-semibold text-coral" role="alert">{error}</p>}
         {!items && !error && <p className="text-muted">Loading…</p>}
         {items && groups.length === 0 && <p className="text-muted">Nothing matches.</p>}
@@ -108,6 +125,7 @@ export default function TeachersPage() {
             ))}
           </div>
         ))}
+        </>}
       </div>
     </section>
   );
