@@ -16,6 +16,8 @@ import { awardXpOnce } from '../../../utils/studentXpOnce';
 import { isStaffRole } from '../../../utils/userRoles';
 import { saveAssessmentScore, fetchRecordedScore } from '../../../utils/assessmentScoreTracking';
 import { aiAuthHeaders } from '../../../utils/aiAuthHeaders';
+import ResultsExport from '../../../../../shared/results/ResultsExport';
+import { pastExamsReport } from './past-exams/pastExamsReport';
 
 function shuffled<T>(arr: T[]): T[] {
   const copy = [...arr];
@@ -489,6 +491,7 @@ export function PastExamsWidget({
           ))
         )}
       </div>
+      {questions.length > 0 && <ResultsExport getReport={() => pastExamsReport(data.title || block.title || 'Past exam questions', examBoard, questions, { mcqAnswers, textAnswers, drawingImages, aiGrades, tickedMarks }, studentEarnedScore, totalPossibleMarks)} />}
     </div>
   );
 }

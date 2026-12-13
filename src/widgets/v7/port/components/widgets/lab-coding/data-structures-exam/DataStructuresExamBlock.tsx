@@ -11,6 +11,7 @@ import { DS_EXAM_QUESTIONS } from './dataStructuresQuestions';
 import { DsExamQuestion } from './types';
 import { DsDiagram } from './DsDiagram';
 import { aiAuthHeaders } from '../../../../utils/aiAuthHeaders';
+import ResultsExport from '../../../../../../shared/results/ResultsExport';
 
 interface DataStructuresExamBlockProps {
   blockId?: string;
@@ -302,6 +303,28 @@ export const DataStructuresExamBlock: React.FC<DataStructuresExamBlockProps> = (
           );
         })}
       </div>
+      {/* ByteShaw: the questions answered, with model answers and any feedback, to paste into OneNote or attach in Teams. */}
+      {Object.values(answers).some((a) => a.trim()) && (
+        <div className="mt-4">
+          <ResultsExport dark getReport={() => ({
+            title: 'Data structures exam practice',
+            activity: 'Data structures practice',
+            note: 'Compare each answer with its model answer.',
+            sections: [{
+              heading: 'My answers',
+              items: DS_EXAM_QUESTIONS.filter((q) => (answers[q.id] || '').trim()).map((q) => ({
+                question: `${q.question} [${q.marks} marks · ${q.topic}]`,
+                answer: answers[q.id],
+                correct: null,
+                marks: grades[q.id] && !grades[q.id].loading && grades[q.id].feedback ? `${grades[q.id].score} / 5` : 'Not marked',
+                expected: q.modelAnswer,
+                expectedLabel: 'Model answer',
+                feedback: grades[q.id] && !grades[q.id].loading ? grades[q.id].feedback : '',
+              })),
+            }],
+          })} />
+        </div>
+      )}
     </div>
   );
 };

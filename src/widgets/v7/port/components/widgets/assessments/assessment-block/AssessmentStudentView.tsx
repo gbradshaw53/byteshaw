@@ -9,6 +9,8 @@ import { CurriculumBlock } from '../../../../types';
 import { AssessmentState } from './useAssessmentState';
 import { AssessmentStudentHeader } from './AssessmentStudentHeader';
 import { AssessmentStudentScoreboard } from './AssessmentStudentScoreboard';
+import ResultsExport from '../../../../../../shared/results/ResultsExport';
+import { assessmentResultsReport } from './assessmentResultsReport';
 import { AssessmentStudentMcqTab } from './AssessmentStudentMcqTab';
 import { AssessmentStudentTextTab } from './AssessmentStudentTextTab';
 import { AssessmentStudentYoutubeTab } from './AssessmentStudentYoutubeTab';
@@ -69,6 +71,11 @@ export function AssessmentStudentView({ block, onStudentScoreChange, themeMode =
         {assessmentActiveTab === 'match' && (
           <AssessmentStudentMatchTab block={block} onStudentScoreChange={onStudentScoreChange} state={state} />
         )}
+      </div>
+
+      {/* ByteShaw: results and feedback to paste into OneNote or attach in Teams (outside the locked area). */}
+      <div className="px-6 pb-6">
+        <ResultsExport getReport={() => assessmentResultsReport(block, state)} dark={themeMode === 'dark'} />
       </div>
     </div>
   );

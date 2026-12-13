@@ -3,6 +3,8 @@ import { ListChecks, RotateCcw } from 'lucide-react';
 import type { QuizData, QuizQuestion } from '../../content/types';
 import { ItemList, TextArea, TextInput, inputClass, newId } from '../shared/fields';
 import type { WidgetDefinition, WidgetEditorProps, WidgetViewProps } from '../types';
+import ResultsExport from '../shared/results/ResultsExport';
+import type { ResultsReport } from '../shared/results/resultsReport';
 
 function blankQuestion(): QuizQuestion {
   return { id: newId(), question: 'New question?', options: ['Answer A', 'Answer B', 'Answer C'], correctAnswer: 0, explanation: '' };
@@ -72,6 +74,27 @@ function View({ block }: WidgetViewProps) {
         <button type="button" className="btn btn-outline mt-3 min-h-10 py-2 text-sm" onClick={() => setPicked({})}>
           <RotateCcw size={16} /> Try again
         </button>
+      )}
+      {total > 0 && Object.keys(picked).length > 0 && (
+        <div className="mt-3">
+          <ResultsExport getReport={(): ResultsReport => ({
+            title: quiz.title || block.title || 'Quick check',
+            activity: 'Quick-check quiz',
+            score: { got: score, of: total },
+            sections: [{
+              heading: 'Questions',
+              summary: `${score} / ${total} correct`,
+              items: quiz.questions.map((q) => ({
+                question: q.question,
+                answer: picked[q.id] !== undefined ? q.options[picked[q.id]] : '',
+                correct: picked[q.id] === q.correctAnswer,
+                expected: q.options[q.correctAnswer],
+                expectedLabel: 'Correct answer',
+                feedback: q.explanation,
+              })),
+            }],
+          })} />
+        </div>
       )}
     </div>
   );
