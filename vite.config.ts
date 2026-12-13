@@ -14,7 +14,9 @@ export default defineConfig(() => {
     server: {
       // Set DISABLE_HMR=true to stop file watching (e.g. while an agent edits).
       hmr: process.env.DISABLE_HMR !== 'true',
-      watch: process.env.DISABLE_HMR === 'true' ? null : {},
+      // Uploaded server apps (and the runner's unpacked copies) are data, not site code: a change there
+      // (e.g. an app's .html page) must not reload the page an admin is editing.
+      watch: process.env.DISABLE_HMR === 'true' ? null : { ignored: ['**/.server-apps/**', '**/apps-runner/**', '**/.v7-export/**', '**/local-data/**'] },
     },
     optimizeDeps: {
       entries: ['index.html'],
