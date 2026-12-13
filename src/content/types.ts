@@ -248,6 +248,8 @@ export interface PageSummary {
   summary: string;
   /** Heading the page is listed under on its stage, e.g. "Year 7: Digital Citizens" (V7's year group). */
   section?: string;
+  /** Heading within the section, e.g. "Unit 1: E-safety" (only used when the page has a section). */
+  subsection?: string;
   /** Not listed on the stage page or sidebar: reached from a lesson-card widget instead (e.g. one lesson of a series). */
   unlisted?: boolean;
   /** A school id: the page shows only on that school's sub-domain (and to admins); hidden (404) elsewhere. Set by admins in the page editor bar. */
@@ -256,6 +258,18 @@ export interface PageSummary {
   card?: PageCard;
   order: number;
   updatedAt?: string;
+}
+
+/** A section's pages under their sub-section headings (pages with none are a group with subsection ''), keeping page order. */
+export function groupBySubsection<T extends { subsection?: string }>(pages: T[]): { subsection: string; pages: T[] }[] {
+  const groups: { subsection: string; pages: T[] }[] = [];
+  for (const p of pages) {
+    const subsection = p.subsection || '';
+    const last = groups[groups.length - 1];
+    if (last && last.subsection === subsection) last.pages.push(p);
+    else groups.push({ subsection, pages: [p] });
+  }
+  return groups;
 }
 
 /** Pages listed under their section headings, keeping page order. */

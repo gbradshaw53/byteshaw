@@ -259,10 +259,17 @@ function closeMedalModal() {
 }
 
 function resetProgress() {
-    if (!confirm('Reset all saved challenge progress? This cannot be undone.')) return;
-    progress = { completed: [], medals: [] };
-    saveProgress();
-    updateProgressUI();
+    // ByteShaw: ask in the site's own dialog (from the page this frame is on) when there is one.
+    var message = 'Reset all saved challenge progress? This cannot be undone.';
+    var site = null;
+    try { site = window.parent && window.parent !== window ? window.parent.byteshawDialogs : null; } catch (e) { site = null; }
+    var asked = site ? site.appConfirm(message, { title: 'Reset progress', confirmLabel: 'Reset' }) : Promise.resolve(confirm(message));
+    asked.then(function (ok) {
+        if (!ok) return;
+        progress = { completed: [], medals: [] };
+        saveProgress();
+        updateProgressUI();
+    });
 }
 
 loadProgress();

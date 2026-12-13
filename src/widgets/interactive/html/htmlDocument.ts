@@ -5,6 +5,7 @@
  * references to uploaded pictures become their data: URLs.
  */
 import type { CurriculumBlock, HtmlAsset } from '../../../content/types';
+import { frameAlertScript } from './frameAlertScript';
 
 export const INDEX_FILE = 'index.html';
 
@@ -157,7 +158,7 @@ export function buildHtmlDocument(files: Record<string, string>, extraScript = '
     const base = `<base href="${origin()}/uploads/${assets.folder}/">`;
     html = addToHead(html.replace(/<base\b[^>]*>/gi, ''), `${base}\n${HASH_LINK_SCRIPT}`);
   }
-  html = addToHead(html, corsImagesScript() + SIZE_SCRIPT);
+  html = addToHead(html, corsImagesScript() + SIZE_SCRIPT + frameAlertScript());
 
   if (!extraScript) return html;
   return /<\/body>/i.test(html) ? html.replace(/<\/body>(?![\s\S]*<\/body>)/i, `${extraScript}\n</body>`) : `${html}\n${extraScript}`;

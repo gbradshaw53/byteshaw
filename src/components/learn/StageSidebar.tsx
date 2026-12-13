@@ -95,8 +95,11 @@ export default function StageSidebar({
                 id={listId}
                 className={`m-0 grid list-none gap-0.5 p-0 ${group.section ? "mb-1 ml-3 border-l border-line pl-1" : ""}`}
               >
-                {group.pages.map((p) => (
+                {group.pages.map((p, i) => (
                   <li key={p.id}>
+                    {p.subsection && p.subsection !== group.pages[i - 1]?.subsection && (
+                      <span className="mt-1.5 block px-3 pb-0.5 text-[11.5px] font-extrabold tracking-wide text-muted uppercase">{p.subsection}</span>
+                    )}
                     <NavLink
                       to={`/learn/${stage}/${p.slug}`}
                       onClick={guard}

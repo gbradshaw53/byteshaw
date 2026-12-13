@@ -171,3 +171,11 @@ export function appChoose(message: string, current: string, opts: ChooseOptions)
 export function appError(message: string): Promise<void> {
   return appAlert(message, { tone: 'error', title: 'Something went wrong' });
 }
+
+// Same-site frames (e.g. V7's turtle page in /public) use these through window.parent.byteshawDialogs.
+declare global {
+  interface Window {
+    byteshawDialogs?: { appAlert: typeof appAlert; appConfirm: typeof appConfirm; appPrompt: typeof appPrompt };
+  }
+}
+if (typeof window !== 'undefined') window.byteshawDialogs = { appAlert, appConfirm, appPrompt };

@@ -8,6 +8,7 @@ import { uploadsProblem } from '../fileStorage';
 import { clearWidgetIndex } from './widgetRoutes';
 import { cleanAudience, cleanBlocks, cleanSection, cleanSummary, cleanTitle, slugify, ValidationError } from '../pageValidation';
 import { audienceFilter } from '../tenant';
+import { headingAudience } from './sectionRoutes';
 import { loadBlocks, PageTooBigError, pruneParts, storeBlocks, type StoredBlock } from '../pageBlocks';
 import { isStage, type CurriculumBlock, type Page, type PageSummary } from '../../src/content/types';
 
@@ -33,7 +34,7 @@ function pages() {
 }
 
 function toSummary(id: string, d: DocumentData): PageSummary {
-  return { id, stage: d.stage, slug: d.slug, title: d.title, summary: d.summary || '', section: d.section || '', ...(d.unlisted === true ? { unlisted: true } : {}), ...(typeof d.audience === 'string' && d.audience ? { audience: d.audience } : {}), ...(d.card ? { card: d.card } : {}), order: d.order ?? 0, updatedAt: d.updatedAt };
+  return { id, stage: d.stage, slug: d.slug, title: d.title, summary: d.summary || '', section: d.section || '', ...(d.section && d.subsection ? { subsection: d.subsection } : {}), ...(d.unlisted === true ? { unlisted: true } : {}), ...(typeof d.audience === 'string' && d.audience ? { audience: d.audience } : {}), ...(d.card ? { card: d.card } : {}), order: d.order ?? 0, updatedAt: d.updatedAt };
 }
 
 
@@ -64,7 +65,7 @@ pageRouter.get('/pages', wrap(async (req, res) => {
   if (!col) return;
   const stage = req.query.stage;
   if (!isStage(stage)) return res.status(400).json({ error: 'Unknown stage.' });
-  const snap = await col.where('stage', '==', stage).select('stage', 'slug', 'title', 'summary', 'section', 'unlisted', 'audience', 'card', 'order', 'updatedAt').get();
+  const snap = await col.where('stage', '==', stage).select('stage', 'slug', 'title', 'summary', 'section', 'subsection', 'unlisted', 'audience', 'card', 'order', 'updatedAt').get();
   let list = snap.docs.map((d) => toSummary(d.id, d.data())).sort((a, b) => a.order - b.order);
   const canSee = await audienceFilter(req);
   list = list.filter((p) => canSee(p.audience));
@@ -99,8 +100,11 @@ pageRouter.post('/pages', requireAdmin, wrap(async (req, res) => {
   const order = existing.docs.reduce((max, d) => Math.max(max, d.get('order') ?? 0), -1) + 1;
   const slug = await uniqueSlug(col, stage, slugify(title));
   const now = new Date().toISOString();
-  const audience = cleanAudience(req.body?.audience);
-  const data = { stage, slug, title, summary: cleanSummary(req.body?.summary), section: cleanSection(req.body?.section), ...(audience ? { audience } : {}), order, blocks: [], updatedAt: now, updatedBy: req.user!.email };
+  const section = cleanSection(req.body?.section);
+  const subsection = section ? cleanSection(req.body?.subsection) : '';
+  // A page added under a heading with "Shown to" set gets that audience.
+  const audience = cleanAudience(req.body?.audience) ?? (cleanAudience(await headingAudience(stage, section, subsection)));
+  const data = { stage, slug, title, summary: cleanSummary(req.body?.summary), section, subsection, ...(audience ? { audience } : {}), order, blocks: [], updatedAt: now, updatedBy: req.user!.email };
   const ref = await col.add(data);
   clearWidgetIndex();
   res.status(201).json({ ...toSummary(ref.id, data), blocks: [] } satisfies Page);
@@ -136,7 +140,7 @@ pageRouter.put('/pages/:id', requireAdmin, wrap(async (req, res) => {
   res.json({ ...toSummary(ref.id, { ...current.data(), title, summary: cleanSummary(req.body?.summary), card, audience, updatedAt }), blocks, layout, ...(theme ? { theme } : {}) } satisfies Page);
 }));
 
-// Move a page to another section heading on its stage: body { section }.
+// Move a page to another section (and sub-section) heading on its stage: body { section, subsection? }.
 pageRouter.patch('/pages/:id', requireAdmin, wrap(async (req, res) => {
   const col = collectionOr503(res);
   if (!col) return;
@@ -144,9 +148,14 @@ pageRouter.patch('/pages/:id', requireAdmin, wrap(async (req, res) => {
   const current = await ref.get();
   if (!current.exists) return res.status(404).json({ error: 'Page not found.' });
   const section = cleanSection(req.body?.section);
+  const subsection = section ? cleanSection(req.body?.subsection) : '';
   const updatedAt = new Date().toISOString();
-  await ref.update({ section, updatedAt, updatedBy: req.user!.email });
-  res.json(toSummary(ref.id, { ...current.data(), section, updatedAt }));
+  // Moving under a heading with "Shown to" set gives the page that audience.
+  const chosen = await headingAudience(current.get('stage'), section, subsection);
+  const audience = chosen === undefined ? undefined : cleanAudience(chosen) ?? null;
+  await ref.update({ section, subsection, ...(audience !== undefined ? { audience: audience ?? FieldValue.delete() } : {}), updatedAt, updatedBy: req.user!.email });
+  if (audience !== undefined) clearWidgetIndex();
+  res.json(toSummary(ref.id, { ...current.data(), section, subsection, ...(audience !== undefined ? { audience: audience ?? undefined } : {}), updatedAt }));
 }));
 
 // Delete a page (refused while it has locked widgets).

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, type LucideIcon } from 'lucide-react';
-import { groupBySection, type PageSummary, type StageKey } from '../../content/types';
+import { groupBySection, groupBySubsection, type PageSummary, type StageKey } from '../../content/types';
 import { sectionStyle } from '../../data/sectionStyles';
 import { pageIcon } from '../../data/pageIcons';
 
@@ -63,13 +63,23 @@ export default function StagePageList({ stage, pages }: { stage: StageKey; pages
               </h2>
             )}
             {group.section && <div className={`mb-4 h-[3px] rounded-full opacity-80 ${tone}`} aria-hidden="true" />}
-            <ol className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(290px,1fr))] gap-3 p-0">
-              {group.pages.map((p) => (
-                <li key={p.id}>
-                  <PageCardLink stage={stage} page={p} Icon={Icon} tone={soft} />
-                </li>
-              ))}
-            </ol>
+            {groupBySubsection(group.pages).map((sub, j) => (
+              <div key={sub.subsection || `-${j}`} className={sub.subsection ? 'mt-5 first:mt-0' : ''}>
+                {sub.subsection && (
+                  <h3 className="mt-0 mb-2.5 flex items-center gap-2 text-[15px] font-extrabold text-muted">
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${tone}`} aria-hidden="true" />
+                    {sub.subsection}
+                  </h3>
+                )}
+                <ol className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(290px,1fr))] gap-3 p-0">
+                  {sub.pages.map((p) => (
+                    <li key={p.id}>
+                      <PageCardLink stage={stage} page={p} Icon={Icon} tone={soft} />
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
           </section>
         );
       })}
