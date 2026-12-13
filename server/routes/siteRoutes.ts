@@ -38,3 +38,28 @@ siteRouter.put(
     res.json(appearance);
   }),
 );
+
+/** The Teachers page's order (settings/teachersOrder): widget ids in the order admins arranged them. */
+const orderDoc = () => getDb()?.collection('settings').doc('teachersOrder') ?? null;
+
+siteRouter.get(
+  '/teachers-order',
+  wrap(async (_req, res) => {
+    const ref = orderDoc();
+    const ids = ref ? (((await ref.get()).get('ids') as string[] | undefined) ?? []) : [];
+    res.set('Cache-Control', 'no-cache').json({ ids });
+  }),
+);
+
+siteRouter.put(
+  '/teachers-order',
+  requireAdmin,
+  wrap(async (req, res) => {
+    const ref = orderDoc();
+    if (!ref) return res.status(503).json({ error: 'Storage isn’t set up yet.' });
+    const raw: unknown[] = Array.isArray(req.body?.ids) ? req.body.ids : [];
+    const ids = [...new Set(raw.filter((id): id is string => typeof id === 'string' && /^[\w.:-]{1,120}$/.test(id)))].slice(0, 5000);
+    await ref.set({ ids, updatedAt: new Date().toISOString(), updatedBy: req.user!.email });
+    res.json({ ids });
+  }),
+);

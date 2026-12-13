@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { BookOpen, BookMarked, CalendarDays, CalendarRange, ChevronRight, Map as MapIcon, NotebookPen, Route, Presentation, Search, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpDown, BookOpen, BookMarked, CalendarDays, CalendarRange, ChevronRight, Map as MapIcon, NotebookPen, Route, Presentation, Search, type LucideIcon } from 'lucide-react';
 import { STAGES } from '../data/stages';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { useSchool } from '../theme/schoolStore';
 import { useAdmin } from '../admin/AdminContext';
 import LessonsList, { useLessons } from '../components/teachers/LessonsList';
+import { orderItems, swapped, useTeacherOrder } from '../components/teachers/teacherOrder';
+import { useYearNames, yearLabel, yearOf } from '../components/teachers/yearGroups';
 
 /** The teacher planning widgets this page lists (V7's Scheme of Work, lesson plans and planners). */
 const KINDS: { type: string; label: string; plural: string; Icon: LucideIcon; tone: string }[] = [
@@ -34,7 +36,10 @@ interface Item {
 export default function TeachersPage() {
   usePageTitle('For teachers');
   const school = useSchool();
-  const { isAdmin } = useAdmin();
+  const { isAdmin, adminMode } = useAdmin();
+  const order = useTeacherOrder();
+  const [arranging, setArranging] = useState(false);
+  const canArrange = isAdmin && adminMode;
   const [items, setItems] = useState<Item[] | null>(null);
   const [error, setError] = useState('');
   const [kind, setKind] = useState<string>('all');
@@ -42,6 +47,7 @@ export default function TeachersPage() {
   const [params, setParams] = useSearchParams();
   const view = params.get('view') === 'lessons' ? 'lessons' : 'planning';
   const { lessons, error: lessonsError } = useLessons();
+  const yearNames = useYearNames(school, isAdmin);
 
   useEffect(() => {
     fetch(`/api/widgets/by-type?types=${KINDS.map((k) => k.type).join(',')}`)
@@ -50,16 +56,31 @@ export default function TeachersPage() {
       .catch((e: Error) => setError(e.message));
   }, []);
 
+  const ordered = useMemo(() => orderItems(items ?? [], order.ids, (type) => KINDS.findIndex((k) => k.type === type)), [items, order.ids]);
+  /** By year (Year 7 · Remove…, from the school's year group names), then the rest by stage and section. */
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const shown = (items ?? []).filter((i) => (kind === 'all' || i.type === kind) && (!q || `${i.title} ${i.page.title} ${i.page.section}`.toLowerCase().includes(q)));
-    return STAGES.map((stage) => {
-      const inStage = shown.filter((i) => i.page.stage === stage.id).sort((a, b) => a.page.order - b.page.order || a.title.localeCompare(b.title));
+    const year = new Map(ordered.map((i) => [i.id, yearOf([i.title, i.page.title, i.page.section], yearNames)]));
+    const label = (i: Item) => (year.get(i.id) ? yearLabel(year.get(i.id)!, yearNames) : '');
+    const shown = ordered.filter((i) => (kind === 'all' || i.type === kind) && (!q || `${i.title} ${i.page.title} ${i.page.section} ${label(i)}`.toLowerCase().includes(q)));
+    const years = [7, 8, 9, 10, 11, 12, 13].map((key) => ({
+      key: `year-${key}`,
+      title: yearLabel(key, yearNames),
+      sections: [['', shown.filter((i) => year.get(i.id) === key)]] as [string, Item[]][],
+    })).filter((g) => g.sections[0][1].length);
+    const rest = STAGES.map((stage) => {
       const sections = new Map<string, Item[]>();
-      for (const i of inStage) sections.set(i.page.section || stage.tabLabel, [...(sections.get(i.page.section || stage.tabLabel) ?? []), i]);
-      return { stage, sections: [...sections.entries()] };
+      for (const i of shown) if (i.page.stage === stage.id && !year.get(i.id)) sections.set(i.page.section || stage.tabLabel, [...(sections.get(i.page.section || stage.tabLabel) ?? []), i]);
+      return { key: stage.id, title: years.length ? `${stage.tabLabel} · all years` : stage.tabLabel, sections: [...sections.entries()] };
     }).filter((g) => g.sections.length);
-  }, [items, kind, query]);
+    return [...years, ...rest];
+  }, [ordered, kind, query, yearNames]);
+
+  /** Moves an item past its neighbour on screen, and saves the whole order. */
+  const move = (list: Item[], index: number, by: -1 | 1) => {
+    const other = list[index + by];
+    if (other) void order.save(swapped(ordered, list[index].id, other.id));
+  };
 
   if (!school && !isAdmin) {
     return (
@@ -98,6 +119,11 @@ export default function TeachersPage() {
             </button>
           ))}
           </>}
+          {view === 'planning' && canArrange && (
+            <button type="button" onClick={() => setArranging((a) => !a)} aria-pressed={arranging} className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-bold ${arranging ? 'bg-coral text-white' : 'border border-line bg-card hover:border-teal'}`}>
+              <ArrowUpDown size={15} /> {arranging ? 'Done arranging' : 'Change order'}
+            </button>
+          )}
           <label className="ml-auto flex min-w-[220px] items-center gap-2 rounded-full border border-line bg-card px-3.5 py-2">
             <Search size={16} className="text-muted" />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={view === 'lessons' ? 'Search lessons' : 'Search plans'} aria-label="Search" className="w-full bg-transparent outline-none" />
@@ -111,19 +137,25 @@ export default function TeachersPage() {
         {!items && !error && <p className="text-muted">Loading…</p>}
         {items && groups.length === 0 && <p className="text-muted">Nothing matches.</p>}
 
-        {groups.map(({ stage, sections }) => (
-          <div key={stage.id} className="mb-10">
-            <h2 className="mt-0 mb-4 text-2xl">{stage.tabLabel}</h2>
+        {groups.map(({ key, title, sections }) => (
+          <div key={key} className="mb-10">
+            <h2 className="mt-0 mb-4 text-2xl">{title}</h2>
             {sections.map(([section, list]) => (
               <section key={section} className="mb-6">
-                <h3 className="mt-0 mb-2 text-lg">{section}</h3>
-                <div className="mb-3 h-[3px] rounded-full bg-line" aria-hidden="true" />
+                {section && <h3 className="mt-0 mb-2 text-lg">{section}</h3>}
+                {section && <div className="mb-3 h-[3px] rounded-full bg-line" aria-hidden="true" />}
                 <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(290px,1fr))] gap-3 p-0">
-                  {list.map((i) => {
+                  {list.map((i, index) => {
                     const k = KINDS.find((x) => x.type === i.type)!;
                     return (
-                      <li key={i.id}>
-                        <Link to={`${i.href}?open=${encodeURIComponent(i.id)}`} className="group flex h-full items-center gap-3.5 rounded-2xl border border-line bg-card p-3 transition hover:-translate-y-0.5 hover:border-teal hover:shadow-[0_10px_24px_rgba(15,35,66,.10)]">
+                      <li key={i.id} className="relative">
+                        {arranging && (
+                          <span className="absolute inset-y-0 right-2 z-10 flex items-center gap-1">
+                            <button type="button" disabled={index === 0} onClick={() => move(list, index, -1)} aria-label={`Move “${i.title}” earlier`} title="Move earlier" className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-card text-ink shadow-sm hover:border-teal hover:text-teal disabled:opacity-30"><ArrowLeft size={16} /></button>
+                            <button type="button" disabled={index === list.length - 1} onClick={() => move(list, index, 1)} aria-label={`Move “${i.title}” later`} title="Move later" className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-card text-ink shadow-sm hover:border-teal hover:text-teal disabled:opacity-30"><ArrowRight size={16} /></button>
+                          </span>
+                        )}
+                        <Link to={`${i.href}?open=${encodeURIComponent(i.id)}`} className={`group flex h-full items-center gap-3.5 rounded-2xl border border-line bg-card p-3 transition hover:-translate-y-0.5 hover:border-teal hover:shadow-[0_10px_24px_rgba(15,35,66,.10)] ${arranging ? 'pr-24' : ''}`}>
                           <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${k.tone}`} aria-hidden="true"><k.Icon size={22} /></span>
                           <span className="min-w-0 flex-1">
                             <strong className="line-clamp-2 text-[15px] leading-snug">{i.title || k.label}</strong>
