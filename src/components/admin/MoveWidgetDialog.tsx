@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronDown, FolderInput, Loader2, Search, X } from 'lucide-react';
-import { groupBySection, groupBySubsection, type CurriculumBlock, type PageSummary, type StageKey } from '../../content/types';
+import { ChevronDown, FolderInput, ListPlus, Loader2, Plus, Search, X } from 'lucide-react';
+import { groupBySection, groupBySubsection, type CurriculumBlock, type Page, type PageSummary, type StageKey } from '../../content/types';
 import { STAGES } from '../../data/stages';
 import { apiFetch } from '../../lib/api';
 import { getWidget } from '../../widgets/registry';
-import { appConfirm } from '../ui/siteDialog';
+import { appConfirm, appPrompt } from '../ui/siteDialog';
 import { headingLabel } from './moveToHeading';
+import { placePage } from './useStageSections';
 
 interface Props {
   block: CurriculumBlock;
@@ -31,6 +32,15 @@ function PageRow({ page, busy, onPick, path }: { page: PageSummary; busy: boolea
         {page.audience && <span className="chip shrink-0 bg-amber-soft px-2 py-0.5 text-[11px]">school only</span>}
       </button>
     </li>
+  );
+}
+
+/** A small "+ New …" row inside the list. */
+function NewRow({ label, icon: Icon = Plus, busy, onClick }: { label: string; icon?: typeof Plus; busy: boolean; onClick: () => void }) {
+  return (
+    <button type="button" disabled={busy} onClick={onClick} className="flex min-h-0 w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-[13.5px] font-bold text-teal hover:bg-surface disabled:opacity-50">
+      <Icon size={15} aria-hidden="true" /> {label}
+    </button>
   );
 }
 
@@ -73,14 +83,43 @@ export default function MoveWidgetDialog({ block, pageId, dirty, onClose, onMove
   const sections = groupBySection(targets.filter((p) => p.stage === stage));
   const lessonCount = (pages ?? []).filter((p) => p.unlisted && p.stage === stage && p.id !== pageId).length;
 
+  const send = async (to: PageSummary) => {
+    const r = await apiFetch<{ to: { stage: string; slug: string; title: string } }>(`/api/pages/${pageId}/move-widget`, { method: 'POST', body: { widgetId: block.id, toPageId: to.id } });
+    setMoved(r.to);
+    onMoved();
+  };
+
+  /** Makes a page (in a new sub-section when `askSub`) under a heading of the chosen stage, then moves the widget onto it. */
+  const moveToNewPage = async (section: string, subsection = '', askSub = false) => {
+    if (!stage) return;
+    let sub = subsection;
+    if (askSub) {
+      sub = (await appPrompt(`Name of the new sub-section in “${section}”:`, '', { title: 'New sub-section', placeholder: 'e.g. Unit 1: E-safety', confirmLabel: 'Next' }))?.trim() ?? '';
+      if (!sub) return;
+    }
+    const where = [section, sub].filter(Boolean).join(' › ') || 'No section';
+    const title = (await appPrompt(`Title of the new page in “${where}”. “${block.title || label}” moves onto it.`, block.title || '', { title: 'New page', placeholder: 'e.g. Binary & hexadecimal', confirmLabel: 'Make page and move' }))?.trim();
+    if (!title) return;
+    setBusy(true);
+    setError('');
+    try {
+      const page = await apiFetch<Page>('/api/pages', { method: 'POST', body: { stage, title, section, subsection: sub } });
+      const stagePages = (pages ?? []).filter((p) => p.stage === stage);
+      await apiFetch(`/api/stages/${stage}/order`, { method: 'PUT', body: { ids: placePage(stagePages, page.id, section, sub) } });
+      await send(page);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const move = async (to: PageSummary) => {
     if (!(await appConfirm(`Move “${block.title || label}” to “${to.title}”? It goes at the end of that page.`, { title: 'Move widget', confirmLabel: 'Move' }))) return;
     setBusy(true);
     setError('');
     try {
-      const r = await apiFetch<{ to: { stage: string; slug: string; title: string } }>(`/api/pages/${pageId}/move-widget`, { method: 'POST', body: { widgetId: block.id, toPageId: to.id } });
-      setMoved(r.to);
-      onMoved();
+      await send(to);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -159,8 +198,13 @@ export default function MoveWidgetDialog({ block, pageId, dirty, onClose, onMove
                               <ul className="m-0 grid list-none gap-0.5 p-0">
                                 {sub.pages.map((p) => <PageRow key={p.id} page={p} busy={busy} onPick={move} />)}
                               </ul>
+                              {sub.subsection && <NewRow label={`New page in ${sub.subsection}`} busy={busy} onClick={() => moveToNewPage(g.section, sub.subsection)} />}
                             </div>
                           ))}
+                          <div className="mt-1 border-t border-dashed border-line pt-1">
+                            <NewRow label={`New page in ${g.section || 'no section'}`} busy={busy} onClick={() => moveToNewPage(g.section)} />
+                            {g.section && <NewRow label="New sub-section…" icon={ListPlus} busy={busy} onClick={() => moveToNewPage(g.section, '', true)} />}
+                          </div>
                         </div>
                       )}
                     </div>
