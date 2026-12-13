@@ -159,7 +159,8 @@ export function SchemeOfWorkBlock({
           block={effectiveBlock}
           isTeacherMode={true}
           sow={sow}
-          onToggleEdit={() => setInternalEditing(true)}
+          // ByteShaw: only staff (a signed-in admin) can edit; visitors only read it.
+          onToggleEdit={hasStaffAccess ? () => setInternalEditing(true) : undefined}
           hasLocalEdits={hasLocalEdits}
           isLocalOnly={!hasStaffAccess}
         />

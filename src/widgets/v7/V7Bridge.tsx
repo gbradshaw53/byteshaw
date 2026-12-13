@@ -6,13 +6,19 @@
  *    teacher uses), and their changes are kept in this browser only
  *    (byteshaw:widget:<id>), dropped when an admin changes the widget;
  *  - admins: the Edit panel shows the widget in V7's own settings mode, and
- *    changes go into the page draft.
+ *    changes go into the page draft;
+ *  - teacher planning widgets (Scheme of Work, lesson plans…): only a signed-in
+ *    admin can change them, straight from the page (saved at once, no admin
+ *    mode needed); visitors only read them.
  * No markbook: points are not recorded.
  */
 import { Component, Suspense, use, useEffect, useMemo, useState, type ComponentType, type ReactNode } from 'react';
 import type { CurriculumBlock } from '../../content/types';
 import { FullWindowButton, frameClass, useFullWindow } from '../scratch/FullWindow';
-import { usePageBlocks } from '../pageBlocks';
+import { usePageBlocks, usePageId } from '../pageBlocks';
+import { useAdmin } from '../../admin/AdminContext';
+import { TEACHER_PLANNING_TYPES } from '../../content/school';
+import { useDirectSave } from './directSave';
 import { TextInput } from '../shared/fields';
 import { safeLocalStorageGet, safeLocalStorageSet } from './shims';
 import { schoolSections } from '../../theme/schoolStore';
@@ -122,11 +128,12 @@ function Filled({ Widget, p, opts }: { Widget: V7Component; p: Record<string, an
   return <Widget {...q} {...(opts.props?.(q) ?? {})} />;
 }
 
-function Frame({ title, full, setFull, children, bare }: { title: string; full: boolean; setFull: (v: boolean) => void; children: ReactNode; bare?: boolean }) {
+function Frame({ title, full, setFull, children, bare, status }: { title: string; full: boolean; setFull: (v: boolean) => void; children: ReactNode; bare?: boolean; status?: ReactNode }) {
   return (
     <div className={frameClass(full)} role={full ? 'dialog' : undefined} aria-modal={full || undefined} aria-label={full ? title : undefined}>
       <div className="flex items-center justify-between gap-3 border-b border-line bg-card px-4 py-2.5">
         <strong className="truncate">{bare ? '' : title}</strong>
+        {status && <span className="ml-auto text-xs font-semibold text-muted">{status}</span>}
         <FullWindowButton full={full} onChange={setFull} />
       </div>
       <div className="p-3 sm:p-5">
@@ -144,10 +151,17 @@ export function makeV7View(Widget: V7Component, fallbackTitle: string, opts: Bri
     const [full, setFull] = useFullWindow();
     const allBlocks = usePageBlocks();
     const [copy, updateCopy] = useReaderCopy(block);
-    const shown = adminMode ? block : copy;
-    const p = baseProps(shown, adminMode || Boolean(opts.teacherTool), false, adminMode ? onChange : updateCopy, full, setFull, allBlocks);
+    const { isAdmin } = useAdmin();
+    const planning = TEACHER_PLANNING_TYPES.has(block.type);
+    // Teacher planning: a signed-in admin edits it where it is (saved straight away); visitors only read it.
+    const direct = useDirectSave(block, usePageId(), planning && isAdmin && !adminMode);
+    const p = adminMode
+      ? baseProps(block, true, false, onChange, full, setFull, allBlocks)
+      : planning
+        ? baseProps(direct.block, isAdmin, false, isAdmin ? direct.update : () => {}, full, setFull, allBlocks)
+        : baseProps(copy, Boolean(opts.teacherTool), false, updateCopy, full, setFull, allBlocks);
     return (
-      <Frame title={block.title || fallbackTitle} full={full} setFull={setFull} bare={opts.noFrame}>
+      <Frame title={block.title || fallbackTitle} full={full} setFull={setFull} bare={opts.noFrame} status={direct.status}>
         <Filled Widget={Widget} p={p} opts={opts} />
       </Frame>
     );

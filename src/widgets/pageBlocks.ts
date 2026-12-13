@@ -5,3 +5,8 @@ import type { CurriculumBlock } from '../content/types';
 export const PageBlocksContext = createContext<CurriculumBlock[]>([]);
 
 export const usePageBlocks = () => useContext(PageBlocksContext);
+
+/** The id of the page being shown (for widgets admins save straight from the page). */
+export const PageIdContext = createContext<string>('');
+
+export const usePageId = () => useContext(PageIdContext);
