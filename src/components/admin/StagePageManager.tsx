@@ -4,7 +4,7 @@ import { FolderPlus, Plus, Search } from 'lucide-react';
 import type { Page, PageSummary, StageKey } from '../../content/types';
 import { apiFetch } from '../../lib/api';
 import { inputClass } from '../../widgets/shared/fields';
-import { appConfirm, appError, appPrompt } from '../ui/siteDialog';
+import { appChoose, appConfirm, appError, appPrompt } from '../ui/siteDialog';
 import { moveToHeading } from './moveToHeading';
 import StageSectionGroup, { type SectionActions } from './StageSectionGroup';
 import { placePage, useStageSections } from './useStageSections';
@@ -79,6 +79,17 @@ export default function StagePageManager({ stage, pages, onChanged }: Props) {
     openSection(name);
   };
 
+  /** After pages change heading: puts each at the end of its new heading in the stage's order, so headings stay together. */
+  const reorder = async (changed: PageSummary[]) => {
+    let list = pages.map((p) => changed.find((c) => c.id === p.id) ?? p);
+    let ids = list.map((p) => p.id);
+    for (const c of changed) {
+      ids = placePage(list, c.id, c.section || '', c.subsection || '');
+      list = ids.map((id) => list.find((p) => p.id === id)!);
+    }
+    await apiFetch(`/api/stages/${stage}/order`, { method: 'PUT', body: { ids } });
+  };
+
   const act: SectionActions = {
     busy,
     addPage,
@@ -86,8 +97,29 @@ export default function StagePageManager({ stage, pages, onChanged }: Props) {
       const to = (await appPrompt(`New name for the section “${from}”:`, from, { title: 'Rename section', confirmLabel: 'Rename' }))?.trim();
       if (to && to !== from) run(async () => { await api.renameSection(from, to); onChanged(); });
     },
+    /** Removes a section heading; its pages move to the section chosen (or no section), so no page is deleted. */
     removeSection: async (name) => {
-      if (await appConfirm(`Remove the empty section “${name}”?`, { title: 'Remove section', confirmLabel: 'Remove' })) run(() => api.removeSection(name));
+      const moving = pages.filter((p) => p.section === name);
+      let moveTo = '';
+      if (moving.length) {
+        const choice = await appChoose(
+          `Remove the section “${name}”? Its ${moving.length} page${moving.length === 1 ? '' : 's'} (and any sub-sections) move to:`,
+          '',
+          {
+            title: 'Remove section',
+            tone: 'danger',
+            choices: [...sections.filter((s) => s !== name).map((s) => ({ value: s, label: s })), { value: '', label: 'No section' }],
+            confirmLabel: 'Remove section',
+          },
+        );
+        if (choice === null) return;
+        moveTo = choice;
+      } else if (!(await appConfirm(`Remove the empty section “${name}”?`, { title: 'Remove section', confirmLabel: 'Remove' }))) return;
+      run(async () => {
+        await api.removeSection(name, moveTo);
+        if (moving.length) await reorder(moving.map((p) => ({ ...p, section: moveTo, subsection: moveTo ? p.subsection : '' })));
+        onChanged();
+      });
     },
     addSubsection: async (sec) => {
       const name = (await appPrompt(`Name of the new sub-section in “${sec}”:`, '', { title: 'New sub-section', placeholder: 'e.g. Unit 1: E-safety', confirmLabel: 'Add sub-section' }))?.trim();
@@ -99,8 +131,18 @@ export default function StagePageManager({ stage, pages, onChanged }: Props) {
       const to = (await appPrompt(`New name for the sub-section “${from}”:`, from, { title: 'Rename sub-section', confirmLabel: 'Rename' }))?.trim();
       if (to && to !== from) run(async () => { await api.renameSubsection(sec, from, to); onChanged(); });
     },
+    /** Removes a sub-section heading; its pages stay in the section. */
     removeSubsection: async (sec, name) => {
-      if (await appConfirm(`Remove the empty sub-section “${name}”?`, { title: 'Remove sub-section', confirmLabel: 'Remove' })) run(() => api.removeSubsection(sec, name));
+      const moving = pages.filter((p) => p.section === sec && p.subsection === name);
+      const text = moving.length
+        ? `Remove the sub-section “${name}”? Its ${moving.length} page${moving.length === 1 ? '' : 's'} stay in “${sec}”.`
+        : `Remove the empty sub-section “${name}”?`;
+      if (!(await appConfirm(text, { title: 'Remove sub-section', confirmLabel: 'Remove' }))) return;
+      run(async () => {
+        await api.removeSubsection(sec, name);
+        if (moving.length) await reorder(moving.map((p) => ({ ...p, subsection: '' })));
+        onChanged();
+      });
     },
     setAudience: (sec, sub, audience) => run(async () => { await api.setAudience(sec, sub, audience); onChanged(); }),
     /** Puts a page under another heading (or a new one), at the end of it, so headings stay together. */

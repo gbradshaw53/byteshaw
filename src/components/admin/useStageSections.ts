@@ -92,7 +92,9 @@ export function useStageSections(stage: StageKey, pages: PageSummary[]) {
       await apiFetch(`${base}/sections/rename`, { method: 'PUT', body: { from, to } });
       await reload();
     },
-    removeSection: async (name: string) => setSaved(await apiFetch<Saved>(`${base}/sections?name=${encodeURIComponent(name)}`, { method: 'DELETE' })),
+    /** Removes a section; its pages move to `moveTo` ('' = no section). */
+    removeSection: async (name: string, moveTo = '') =>
+      setSaved(await apiFetch<Saved>(`${base}/sections?name=${encodeURIComponent(name)}&moveTo=${encodeURIComponent(moveTo)}`, { method: 'DELETE' })),
     addSubsection: async (section: string, name: string) => setSaved(await apiFetch<Saved>(`${base}/subsections`, { method: 'POST', body: { section, name } })),
     renameSubsection: async (section: string, from: string, to: string) => {
       await apiFetch(`${base}/subsections/rename`, { method: 'PUT', body: { section, from, to } });

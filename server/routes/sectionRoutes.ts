@@ -14,10 +14,10 @@ import { isStage } from '../../src/content/types';
  *   GET    /api/stages/:stage/sections                → { sections, subsections }
  *   POST   /api/stages/:stage/sections                { name }
  *   PUT    /api/stages/:stage/sections/rename         { from, to }
- *   DELETE /api/stages/:stage/sections?name=          (only from the saved list)
+ *   DELETE /api/stages/:stage/sections?name=&moveTo=  (its pages move to section moveTo, '' = no section)
  *   POST   /api/stages/:stage/subsections             { section, name }
  *   PUT    /api/stages/:stage/subsections/rename      { section, from, to }
- *   DELETE /api/stages/:stage/subsections?section=&name=
+ *   DELETE /api/stages/:stage/subsections?section=&name=  (its pages stay in the section)
  *   PUT    /api/stages/:stage/sections/audience      { section, subsection?, audience? }
  * "Shown to" for a heading (`audiences: { section, subsection, audience }[]`,
  * audience '' = everyone) is applied to its pages and to pages added or moved there later.
@@ -161,14 +161,25 @@ sectionRouter.delete('/stages/:stage/sections', requireAdmin, wrap(async (req, r
   const ref = stageDoc(req, res);
   if (!ref) return;
   const name = cleanSection(req.query.name);
+  const moveTo = cleanSection(req.query.moveTo);
+  if (!name) return res.status(400).json({ error: 'Choose a section to remove.' });
+  if (moveTo === name) return res.status(400).json({ error: 'Choose another place for its pages.' });
+  const db = getDb()!;
+  const pages = await db.collection('pages').where('stage', '==', req.params.stage).where('section', '==', name).get();
   const list = await saved(ref);
-  await ref.set({
+  const updatedAt = stamp();
+  const batch = db.batch();
+  // Its pages keep their sub-sections when they join another section; with no section they have none.
+  pages.docs.forEach((d) => batch.update(d.ref, { section: moveTo, ...(moveTo ? {} : { subsection: '' }), updatedAt, updatedBy: req.user!.email }));
+  batch.set(ref, {
     sections: list.sections.filter((s) => s !== name),
     subsections: list.subsections.filter((s) => s.section !== name),
     audiences: list.audiences.filter((a) => a.section !== name),
-    updatedAt: stamp(),
+    updatedAt,
   }, { merge: true });
-  res.json(await saved(ref));
+  await batch.commit();
+  if (!pages.empty) clearWidgetIndex();
+  res.json({ ...(await saved(ref)), pages: pages.size });
 }));
 
 sectionRouter.post('/stages/:stage/subsections', requireAdmin, wrap(async (req, res) => {
@@ -216,11 +227,19 @@ sectionRouter.delete('/stages/:stage/subsections', requireAdmin, wrap(async (req
   if (!ref) return;
   const section = cleanSection(req.query.section);
   const name = cleanSection(req.query.name);
+  if (!section || !name) return res.status(400).json({ error: 'Choose a sub-section to remove.' });
+  const db = getDb()!;
+  const pages = await db.collection('pages').where('stage', '==', req.params.stage).where('section', '==', section).where('subsection', '==', name).get();
   const list = await saved(ref);
-  await ref.set({
+  const updatedAt = stamp();
+  const batch = db.batch();
+  pages.docs.forEach((d) => batch.update(d.ref, { subsection: '', updatedAt, updatedBy: req.user!.email }));
+  batch.set(ref, {
     subsections: list.subsections.filter((s) => !(s.section === section && s.name === name)),
     audiences: list.audiences.filter((a) => !(a.section === section && a.subsection === name)),
-    updatedAt: stamp(),
+    updatedAt,
   }, { merge: true });
-  res.json(await saved(ref));
+  await batch.commit();
+  if (!pages.empty) clearWidgetIndex();
+  res.json({ ...(await saved(ref)), pages: pages.size });
 }));

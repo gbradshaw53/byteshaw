@@ -87,7 +87,7 @@ export default function StageSectionGroup({ stage, group: g, expanded, onToggle,
         {g.section && <HeadingAudience shown={g.shown} label={g.section} busy={act.busy} onChange={(a) => act.setAudience(g.section, '', a)} />}
         {g.section && <IconButton label={`Rename the section ${g.section}`} disabled={act.busy} onClick={() => act.renameSection(g.section)}><Pencil size={15} /></IconButton>}
         {g.section && <IconButton label={`Add a sub-section to ${g.section}`} disabled={act.busy} onClick={() => act.addSubsection(g.section)}><ListPlus size={15} /></IconButton>}
-        {empty && <IconButton label={`Remove the empty section ${g.section}`} disabled={act.busy} onClick={() => act.removeSection(g.section)}><Trash2 size={15} /></IconButton>}
+        {g.section && <IconButton label={`Remove the section ${g.section}`} disabled={act.busy} onClick={() => act.removeSection(g.section)}><Trash2 size={15} /></IconButton>}
         <IconButton label={`Add a page to ${g.section || 'no section'}`} disabled={act.busy} onClick={() => act.addPage(g.section)}><Plus size={15} /></IconButton>
       </div>
       {expanded && (
@@ -103,7 +103,7 @@ export default function StageSectionGroup({ stage, group: g, expanded, onToggle,
                   <span className="min-w-0 flex-1 truncate text-sm font-extrabold text-muted">{sub.subsection}</span>
                   <HeadingAudience shown={sub.shown} label={sub.subsection} busy={act.busy} onChange={(a) => act.setAudience(g.section, sub.subsection, a)} />
                   <IconButton label={`Rename the sub-section ${sub.subsection}`} disabled={act.busy} onClick={() => act.renameSubsection(g.section, sub.subsection)}><Pencil size={14} /></IconButton>
-                  {!sub.pages.length && <IconButton label={`Remove the empty sub-section ${sub.subsection}`} disabled={act.busy} onClick={() => act.removeSubsection(g.section, sub.subsection)}><Trash2 size={14} /></IconButton>}
+                  {<IconButton label={`Remove the sub-section ${sub.subsection}`} disabled={act.busy} onClick={() => act.removeSubsection(g.section, sub.subsection)}><Trash2 size={14} /></IconButton>}
                   <IconButton label={`Add a page to ${sub.subsection}`} disabled={act.busy} onClick={() => act.addPage(g.section, sub.subsection)}><Plus size={14} /></IconButton>
                 </div>
                 {rows.length ? <PageRows stage={stage} rows={rows} act={act} /> : <p className="m-0 px-2.5 py-1 text-sm text-muted">No pages yet.</p>}
