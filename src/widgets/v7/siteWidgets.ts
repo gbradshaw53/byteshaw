@@ -20,11 +20,13 @@ export interface SiteWidgets {
 const EMPTY: SiteWidgets = { pages: {}, paths: new Map() };
 let loading: Promise<SiteWidgets> | null = null;
 
+/** A name that V7's picker won't split into folders (it nests on " / ", " > " and "❯"). */
+const plain = (name: string) => name.replace(/\s+\/\s+/g, '/').replace(/\s+>\s+/g, ' › ').replace(/❯/g, '›').trim();
+
 /**
  * Every widget on the site, as V7's `allPages` (folder → widgets) for the link
- * pickers in Schemes of Work and lesson plans: one folder per stage and
- * section ("Key Stage 3 › Year 7: Digital Citizens"), each widget filed under
- * its page's title (V7's subSection), so the picker shows stage/section → page.
+ * pickers in Schemes of Work and lesson plans: Key Stage 3 → Year 7: Digital
+ * Citizens → the page → its widgets.
  */
 function loadSiteWidgets(): Promise<SiteWidgets> {
   // With the admin's sign-in, so school-only widgets are listed on the main site too.
@@ -36,9 +38,11 @@ function loadSiteWidgets(): Promise<SiteWidgets> {
       const paths = new Map<string, string>();
       for (const w of sorted) {
         const stage = STAGES.find((s) => s.id === w.page.stage)?.tabLabel ?? w.page.stage;
-        const folder = w.page.section ? `${stage} › ${w.page.section}` : stage;
-        (pages[folder] ??= []).push({ id: w.id, type: w.type, title: w.title || w.type, content: '', subSection: w.page.title || 'Untitled page' } as CurriculumBlock);
-        paths.set(w.id, `${folder} › ${w.page.title || 'Untitled page'}`);
+        const section = plain(w.page.section) || 'Other pages';
+        const page = plain(w.page.title) || 'Untitled page';
+        // V7's picker opens one level at a time: stage, then section, then page ("❯" nests folders).
+        (pages[stage] ??= []).push({ id: w.id, type: w.type, title: w.title || w.type, content: '', subSection: `${section} ❯ ${page}` } as CurriculumBlock);
+        paths.set(w.id, `${stage} › ${section} › ${page}`);
       }
       return { pages, paths };
     })

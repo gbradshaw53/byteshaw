@@ -319,7 +319,7 @@ export const LinkWidgetModal: React.FC<LinkWidgetModalProps> = ({
                 /* Folder Navigation Mode */
                 <>
                   {foldersToRender.length > 0 && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div className={siteWide ? 'grid grid-cols-1 gap-1.5' : 'grid grid-cols-1 sm:grid-cols-2 gap-2'}>
                       {foldersToRender.map(folderName => {
                         const widgetsCount = getFolderWidgetCount(currentFolderNode.folders[folderName], selectedTypeFilter);
                         const isYearGroupLevel = selectedFolderPath.length === 0;
@@ -335,8 +335,8 @@ export const LinkWidgetModal: React.FC<LinkWidgetModalProps> = ({
                             <div className="p-2 bg-indigo-50 dark:bg-indigo-950 group-hover:bg-indigo-100 dark:group-hover:bg-indigo-900 rounded-lg text-indigo-600 dark:text-indigo-400 transition-colors shrink-0">
                               <Icon className="w-4 h-4 stroke-[2.5px]" />
                             </div>
-                            <div className="truncate flex-1">
-                              <span className="font-extrabold text-slate-900 dark:text-slate-100 block group-hover:text-indigo-700 dark:group-hover:text-indigo-300 transition-colors text-xs truncate">
+                            <div className={siteWide ? 'min-w-0 flex-1' : 'truncate flex-1'}>
+                              <span className={`font-extrabold text-slate-900 dark:text-slate-100 block group-hover:text-indigo-700 dark:group-hover:text-indigo-300 transition-colors ${siteWide ? 'text-sm' : 'text-xs truncate'}`}>
                                 {folderName}
                               </span>
                               <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500 block">
