@@ -1,6 +1,6 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import { Link, NavLink, useNavigate, useParams } from "react-router-dom";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ListPlus } from "lucide-react";
 import {
   groupBySection,
   type PageSummary,
@@ -8,7 +8,9 @@ import {
 } from "../../content/types";
 import { STAGES } from "../../data/stages";
 import { useAdmin } from "../../admin/AdminContext";
-import { appConfirm } from "../ui/siteDialog";
+import { appAlert, appConfirm, appError, appPrompt } from "../ui/siteDialog";
+import { apiFetch } from "../../lib/api";
+import { placePage } from "../admin/useStageSections";
 
 /**
  * The stage's pages, for moving between lessons. Each section heading opens
@@ -18,9 +20,12 @@ import { appConfirm } from "../ui/siteDialog";
 export default function StageSidebar({
   stage,
   pages,
+  onChanged,
 }: {
   stage: StageKey;
   pages: PageSummary[] | null;
+  /** Admins: after a sub-section is added here (reload the page list and page). */
+  onChanged?: () => void;
 }) {
   const { hasUnsavedChanges, adminMode } = useAdmin();
   const { slug } = useParams();
@@ -51,6 +56,43 @@ export default function StageSidebar({
       confirmLabel: "Leave without saving",
       cancelLabel: "Stay",
     }).then((ok) => ok && navigate(href));
+  };
+
+  /** Admins: a new sub-section in `section`, with the page being viewed put in it (or left empty). */
+  const newSubsection = async (section: string) => {
+    const name = (await appPrompt(`Name of the new sub-section in “${section}”:`, "", {
+      title: "New sub-section",
+      placeholder: "e.g. Unit 1: E-safety",
+      confirmLabel: "Next",
+    }))?.trim();
+    if (!name) return;
+    const here = (pages ?? []).find((p) => p.slug === slug);
+    const putHere =
+      !!here &&
+      (await appConfirm(`Put this page, “${here.title}”, in “${section} › ${name}” now?`, {
+        title: "New sub-section",
+        confirmLabel: "Yes, put it there",
+        cancelLabel: "No, leave it empty",
+      }));
+    if (putHere && hasUnsavedChanges) {
+      void appAlert("Save or discard this page’s changes first, then add the sub-section again.", { title: "Unsaved changes" });
+      return;
+    }
+    try {
+      if (putHere && here) {
+        await apiFetch(`/api/pages/${here.id}`, { method: "PATCH", body: { section, subsection: name } });
+        await apiFetch(`/api/stages/${stage}/order`, { method: "PUT", body: { ids: placePage(pages ?? [], here.id, section, name) } });
+      } else {
+        await apiFetch(`/api/stages/${stage}/subsections`, { method: "POST", body: { section, name } });
+        await appAlert(
+          `“${name}” is ready. Put pages in it with the “Section and sub-section” button at the top of a page, or from “Manage sections, sub-sections and pages”. Visitors see it once it has a page.`,
+          { title: "Sub-section added", tone: "success" },
+        );
+      }
+      onChanged?.();
+    } catch (e) {
+      void appError((e as Error).message);
+    }
   };
 
   return (
@@ -120,6 +162,17 @@ export default function StageSidebar({
                     </NavLink>
                   </li>
                 ))}
+                {adminMode && group.section && (
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => newSubsection(group.section)}
+                      className="flex min-h-0 w-full items-center gap-1.5 rounded-lg px-3 py-1.5 text-left text-[13px] font-bold text-teal hover:bg-surface"
+                    >
+                      <ListPlus size={14} aria-hidden="true" /> New sub-section
+                    </button>
+                  </li>
+                )}
               </ol>
             )}
           </div>

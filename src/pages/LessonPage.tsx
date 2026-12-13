@@ -48,7 +48,7 @@ function Lesson({ stage, slug }: { stage: Parameters<typeof usePage>[0]; slug: s
     <section className="section pt-8">
       <div className="wrap grid items-start gap-7 lg:grid-cols-[250px_minmax(0,1fr)]">
         <div className="order-2 lg:order-1">
-          <StageSidebar stage={stage} pages={list.data} />
+          <StageSidebar stage={stage} pages={list.data} onChanged={reloadAll} />
         </div>
         <article className="order-1 min-w-0 lg:order-2">
           <nav aria-label="Breadcrumb" className="mb-3 text-sm text-muted">
