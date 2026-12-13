@@ -36,7 +36,10 @@ export function useRevisionPlannerWidget1({ block, isTeacherMode, onUpdateBlock,
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const loggedInUser = getLoggedInUser();
-  const studentKey = loggedInUser;
+  // ByteShaw: no pupil accounts. The pupil is "this browser": the plan is kept
+  // on this computer (localStorage), so every visitor can build and save one.
+  const studentKey = loggedInUser || 'this-browser';
+  const storageKey = `byteshaw:revision-plan:${block.id}`;
 
   // Load this student's own plan on mount. Teachers browsing in "setup"
   // mode never need it — no student identity to load against anyway when
@@ -46,23 +49,20 @@ export function useRevisionPlannerWidget1({ block, isTeacherMode, onUpdateBlock,
       setIsLoading(false);
       return;
     }
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await revisionFetch(`/api/revision-planner/plan/${encodeURIComponent(block.id)}/${encodeURIComponent(studentKey)}`);
-        if (res.ok && !cancelled) {
-          const d = await res.json();
-          setSessions(Array.isArray(d?.sessions) ? d.sessions : []);
-          setTargetGrade(typeof d?.targetGrade === 'string' ? d.targetGrade : '');
-          setConfidence(d?.confidence && typeof d.confidence === 'object' ? d.confidence : {});
-        }
-      } catch (err) {
-        console.warn('[Revision Planner] Failed to load plan:', err);
-      } finally {
-        if (!cancelled) setIsLoading(false);
+    // ByteShaw: the plan is read from this browser's storage (see storageKey).
+    try {
+      const raw = localStorage.getItem(storageKey);
+      const d = raw ? JSON.parse(raw) : null;
+      if (d) {
+        setSessions(Array.isArray(d?.sessions) ? d.sessions : []);
+        setTargetGrade(typeof d?.targetGrade === 'string' ? d.targetGrade : '');
+        setConfidence(d?.confidence && typeof d.confidence === 'object' ? d.confidence : {});
       }
-    })();
-    return () => { cancelled = true; };
+    } catch (err) {
+      console.warn('[Revision Planner] Failed to load plan:', err);
+    } finally {
+      setIsLoading(false);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [block.id, isTeacherMode, studentKey]);
 
@@ -75,11 +75,8 @@ export function useRevisionPlannerWidget1({ block, isTeacherMode, onUpdateBlock,
     if (!studentKey) return;
     setIsSaving(true);
     try {
-      await revisionFetch(`/api/revision-planner/plan/${encodeURIComponent(block.id)}/${encodeURIComponent(studentKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessions: updated, targetGrade: grade, confidence: conf }),
-      });
+      // ByteShaw: saved in this browser (included in "Download progress" backups).
+      localStorage.setItem(storageKey, JSON.stringify({ sessions: updated, targetGrade: grade, confidence: conf, savedAt: new Date().toISOString() }));
     } catch (err) {
       console.warn('[Revision Planner] Failed to save plan:', err);
     } finally {
