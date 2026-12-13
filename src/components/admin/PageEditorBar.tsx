@@ -1,16 +1,32 @@
 import { useState } from 'react';
-import { Loader2, Palette, Save, Undo2 } from 'lucide-react';
+import { FolderInput, Loader2, Palette, Save, Undo2 } from 'lucide-react';
 import AudienceSelect from './AudienceSelect';
 import ThemeEditor from './ThemeEditor';
 import type { PageLayout } from '../../content/types';
 import type { PageDraft } from '../../hooks/usePageDraft';
 import { inputClass } from '../../widgets/shared/fields';
-import { appConfirm } from '../ui/siteDialog';
+import { appAlert, appConfirm, appError } from '../ui/siteDialog';
+import { headingLabel, moveToHeading } from './moveToHeading';
 
 /** Sticky bar for the page being edited: title, summary, widget layout, theme, Save and Discard. */
 export default function PageEditorBar({ draft: d }: { draft: PageDraft }) {
   const [themeOpen, setThemeOpen] = useState(false);
+  const [moving, setMoving] = useState(false);
   if (!d.draft) return null;
+  const page = d.draft;
+
+  /** Section / sub-section are saved straight away (not with Save), so unsaved edits must be saved first. */
+  const changeHeading = async () => {
+    if (d.dirty) return appAlert('Save or discard your changes first, then change the section.', { title: 'Unsaved changes' });
+    setMoving(true);
+    try {
+      if (await moveToHeading(page.stage, page)) d.reload();
+    } catch (e) {
+      void appError((e as Error).message);
+    } finally {
+      setMoving(false);
+    }
+  };
   return (
     <div className="sticky top-[73px] z-40 mb-5 rounded-2xl border-2 border-amber bg-card p-3.5 shadow-lg">
       <div className="flex flex-wrap items-end gap-3">
@@ -32,6 +48,13 @@ export default function PageEditorBar({ draft: d }: { draft: PageDraft }) {
         <button type="button" onClick={() => setThemeOpen((o) => !o)} aria-expanded={themeOpen} className={`btn min-h-11 px-4 ${themeOpen || d.draft.theme ? 'btn-amber' : 'btn-outline'}`}>
           <Palette size={16} /> Theme
         </button>
+        <div className="grid gap-1 text-xs font-bold text-muted">
+          Section and sub-section
+          <button type="button" onClick={changeHeading} disabled={moving} title="Move this page to another section or sub-section, or make a new one" className={`${inputClass} flex max-w-[280px] items-center gap-2 text-left text-ink hover:border-teal`}>
+            {moving ? <Loader2 size={15} className="shrink-0 animate-spin" /> : <FolderInput size={15} className="shrink-0 text-teal" />}
+            <span className="truncate">{headingLabel(page)}</span>
+          </button>
+        </div>
         <label className="grid gap-1 text-xs font-bold text-muted">
           Shown to
           <AudienceSelect value={d.draft.audience} onChange={(audience) => d.setMeta({ audience })} className={`${inputClass} text-ink`} />

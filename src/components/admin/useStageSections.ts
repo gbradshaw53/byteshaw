@@ -15,7 +15,7 @@ interface HeadingAudience {
   audience: string;
 }
 
-interface Saved {
+export interface Saved {
   sections: string[];
   subsections: SavedSubsection[];
   audiences?: HeadingAudience[];
@@ -49,22 +49,10 @@ function shownFor(pages: PageSummary[], chosen: string | undefined, fallback?: S
   return { mixed: true };
 }
 
-/**
- * The stage's sections and sub-sections for the page manager: those that
- * pages use, plus empty ones saved on the server, and the calls that change them.
- */
-export function useStageSections(stage: StageKey, pages: PageSummary[]) {
-  const [saved, setSaved] = useState<Saved>({ sections: [], subsections: [], audiences: [] });
+/** A stage's sections (with their sub-sections) from its pages, plus empty ones saved on the server. */
+export function buildGroups(pages: PageSummary[], saved: Saved): SectionGroup[] {
   const chosen = (section: string, subsection: string) => saved.audiences?.find((a) => a.section === section && a.subsection === subsection)?.audience;
-  const reload = useCallback(
-    () => apiFetch<Saved>(`/api/stages/${stage}/sections`).then(setSaved).catch(() => undefined),
-    [stage],
-  );
-  useEffect(() => {
-    reload();
-  }, [reload]);
-
-  const groups: SectionGroup[] = [
+  return [
     ...groupBySection(pages),
     ...saved.sections.filter((s) => !pages.some((p) => p.section === s)).map((section) => ({ section, pages: [] as PageSummary[] })),
   ].map((g) => {
@@ -77,6 +65,23 @@ export function useStageSections(stage: StageKey, pages: PageSummary[]) {
       : [];
     return { ...g, shown, subs: [...subs, ...emptySubs] };
   });
+}
+
+/**
+ * The stage's sections and sub-sections for the page manager: those that
+ * pages use, plus empty ones saved on the server, and the calls that change them.
+ */
+export function useStageSections(stage: StageKey, pages: PageSummary[]) {
+  const [saved, setSaved] = useState<Saved>({ sections: [], subsections: [], audiences: [] });
+  const reload = useCallback(
+    () => apiFetch<Saved>(`/api/stages/${stage}/sections`).then(setSaved).catch(() => undefined),
+    [stage],
+  );
+  useEffect(() => {
+    reload();
+  }, [reload]);
+
+  const groups = buildGroups(pages, saved);
   const sections = groups.map((g) => g.section).filter(Boolean);
   const subsectionsOf = (section: string) => groups.find((g) => g.section === section)?.subs.map((s) => s.subsection).filter(Boolean) ?? [];
 

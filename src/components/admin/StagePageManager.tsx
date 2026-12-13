@@ -4,7 +4,8 @@ import { FolderPlus, Plus, Search } from 'lucide-react';
 import type { Page, PageSummary, StageKey } from '../../content/types';
 import { apiFetch } from '../../lib/api';
 import { inputClass } from '../../widgets/shared/fields';
-import { appChoose, appConfirm, appError, appPrompt } from '../ui/siteDialog';
+import { appConfirm, appError, appPrompt } from '../ui/siteDialog';
+import { moveToHeading } from './moveToHeading';
 import StageSectionGroup, { type SectionActions } from './StageSectionGroup';
 import { placePage, useStageSections } from './useStageSections';
 
@@ -13,9 +14,6 @@ interface Props {
   pages: PageSummary[];
   onChanged: () => void;
 }
-
-/** "Change section" choices are [section, sub-section] pairs, sent through the drop-down as JSON. */
-const pick = (section: string, subsection = '') => JSON.stringify([section, subsection]);
 
 /**
  * Admin tools on a stage page: pages grouped by section and sub-section (each
@@ -105,36 +103,14 @@ export default function StagePageManager({ stage, pages, onChanged }: Props) {
       if (await appConfirm(`Remove the empty sub-section “${name}”?`, { title: 'Remove sub-section', confirmLabel: 'Remove' })) run(() => api.removeSubsection(sec, name));
     },
     setAudience: (sec, sub, audience) => run(async () => { await api.setAudience(sec, sub, audience); onChanged(); }),
-    /** Puts a page under another heading, at the end of it, so headings stay together. */
-    changeSection: async (p) => {
-      const choices = groups.flatMap((g) => [
-        { value: pick(g.section), label: g.section || 'No section' },
-        ...g.subs.filter((s) => s.subsection).map((s) => ({ value: pick(g.section, s.subsection), label: `${g.section} › ${s.subsection}` })),
-      ]);
-      if (!choices.some((c) => c.value === pick(''))) choices.push({ value: pick(''), label: 'No section' });
-      const raw = await appChoose(`Move “${p.title}” to:`, pick(p.section || '', p.subsection || ''), {
-        title: 'Change section',
-        choices,
-        newLabel: 'New section…',
-        newPlaceholder: 'Name of the new section, e.g. Year 8: Networks',
-        confirmLabel: 'Move page',
-      });
-      if (raw === null) return;
-      let next: [string, string];
-      try {
-        next = raw.startsWith('["') ? (JSON.parse(raw) as [string, string]) : [raw.trim(), ''];
-      } catch {
-        next = [raw.trim(), ''];
-      }
-      const [sec, sub] = next;
-      if (sec === (p.section || '') && sub === (p.subsection || '')) return;
+    /** Puts a page under another heading (or a new one), at the end of it, so headings stay together. */
+    changeSection: (p) =>
       run(async () => {
-        await apiFetch(`/api/pages/${p.id}`, { method: 'PATCH', body: { section: sec, subsection: sub } });
-        await apiFetch(`/api/stages/${stage}/order`, { method: 'PUT', body: { ids: placePage(pages, p.id, sec, sub) } });
-        openSection(sec);
+        const moved = await moveToHeading(stage, p, pages, groups);
+        if (!moved) return;
+        openSection(moved.section);
         onChanged();
-      });
-    },
+      }),
     /** Moves a page before/after another (its visible neighbour), keeping every other page's place. */
     moveNextTo: (page, neighbour, dir) =>
       run(async () => {

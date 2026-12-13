@@ -22,7 +22,7 @@ export default function StageSidebar({
   stage: StageKey;
   pages: PageSummary[] | null;
 }) {
-  const { hasUnsavedChanges } = useAdmin();
+  const { hasUnsavedChanges, adminMode } = useAdmin();
   const { slug } = useParams();
   const info = STAGES.find((s) => s.id === stage)!;
   const groups = groupBySection((pages ?? []).filter((p) => !p.unlisted));
@@ -68,6 +68,15 @@ export default function StageSidebar({
           {info.years}
         </span>
       </Link>
+      {adminMode && (
+        <Link
+          to={`/learn/${stage}`}
+          onClick={guard}
+          className="mb-1 block rounded-lg border border-dashed border-amber px-3 py-1.5 text-[13px] font-bold text-amber-ink hover:bg-amber-soft"
+        >
+          Manage sections, sub-sections and pages →
+        </Link>
+      )}
       {groups.map((group) => {
         const shown = !group.section || open.has(group.section);
         const listId = `sidebar-${stage}-${group.section.replace(/\W+/g, "-")}`;
