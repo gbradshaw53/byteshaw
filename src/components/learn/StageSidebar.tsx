@@ -1,6 +1,6 @@
-import { useEffect, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { Link, NavLink, useNavigate, useParams } from "react-router-dom";
-import { ChevronDown, ListPlus } from "lucide-react";
+import { ChevronDown, ListPlus, Plus } from "lucide-react";
 import {
   groupBySection,
   type PageSummary,
@@ -9,8 +9,32 @@ import {
 import { STAGES } from "../../data/stages";
 import { useAdmin } from "../../admin/AdminContext";
 import { appAlert, appConfirm, appError, appPrompt } from "../ui/siteDialog";
+import type { Page } from "../../content/types";
 import { apiFetch } from "../../lib/api";
 import { placePage } from "../admin/useStageSections";
+
+/** A sub-section heading; admins get a small "+" to add a page to it. */
+function SubHeading({ name, onAdd }: { name: string; onAdd?: () => void }) {
+  return (
+    <span className="mt-1.5 flex items-center gap-1 pr-1 pl-3">
+      <span className="flex-1 pb-0.5 text-[11.5px] font-extrabold tracking-wide text-muted uppercase">{name}</span>
+      {onAdd && (
+        <button type="button" onClick={onAdd} title={`New page in ${name}`} aria-label={`New page in ${name}`} className="grid min-h-0 h-6 w-6 place-items-center rounded-md text-teal hover:bg-surface">
+          <Plus size={14} />
+        </button>
+      )}
+    </span>
+  );
+}
+
+/** A short admin button for the end of a section ("+ Page", "+ Sub-section"). */
+function SmallAction({ onClick, icon: Icon, label, title }: { onClick: () => void; icon: typeof Plus; label: string; title: string }) {
+  return (
+    <button type="button" onClick={onClick} title={title} className="flex min-h-0 items-center gap-1 rounded-md px-2 py-1 text-[12.5px] font-bold text-teal hover:bg-surface">
+      <Icon size={14} aria-hidden="true" /> {label}
+    </button>
+  );
+}
 
 /**
  * The stage's pages, for moving between lessons. Each section heading opens
@@ -33,6 +57,20 @@ export default function StageSidebar({
   const groups = groupBySection((pages ?? []).filter((p) => !p.unlisted));
   const current = groups.find((g) => g.pages.some((p) => p.slug === slug))?.section;
   const [open, setOpen] = useState<Set<string>>(() => new Set(current ? [current] : []));
+  // Admins also see sub-sections that have no pages yet (saved on the server).
+  const [savedSubs, setSavedSubs] = useState<{ section: string; name: string }[]>([]);
+  const loadSaved = useCallback(() => {
+    if (!adminMode) return setSavedSubs([]);
+    apiFetch<{ subsections?: { section: string; name: string }[] }>(`/api/stages/${stage}/sections`)
+      .then((r) => setSavedSubs(r.subsections ?? []))
+      .catch(() => setSavedSubs([]));
+  }, [adminMode, stage]);
+  useEffect(() => {
+    loadSaved();
+  }, [loadSaved]);
+  const emptySubs = (section: string) =>
+    savedSubs.filter((x) => x.section === section && !(pages ?? []).some((p) => p.section === section && p.subsection === x.name));
+  const here = (pages ?? []).find((p) => p.slug === slug);
 
   // Moving to a page in another section opens that section too.
   useEffect(() => {
@@ -58,7 +96,45 @@ export default function StageSidebar({
     }).then((ok) => ok && navigate(href));
   };
 
-  /** Admins: a new sub-section in `section`, with the page being viewed put in it (or left empty). */
+  /** Admins: moves the page being viewed into a section's sub-section. */
+  const putHere = async (section: string, name: string) => {
+    if (!here) return;
+    if (hasUnsavedChanges) {
+      void appAlert("Save or discard this page’s changes first, then try again.", { title: "Unsaved changes" });
+      return;
+    }
+    try {
+      await apiFetch(`/api/pages/${here.id}`, { method: "PATCH", body: { section, subsection: name } });
+      await apiFetch(`/api/stages/${stage}/order`, { method: "PUT", body: { ids: placePage(pages ?? [], here.id, section, name) } });
+      onChanged?.();
+      loadSaved();
+    } catch (e) {
+      void appError((e as Error).message);
+    }
+  };
+
+  /** Admins: a new page in a section (and sub-section), then opens it. */
+  const newPage = async (section: string, subsection = "") => {
+    const where = subsection ? `${section} › ${subsection}` : section;
+    const title = (await appPrompt(`Title of the new page in “${where}”:`, "", {
+      title: "New page",
+      placeholder: "e.g. Binary & hexadecimal",
+      confirmLabel: "Make page",
+    }))?.trim();
+    if (!title) return;
+    if (hasUnsavedChanges && !(await appConfirm("You have unsaved changes on this page. Leave without saving?", { title: "Unsaved changes", confirmLabel: "Leave without saving", cancelLabel: "Stay" }))) return;
+    try {
+      const page = await apiFetch<Page>("/api/pages", { method: "POST", body: { stage, title, section, subsection } });
+      await apiFetch(`/api/stages/${stage}/order`, { method: "PUT", body: { ids: placePage(pages ?? [], page.id, section, subsection) } });
+      onChanged?.();
+      loadSaved();
+      navigate(`/learn/${stage}/${page.slug}`);
+    } catch (e) {
+      void appError((e as Error).message);
+    }
+  };
+
+  /** Admins: a new sub-section in `section`, with the page being viewed put in it (or left empty for now). */
   const newSubsection = async (section: string) => {
     const name = (await appPrompt(`Name of the new sub-section in “${section}”:`, "", {
       title: "New sub-section",
@@ -66,30 +142,18 @@ export default function StageSidebar({
       confirmLabel: "Next",
     }))?.trim();
     if (!name) return;
-    const here = (pages ?? []).find((p) => p.slug === slug);
-    const putHere =
+    const move =
       !!here &&
       (await appConfirm(`Put this page, “${here.title}”, in “${section} › ${name}” now?`, {
         title: "New sub-section",
         confirmLabel: "Yes, put it there",
         cancelLabel: "No, leave it empty",
       }));
-    if (putHere && hasUnsavedChanges) {
-      void appAlert("Save or discard this page’s changes first, then add the sub-section again.", { title: "Unsaved changes" });
-      return;
-    }
+    if (move) return putHere(section, name);
     try {
-      if (putHere && here) {
-        await apiFetch(`/api/pages/${here.id}`, { method: "PATCH", body: { section, subsection: name } });
-        await apiFetch(`/api/stages/${stage}/order`, { method: "PUT", body: { ids: placePage(pages ?? [], here.id, section, name) } });
-      } else {
-        await apiFetch(`/api/stages/${stage}/subsections`, { method: "POST", body: { section, name } });
-        await appAlert(
-          `“${name}” is ready. Put pages in it with the “Section and sub-section” button at the top of a page, or from “Manage sections, sub-sections and pages”. Visitors see it once it has a page.`,
-          { title: "Sub-section added", tone: "success" },
-        );
-      }
-      onChanged?.();
+      await apiFetch(`/api/stages/${stage}/subsections`, { method: "POST", body: { section, name } });
+      setOpen((o) => new Set(o).add(section));
+      loadSaved();
     } catch (e) {
       void appError((e as Error).message);
     }
@@ -149,7 +213,7 @@ export default function StageSidebar({
                 {group.pages.map((p, i) => (
                   <li key={p.id}>
                     {p.subsection && p.subsection !== group.pages[i - 1]?.subsection && (
-                      <span className="mt-1.5 block px-3 pb-0.5 text-[11.5px] font-extrabold tracking-wide text-muted uppercase">{p.subsection}</span>
+                      <SubHeading name={p.subsection} onAdd={adminMode ? () => newPage(group.section, p.subsection) : undefined} />
                     )}
                     <NavLink
                       to={`/learn/${stage}/${p.slug}`}
@@ -162,15 +226,17 @@ export default function StageSidebar({
                     </NavLink>
                   </li>
                 ))}
+                {adminMode &&
+                  emptySubs(group.section).map((x) => (
+                    <li key={`empty-${x.name}`}>
+                      <SubHeading name={x.name} onAdd={() => newPage(group.section, x.name)} />
+                      <span className="block px-3 pb-0.5 text-[12.5px] text-muted">No pages yet</span>
+                    </li>
+                  ))}
                 {adminMode && group.section && (
-                  <li>
-                    <button
-                      type="button"
-                      onClick={() => newSubsection(group.section)}
-                      className="flex min-h-0 w-full items-center gap-1.5 rounded-lg px-3 py-1.5 text-left text-[13px] font-bold text-teal hover:bg-surface"
-                    >
-                      <ListPlus size={14} aria-hidden="true" /> New sub-section
-                    </button>
+                  <li className="mt-0.5 flex flex-wrap gap-0.5 pl-1">
+                    <SmallAction icon={Plus} label="Page" title={`New page in ${group.section}`} onClick={() => newPage(group.section)} />
+                    <SmallAction icon={ListPlus} label="Sub-section" title={`New sub-section in ${group.section}`} onClick={() => newSubsection(group.section)} />
                   </li>
                 )}
               </ol>
