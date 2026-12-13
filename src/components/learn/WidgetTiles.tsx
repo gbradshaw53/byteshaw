@@ -5,6 +5,7 @@ import type { BlockType, CurriculumBlock } from '../../content/types';
 import { INLINE_TYPES } from '../../content/pageCard';
 import { getWidget } from '../../widgets/registry';
 import { widgetPicture } from '../../widgets/shared/widgetPicture';
+import { TILE_ICONS } from '../../content/tileIcons';
 import { widgetLinkHref } from '../../widgets/v7/WidgetLinkWidget';
 import type { WidgetCategory } from '../../widgets/types';
 
@@ -59,6 +60,8 @@ export function tileInfo(block: CurriculumBlock) {
     const match = HTML_KINDS.find(([rule]) => rule.test(block.title));
     [kind, Icon] = match ? [match[1], match[2]] : ['Activity', Play];
   }
+  const chosen = block.tileIcon ? TILE_ICONS[block.tileIcon] : undefined;
+  if (chosen) Icon = chosen.icon;
   const text = (block.content || '').replace(/[#*_`>[\]()!-]+/g, ' ').replace(/\s+/g, ' ').trim();
   const description = block.cardDescription || (text.length > 8 ? text : type === 'html' || type === 'widget_link' ? '' : def?.description ?? '');
   return { def, kind, Icon, description, colour: CATEGORY_COLOUR[def?.category ?? 'Interactive'] };

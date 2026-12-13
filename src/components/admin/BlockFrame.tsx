@@ -1,10 +1,12 @@
-import { ArrowDown, ArrowUp, ChevronDown, ChevronUp, Copy, FolderInput, Lock, LockOpen, Pencil, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowDown, ArrowUp, ChevronDown, ChevronUp, Copy, FolderInput, Lock, LockOpen, Pencil, Shapes, Trash2 } from 'lucide-react';
 import type { CurriculumBlock } from '../../content/types';
 import { getWidget } from '../../widgets/registry';
 import { IconButton } from '../../widgets/shared/fields';
 import AudienceSelect from './AudienceSelect';
 import { appConfirm } from '../ui/siteDialog';
 import { TileIcon, tileInfo } from '../learn/WidgetTiles';
+import TileIconDialog from './TileIconDialog';
 
 interface Props {
   block: CurriculumBlock;
@@ -31,6 +33,7 @@ export default function BlockFrame(p: Props) {
   const Editor = def?.Editor;
   const View = def?.View;
 
+  const [choosingIcon, setChoosingIcon] = useState(false);
   const collapsed = !!p.collapsed && !p.editing;
   const tile = tileInfo(p.block);
 
@@ -63,6 +66,7 @@ export default function BlockFrame(p: Props) {
           <IconButton label="Move up" disabled={p.index === 0} onClick={() => p.onMove(-1)}><ArrowUp size={15} /></IconButton>
           <IconButton label="Move down" disabled={p.index === p.count - 1} onClick={() => p.onMove(1)}><ArrowDown size={15} /></IconButton>
           {p.onMoveToPage && <IconButton label="Move to another page or section" onClick={p.onMoveToPage}><FolderInput size={15} /></IconButton>}
+          <IconButton label="Icon or picture on the widget’s tile" active={!!(p.block.tileIcon || p.block.tilePicture)} onClick={() => setChoosingIcon(true)}><Shapes size={15} /></IconButton>
           <IconButton label="Duplicate" onClick={p.onDuplicate}><Copy size={15} /></IconButton>
           <IconButton label={p.block.locked ? 'Unlock (allow deleting)' : 'Lock (stop it being deleted)'} active={p.block.locked} onClick={p.onToggleLock}>
             {p.block.locked ? <Lock size={15} /> : <LockOpen size={15} />}
@@ -104,6 +108,7 @@ export default function BlockFrame(p: Props) {
           </div>
         )}
       </div>}
+      {choosingIcon && <TileIconDialog block={p.block} onChange={p.onChange} onClose={() => setChoosingIcon(false)} />}
     </div>
   );
 }

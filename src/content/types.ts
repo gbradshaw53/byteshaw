@@ -219,6 +219,10 @@ export interface CurriculumBlock extends V7WidgetFields {
   tabbedHtmlTabs?: TabbedHtmlTab[];
   /** Short description on the widget's icon tile (V7's cardDescription). */
   cardDescription?: string;
+  /** Icon chosen for the widget's tile (a key of TILE_ICONS in src/content/tileIcons.ts); empty = automatic. */
+  tileIcon?: string;
+  /** Picture uploaded for the widget's tile (an /uploads/... address); shown instead of any icon. */
+  tilePicture?: string;
   /** Link to an activity on another page (widget_link): the page address and that widget's id and type. */
   linkTarget?: { href: string; widgetId: string; widgetType: string };
 }
@@ -236,7 +240,7 @@ export const BLOCK_FIELDS: (keyof CurriculumBlock)[] = [
   'id', 'type', 'title', 'content', 'locked', 'audience', 'imageData', 'youtubeId', 'calloutData', 'quizData', 'codeData',
   'dictionaryData', 'webLinks', 'bubbleSortData', 'binaryConverterData', 'logicGateBuilderData', 'htmlAppData',
   'codeFiles', 'htmlImages', 'spotlight', 'activities', 'resources', 'cardContainerData', 'gcsePythonData', 'data',
-  'cardDescription', 'linkTarget',
+  'cardDescription', 'linkTarget', 'tileIcon', 'tilePicture',
   ...V7_DATA_FIELDS,
 ];
 

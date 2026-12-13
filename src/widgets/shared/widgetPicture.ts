@@ -13,6 +13,9 @@ export function thumbUrl(uploadUrl: string): string | null {
  * a YouTube video's picture, an HTML lesson's main picture, or an image widget's picture.
  */
 export function widgetPicture(block: CurriculumBlock): string | null {
+  // An admin's choice comes first: their own picture, or an icon (so no automatic picture).
+  if (block.tilePicture) return thumbUrl(block.tilePicture);
+  if (block.tileIcon) return null;
   if (block.type === 'youtube' && block.youtubeId && YOUTUBE_ID.test(block.youtubeId)) return `/thumbs/yt/${block.youtubeId}`;
   // An HTML lesson's biggest picture is usually its main photo (small ones tend to be logos and icons).
   const assets = (block.htmlImages ?? []).filter((a) => PICTURE.test(a.filename) && a.url.startsWith('/uploads/'));

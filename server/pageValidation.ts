@@ -121,6 +121,11 @@ export function cleanBlocks(input: unknown): CurriculumBlock[] {
     if (assets) out.htmlImages = assets;
     else delete out.htmlImages;
     if (b.type === 'tabbed_html') out.tabbedHtmlTabs = cleanTabs(b.tabbedHtmlTabs, i + 1);
+    // The tile's own icon / picture (admins choose them; empty = automatic).
+    if (typeof b.tileIcon === 'string' && /^[a-z0-9-]{1,40}$/.test(b.tileIcon)) out.tileIcon = b.tileIcon;
+    else delete out.tileIcon;
+    if (typeof b.tilePicture === 'string' && /^\/uploads\/[\w\-./%]{1,300}\.(png|jpe?g|webp|gif)$/i.test(b.tilePicture) && !b.tilePicture.includes('..')) out.tilePicture = b.tilePicture;
+    else delete out.tilePicture;
     const description = cleanText(b.cardDescription, 300);
     if (description) out.cardDescription = description;
     else delete out.cardDescription;
