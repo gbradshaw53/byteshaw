@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CurriculumBlock } from '../../content/types';
 import { apiFetch } from '../../lib/api';
+import { forgetSchemes } from './siteSchemes';
 
 /**
  * A signed-in admin changing a widget where it's shown (not in admin mode):
@@ -22,6 +23,7 @@ export function useDirectSave(block: CurriculumBlock, pageId: string, enabled: b
     setStatus('Saving…');
     try {
       await apiFetch(`/api/pages/${encodeURIComponent(pageId)}/widgets/${encodeURIComponent(next.id)}`, { method: 'PUT', body: { block: next } });
+      if (next.type === 'scheme_of_work') forgetSchemes();
       setStatus(pending.current ? 'Saving…' : 'Saved');
     } catch (e) {
       setStatus(`Not saved: ${(e as Error).message}`);

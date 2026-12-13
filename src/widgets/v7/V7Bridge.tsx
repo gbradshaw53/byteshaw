@@ -20,6 +20,7 @@ import { useAdmin } from '../../admin/AdminContext';
 import { TEACHER_PLANNING_TYPES } from '../../content/school';
 import { useDirectSave } from './directSave';
 import { useSiteWidgets } from './siteWidgets';
+import { saveSchemeAnywhere, useSiteSchemes } from './siteSchemes';
 import { TextInput } from '../shared/fields';
 import { safeLocalStorageGet, safeLocalStorageSet } from './shims';
 import { schoolSections } from '../../theme/schoolStore';
@@ -108,6 +109,9 @@ function baseProps(block: CurriculumBlock, teacher: boolean, editing: boolean, u
 /** Widgets whose link pickers list every widget on the site (curriculum/programme maps use allPages differently). */
 const LINKING_TYPES = new Set(['scheme_of_work', 'lesson_planner', 'weekly_planner']);
 
+/** Widgets that look up Schemes of Work (by id, anywhere on the site) and may change them. */
+const SOW_USERS = new Set(['year_planner', 'weekly_planner', 'lesson_planner', 'what_now']);
+
 const defaultsCache = new Map<string, Promise<Record<string, unknown>>>();
 
 /** V7's starting data for a widget type (loaded only when needed), so a new or partly filled widget still works. */
@@ -130,7 +134,17 @@ function Filled({ Widget, p, opts }: { Widget: V7Component; p: Record<string, an
   const defaults = use(defaultsFor(p.block.type));
   // Admins changing a planning widget can link to any widget on the site, not just this page's.
   const site = useSiteWidgets(Boolean(p.isTeacherMode) && LINKING_TYPES.has(p.block.type));
-  const q = { ...p, block: { ...defaults, ...p.block }, ...(site.paths.size ? { allPages: site.pages, getBlockPathInfo: (id: string) => site.paths.get(id) ?? '' } : {}) };
+  // Planners find each topic's real Scheme of Work (on whichever page it's on); an admin's changes to it are saved there.
+  const usesSchemes = SOW_USERS.has(p.block.type);
+  const schemes = useSiteSchemes(usesSchemes);
+  const onPage = new Set((p.allBlocks as CurriculumBlock[]).map((b) => b.id));
+  const q = {
+    ...p,
+    block: { ...defaults, ...p.block },
+    ...(site.paths.size ? { allPages: site.pages, getBlockPathInfo: (id: string) => site.paths.get(id) ?? '' } : {}),
+    ...(usesSchemes ? { allBlocks: [...p.allBlocks, ...schemes.filter((b) => !onPage.has(b.id))] } : {}),
+    ...(usesSchemes && p.isTeacherMode && p.canSaveAnywhere ? { curriculumActions: { handleUpdateBlockAnywhere: saveSchemeAnywhere } } : {}),
+  };
   return <Widget {...q} {...(opts.props?.(q) ?? {})} />;
 }
 
@@ -162,9 +176,9 @@ export function makeV7View(Widget: V7Component, fallbackTitle: string, opts: Bri
     // Teacher planning: a signed-in admin edits it where it is (saved straight away); visitors only read it.
     const direct = useDirectSave(block, usePageId(), planning && isAdmin && !adminMode);
     const p = adminMode
-      ? baseProps(block, true, false, onChange, full, setFull, allBlocks)
+      ? { ...baseProps(block, true, false, onChange, full, setFull, allBlocks), canSaveAnywhere: true }
       : planning
-        ? baseProps(direct.block, isAdmin, false, isAdmin ? direct.update : () => {}, full, setFull, allBlocks)
+        ? { ...baseProps(direct.block, isAdmin, false, isAdmin ? direct.update : () => {}, full, setFull, allBlocks), canSaveAnywhere: isAdmin }
         : baseProps(copy, Boolean(opts.teacherTool), false, updateCopy, full, setFull, allBlocks);
     return (
       <Frame title={block.title || fallbackTitle} full={full} setFull={setFull} bare={opts.noFrame} status={direct.status}>
@@ -179,7 +193,7 @@ export function makeV7Editor(Widget: V7Component, fallbackTitle: string, opts: B
   return function V7Editor({ block, onChange }: { block: CurriculumBlock; onChange: (b: CurriculumBlock) => void }) {
     const [full, setFull] = useFullWindow();
     const allBlocks = usePageBlocks();
-    const p = baseProps(block, true, true, onChange, full, setFull, allBlocks);
+    const p = { ...baseProps(block, true, true, onChange, full, setFull, allBlocks), canSaveAnywhere: true };
     return (
       <div className="grid gap-3">
         <TextInput label="Title" value={block.title} onChange={(title) => onChange({ ...block, title })} />

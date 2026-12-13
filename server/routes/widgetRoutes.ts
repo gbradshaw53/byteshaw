@@ -2,6 +2,7 @@ import { Router, type Request, type Response } from 'express';
 import { getDb } from '../firebaseAdmin';
 import { audienceFilter } from '../tenant';
 import type { CurriculumBlock } from '../../src/content/types';
+import { loadBlocks } from '../pageBlocks';
 
 /**
  * Where is a widget? Links made in V7 (Scheme of Work, lesson plans, learning
@@ -31,6 +32,25 @@ let building: Promise<Map<string, WidgetWhere>> | null = null;
 /** Call after a page is saved or deleted so the next lookup rebuilds. */
 export function clearWidgetIndex() {
   index = null;
+  fullCache.clear();
+}
+
+/** Whole widgets of a few types (e.g. every Scheme of Work), with the page each is on; rebuilt after a save. */
+const fullCache = new Map<string, Promise<{ pageId: string; audience?: string; block: CurriculumBlock }[]>>();
+const FULL_TYPES = new Set(['scheme_of_work']);
+
+async function fullBlocks(type: string) {
+  const db = getDb();
+  if (!db) return [];
+  const out: { pageId: string; audience?: string; block: CurriculumBlock }[] = [];
+  const snap = await db.collection('pages').select('blocks', 'audience').get();
+  for (const doc of snap.docs) {
+    const stubs = (doc.get('blocks') || []) as CurriculumBlock[];
+    if (!stubs.some((b) => b?.type === type)) continue;
+    const full = await loadBlocks(db, doc.ref, stubs);
+    for (const b of full) if (b.type === type) out.push({ pageId: doc.id, block: b, ...((doc.get('audience') || b.audience) ? { audience: doc.get('audience') || b.audience } : {}) });
+  }
+  return out;
 }
 
 /** The lessons in a lesson-card deck, with their unit's name. */
@@ -117,6 +137,26 @@ widgetRouter.get('/widgets/all', async (req: Request, res: Response) => {
       .filter(([, w]) => w.type !== 'divider' && canSee(w.audience))
       .map(([id, w]) => ({ id, title: w.title, type: w.type, page: w.page }));
     res.set('Cache-Control', 'private, max-age=120').json(out);
+  } catch (err) {
+    console.error('[widgets]', err);
+    res.status(500).json({ error: 'Something went wrong on the server.' });
+  }
+});
+
+// GET /api/widgets/full?type=scheme_of_work → [{ pageId, block }]: every such widget in full (year/weekly planners and
+// lesson plans look Schemes of Work up by id, as V7 did with all its pages loaded).
+widgetRouter.get('/widgets/full', async (req: Request, res: Response) => {
+  try {
+    const type = String(req.query.type || '');
+    if (!FULL_TYPES.has(type)) return res.status(400).json({ error: 'Not available for that widget type.' });
+    let list = fullCache.get(type);
+    if (!list) {
+      list = fullBlocks(type);
+      fullCache.set(type, list);
+      list.catch(() => fullCache.delete(type));
+    }
+    const canSee = await audienceFilter(req);
+    res.set('Cache-Control', 'no-cache').json((await list).filter((w) => canSee(w.audience)).map(({ pageId, block }) => ({ pageId, block })));
   } catch (err) {
     console.error('[widgets]', err);
     res.status(500).json({ error: 'Something went wrong on the server.' });
