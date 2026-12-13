@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FolderInput, Loader2, Palette, Save, Undo2 } from 'lucide-react';
+import { Eye, FolderInput, Loader2, Palette, Save, Undo2 } from 'lucide-react';
 import AudienceSelect from './AudienceSelect';
 import ThemeEditor from './ThemeEditor';
 import type { PageLayout } from '../../content/types';
@@ -9,7 +9,7 @@ import { appAlert, appConfirm, appError } from '../ui/siteDialog';
 import { headingLabel, moveToHeading } from './moveToHeading';
 
 /** Sticky bar for the page being edited: title, summary, widget layout, theme, Save and Discard. */
-export default function PageEditorBar({ draft: d }: { draft: PageDraft }) {
+export default function PageEditorBar({ draft: d, onPreview }: { draft: PageDraft; onPreview: () => void }) {
   const [themeOpen, setThemeOpen] = useState(false);
   const [moving, setMoving] = useState(false);
   if (!d.draft) return null;
@@ -63,6 +63,9 @@ export default function PageEditorBar({ draft: d }: { draft: PageDraft }) {
           <span className={`text-sm font-bold ${d.dirty ? 'text-amber-ink' : 'text-muted'}`} aria-live="polite">
             {d.saving ? 'Saving…' : d.dirty ? '● Unsaved changes' : 'All changes saved'}
           </span>
+          <button type="button" className="btn btn-outline min-h-11 px-4" onClick={onPreview} title="See the page as readers do (your unsaved changes stay)">
+            <Eye size={16} /> Preview
+          </button>
           <button type="button" className="btn btn-outline min-h-11 px-4" disabled={!d.dirty || d.saving} onClick={async () => (await appConfirm('Throw away your unsaved changes?', { title: 'Discard changes', confirmLabel: 'Discard' })) && d.discard()}>
             <Undo2 size={16} /> Discard
           </button>

@@ -26,5 +26,6 @@
     "allowSyntheticDefaultImports": true,
     "useUnknownInCatchVariables": true,
     "noEmit": true
-  }
+  },
+  "exclude": ["node_modules", "dist", "apps-runner", ".server-apps"]
 }

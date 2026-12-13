@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction to spreadsheets (live)</title>
+<meta name="claude:search" content="An interactive HTML lesson deck introducing spreadsheets to Year 7 pupils. Slides cover what a spreadsheet is, rows, columns, cells and cell references, types of data, computer operators and writing first formulas, with a working mini spreadsheet, a cell reference game, a formula challenge, a practical task card and an exit ticket. Dark navy classroom slide style with fullscreen mode.">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:dark;--bg:#0b1630;--panel:#12224a;--deep:#081027;--line:#24396e;--ink:#eef3ff;--dim:#9fb2dc;--accent:#4da3ff;--good:#3fd29a;--bad:#ff6b7d;--warm:#f5b94a;--fs:1}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(17px*var(--fs))/1.5 Lexend,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+body.big{--fs:1.3}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:10px clamp(14px,3vw,28px);background:var(--deep);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:calc(17px*var(--fs));font-weight:600}
+header h1 span{color:var(--dim);font-weight:400}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tb{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+.tb:hover{border-color:var(--accent)}
+.prog{height:5px;background:var(--deep)}.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+#deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+#deck::-webkit-scrollbar{display:none}
+.s{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(18px,3.5vw,44px) clamp(16px,4vw,56px) 30px}
+.in{max-width:1180px;margin:0 auto}
+.k{display:inline-block;padding:3px 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--dim);font-size:calc(14px*var(--fs))}
+.s h2{font-size:calc(clamp(28px,3.6vw,46px)*var(--fs));line-height:1.08;margin:12px 0 18px}
+.s p{max-width:68ch}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card h3{margin:0 0 6px;font-size:calc(20px*var(--fs))}
+.card p{margin:0;color:var(--dim)}
+ul.t{padding-left:1.2em;margin:0}ul.t li{margin:8px 0}
+.hl{color:var(--warm);font-weight:600}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:600}
+.btn.p{background:var(--accent);border-color:var(--accent);color:#061430}
+.ans{display:none;margin-top:10px;padding:10px 14px;border-radius:12px;background:#0f3a33;border:1px solid var(--good)}
+.ans.on{display:block}
+foot{display:block}
+nav.bar{display:flex;gap:10px;justify-content:center;align-items:center;padding:10px;background:var(--deep);border-top:1px solid var(--line)}
+/* mini spreadsheet */
+.xl{background:#fff;color:#1b2540;border-radius:10px;overflow:hidden;border:1px solid #c5cbd8;box-shadow:0 10px 30px #0006}
+.xl .fb{display:flex;align-items:stretch;border-bottom:1px solid #c5cbd8;background:#f3f5fa}
+.xl .nb{width:74px;flex:none;display:grid;place-items:center;border-right:1px solid #c5cbd8;font-weight:700}
+.xl .fx{flex:none;padding:0 10px;display:grid;place-items:center;color:#6b7694;font-style:italic;border-right:1px solid #c5cbd8}
+.xl input.f{flex:1;border:0;background:#fff;padding:10px;color:#1b2540;font-size:16px;font-family:"JetBrains Mono",monospace}
+.xl .wrap{overflow-x:auto}
+.xl table{border-collapse:collapse;width:100%;font-size:calc(16px*var(--fs))}
+.xl th,.xl td{border:1px solid #d3d8e4;height:40px;padding:0 8px;white-space:nowrap}
+.xl th{background:#e8ecf4;color:#4a5677;font-weight:600;text-align:center;min-width:36px}
+.xl th.on{background:#cfe3c8;color:#1d5c34}
+.xl td{min-width:84px;cursor:cell}
+.xl td.n{text-align:right;font-family:"JetBrains Mono",monospace}
+.xl td.sel{outline:3px solid #1d7a3f;outline-offset:-3px}
+.xl td.hd{font-weight:700;background:#eef4ff}
+.xl td.ok{background:#d8f5e6}.xl td.no{background:#ffe0e4}
+.xl td.flash{background:#ffe27a}
+.xl .tabs{display:flex;gap:2px;background:#e8ecf4;padding:4px 8px 0;border-top:1px solid #c5cbd8}
+.xl .tabs span{background:#fff;padding:4px 14px;border-radius:6px 6px 0 0;font-size:14px;color:#1d7a3f;font-weight:600}
+.lab{display:grid;gap:10px}
+.lab button{text-align:left;display:flex;gap:12px;align-items:center;min-height:52px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel)}
+.lab button.on{border-color:var(--warm);background:#2a2a3a}
+.lab b{color:var(--warm);flex:none;width:9em}
+</style>
+<header>
+  <h1>Introduction to spreadsheets <span>· R (Year 7)</span></h1>
+  <div class="tools"><span id="cnt" class="mono" style="color:var(--dim)"></span><button class="tb" id="fs">⛶ Fullscreen</button></div>
+</header>
+<div class="prog"><i id="bar"></i></div>
+
+<main id="deck">
+
+<section class="s"><div class="in two">
+  <div>
+    <span class="k">Lesson 1 · Spreadsheets</span>
+    <h2>Introduction to spreadsheets</h2>
+    <p>Spreadsheets are used to store, organise and calculate with data. By the end of this lesson you will have written your first formula.</p>
+    <div class="card" style="margin-top:20px">
+      <h3>Learning objectives</h3>
+      <ul class="t">
+        <li>I can <span class="hl">describe</span> what a spreadsheet is and what it is used for</li>
+        <li>I can <span class="hl">identify</span> rows, columns, cells and cell references</li>
+        <li>I can <span class="hl">write</span> a simple formula using + − * /</li>
+      </ul>
+    </div>
+  </div>
+  <div id="s1"></div>
+</div></section>
+
+<section class="s"><div class="in">
+  <span class="k">What is it?</span>
+  <h2>A spreadsheet is a grid that can do maths for you</h2>
+  <p>It looks like a table, but each box can hold a <span class="hl">calculation</span>. Change one number and every answer that uses it updates automatically. Popular spreadsheet software includes <b>Microsoft Excel</b> and <b>Google Sheets</b>.</p>
+  <div class="cards" style="margin-top:22px" id="uses"></div>
+  <p style="color:var(--dim);margin-top:18px">Think: where might <i>you</i> use one? Pocket money, a revision timetable, sports scores…</p>
+</div></section>
+
+<section class="s"><div class="in two">
+  <div>
+    <span class="k">Parts of a spreadsheet</span>
+    <h2>Know your way around</h2>
+    <p>Click each key word to see where it is on the spreadsheet.</p>
+    <div class="lab" id="lab"></div>
+  </div>
+  <div id="s3"></div>
+</div></section>
+
+<section class="s"><div class="in two">
+  <div>
+    <span class="k">Game · Cell references</span>
+    <h2>Find the cell!</h2>
+    <p>A cell reference is the <span class="hl">column letter</span> then the <span class="hl">row number</span>. Click the cell shown as fast as you can.</p>
+    <div class="card" style="text-align:center">
+      <div style="color:var(--dim)">Find</div>
+      <div id="gT" class="mono" style="font-size:calc(64px*var(--fs));font-weight:700;line-height:1.1">–</div>
+      <div id="gS" style="margin:6px 0 12px;color:var(--dim)">Score 0 / 10</div>
+      <button class="btn p" id="gGo">Start</button>
+    </div>
+  </div>
+  <div id="s4"></div>
+</div></section>
+
+<section class="s"><div class="in">
+  <span class="k">Types of data</span>
+  <h2>Text, number or formula?</h2>
+  <p>Cells can hold <span class="hl">text</span> (labels), <span class="hl">numbers</span> (values to calculate with) or <span class="hl">formulas</span> (calculations, always starting with <span class="mono">=</span>). Choose the type for each one.</p>
+  <div class="cards" id="types" style="margin-top:18px"></div>
+</div></section>
+
+<section class="s"><div class="in two">
+  <div>
+    <span class="k">Operators</span>
+    <h2>Computer maths symbols</h2>
+    <p>Your keyboard doesn't have × or ÷ keys, so spreadsheets use these:</p>
+    <div class="cards" id="ops" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+  </div>
+  <div class="card">
+    <h3>Remember BIDMAS</h3>
+    <p>Spreadsheets do <b>* and /</b> before <b>+ and −</b>.</p>
+    <p class="mono" style="font-size:calc(26px*var(--fs));color:var(--ink);margin:14px 0">=2+3*4 → 14</p>
+    <p>Use brackets to change the order:</p>
+    <p class="mono" style="font-size:calc(26px*var(--fs));color:var(--ink);margin:14px 0 0">=(2+3)*4 → 20</p>
+  </div>
+</div></section>
+
+<section class="s"><div class="in two">
+  <div>
+    <span class="k">Your first formula</span>
+    <h2>Every formula starts with <span class="mono">=</span></h2>
+    <p>Click <b>C2</b> and look at the formula bar: it says <span class="mono">=A2+B2</span>, but the cell shows the <i>answer</i>.</p>
+    <p>Now click <b>A2</b> or <b>B2</b>, type a new number in the formula bar and press <b>Enter</b>. Watch C2.</p>
+    <div class="card"><h3>Why use cell references?</h3><p>If you typed <span class="mono">=5+3</span> the answer would never change. <span class="mono">=A2+B2</span> updates whenever the numbers do.</p></div>
+  </div>
+  <div id="s7"></div>
+</div></section>
+
+<section class="s"><div class="in two">
+  <div>
+    <span class="k">Challenge · Tuck shop</span>
+    <h2>Write the formulas</h2>
+    <p>Click a yellow cell, type a formula in the formula bar and press <b>Enter</b>. Use <b>cell references</b>, not numbers!</p>
+    <div class="lab" id="tasks"></div>
+    <p id="tDone" style="color:var(--good);font-weight:600"></p>
+  </div>
+  <div id="s8"></div>
+</div></section>
+
+<section class="s"><div class="in">
+  <span class="k">Main task · Excel</span>
+  <h2>Plan a class party budget</h2>
+  <div class="two">
+    <div class="card"><h3>Steps</h3><ul class="t">
+      <li>Open <b>Excel</b> and start a blank workbook.</li>
+      <li>In row 1 type the headings: <span class="mono">Item · Price · Quantity · Total</span></li>
+      <li>Add at least <b>5 party items</b> with a price and quantity.</li>
+      <li>In D2 write <span class="mono">=B2*C2</span> and do the same for each item.</li>
+      <li>Under your list, add a <b>Grand total</b> using + to add up the totals.</li>
+    </ul></div>
+    <div class="card"><h3>Extension</h3><ul class="t">
+      <li>Your budget is <b>£30</b>. Type 30 into a cell labelled <i>Budget</i>.</li>
+      <li>Write a formula to work out the <b>money left</b>.</li>
+      <li>Change your quantities until you are as close to £0 as possible without going under.</li>
+      <li>Challenge: work out the <b>cost per person</b> for a class of 20 using <span class="mono">/</span>.</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section class="s"><div class="in">
+  <span class="k">Plenary · Exit ticket</span>
+  <h2>Show what you've learned</h2>
+  <div class="cards" id="exit"></div>
+  <div class="card" style="margin-top:18px"><h3>Key words</h3><p id="kw"></p></div>
+</div></section>
+
+</main>
+<nav class="bar"><button class="btn" id="pv">← Back</button><span class="mono" id="cnt2" style="color:var(--dim);min-width:70px;text-align:center"></span><button class="btn p" id="nx">Next →</button></nav>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const COLS='ABCDEFGH';
+const fmt=v=>typeof v==='number'?(Number.isInteger(v)?v:(+v.toFixed(2)).toFixed(2)):v;
+function calc(cells,ref,d=0){
+  const raw=cells[ref];if(raw==null||raw==='')return '';
+  const s=String(raw);
+  if(!s.startsWith('='))return isNaN(s)?s:+s;
+  if(d>20)return '#LOOP';
+  const ex=s.slice(1).toUpperCase().replace(/\s/g,'');
+  if(!/^[A-H0-9+\-*/().]+$/.test(ex)||!ex)return '#ERROR';
+  let bad=false;
+  const js=ex.replace(/([A-H])([1-9]\d?)/g,(m)=>{const v=calc(cells,m,d+1);if(typeof v!=='number'&&v!=='')bad=true;return '('+(v===''?0:v)+')'});
+  if(bad||/[A-Z]/.test(js))return '#VALUE';
+  try{const r=Function('return ('+js+')')();return isFinite(r)?r:'#DIV/0'}catch{return '#ERROR'}
+}
+function Sheet(el,o){
+  const cells={...o.cells};let sel=o.start||null;
+  el.innerHTML=`<div class="xl"><div class="fb"><div class="nb mono"></div><div class="fx">fx</div><input class="f" ${o.edit?'':'readonly'} aria-label="Formula bar" placeholder="${o.edit?'Click a cell, then type here':''}"></div><div class="wrap"><table></table></div><div class="tabs"><span>${o.tab||'Sheet1'}</span></div></div>`;
+  const nb=el.querySelector('.nb'),fb=el.querySelector('.f'),tb=el.querySelector('table');
+  const api={cells,hl:{},onPick:null,onEdit:null,
+    draw(){let h='<tr><th></th>';for(let c=0;c<o.cols;c++)h+=`<th class="${sel&&sel[0]===COLS[c]?'on':''}">${COLS[c]}</th>`;h+='</tr>';
+      for(let r=1;r<=o.rows;r++){h+=`<tr><th class="${sel&&+sel.slice(1)===r?'on':''}">${r}</th>`;
+        for(let c=0;c<o.cols;c++){const id=COLS[c]+r,v=calc(cells,id);
+          h+=`<td data-r="${id}" class="${typeof v==='number'?'n':''} ${id===sel?'sel':''} ${(o.head||[]).includes(id)?'hd':''} ${api.hl[id]||''}">${fmt(v)}</td>`}h+='</tr>'}
+      tb.innerHTML=h;nb.textContent=sel||'';fb.value=sel?(cells[sel]??''):''},
+    select(id){sel=id;api.draw();api.onPick&&api.onPick(id)}};
+  tb.onclick=e=>{const td=e.target.closest('td');if(td){api.select(td.dataset.r);if(o.edit){fb.focus();fb.select()}}};
+  fb.onkeydown=e=>{if(e.key==='Enter'&&sel&&o.edit){cells[sel]=fb.value.trim();api.draw();api.onEdit&&api.onEdit(sel);e.preventDefault()}};
+  api.draw();return api;
+}
+
+/* slide 1 */
+Sheet($('s1'),{cols:4,rows:5,start:'D2',head:['A1','B1','C1','D1'],tab:'Sports day',
+  cells:{A1:'House',B1:'Running',C1:'Jumping',D1:'Total',A2:'Darwin',B2:24,C2:18,D2:'=B2+C2',A3:'Fry',B3:19,C3:22,D3:'=B3+C3',A4:'Hodgkin',B4:21,C4:20,D4:'=B4+C4',A5:'Lovelace',B5:26,C5:17,D5:'=B5+C5'}});
+
+/* slide 2 */
+$('uses').innerHTML=[['Budgets','Tracking pocket money, bills or how much a school trip costs.'],['Sport','League tables, match scores and athletes\' times.'],['Science','Recording experiment results and drawing graphs.'],['Business','Sales, stock, wages and profits.'],['School','Timetables, registers and test results.']]
+ .map(([h,p])=>`<div class="card"><h3>${h}</h3><p>${p}</p></div>`).join('');
+
+/* slide 3 */
+const s3=Sheet($('s3'),{cols:5,rows:6,cells:{A1:'Name',B1:'Score',A2:'Asha',B2:12,A3:'Bea',B3:15,A4:'Cara',B4:9},head:['A1','B1']});
+const parts=[
+ ['Column','Runs down. Labelled with letters.',()=>{for(let r=1;r<=6;r++)s3.hl['C'+r]='flash'}],
+ ['Row','Runs across. Labelled with numbers.',()=>{for(const c of 'ABCDE')s3.hl[c+'4']='flash'}],
+ ['Cell','One box, where a row and column cross.',()=>{s3.hl.D3='flash'}],
+ ['Cell reference','The cell\'s name, e.g. B3. Shown in the Name Box (top left).',()=>{s3.select('B3')}],
+ ['Active cell','The selected cell, with a green border.',()=>{s3.select('B2')}],
+ ['Formula bar','Shows what is really in the selected cell (next to fx).',()=>{s3.select('B4')}],
+ ['Worksheet tab','A workbook can have many sheets. Tabs are at the bottom.',()=>{}]];
+$('lab').innerHTML=parts.map(([b,t],i)=>`<button data-i="${i}"><b>${b}</b><span>${t}</span></button>`).join('');
+$('lab').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('lab').children].forEach(x=>x.classList.toggle('on',x===b));s3.hl={};parts[b.dataset.i][2]();s3.draw()};
+
+/* slide 4 game */
+const g=Sheet($('s4'),{cols:8,rows:8,cells:{}});let tgt=null,sc=0,rd=0;
+const pick=()=>{tgt=COLS[Math.random()*8|0]+(1+(Math.random()*8|0));$('gT').textContent=tgt};
+$('gGo').onclick=()=>{sc=0;rd=0;g.hl={};g.draw();pick();$('gS').textContent='Score 0 / 10';$('gGo').textContent='Restart'};
+g.onPick=id=>{if(!tgt)return;rd++;const ok=id===tgt;if(ok)sc++;g.hl={[tgt]:ok?'ok':'no'};if(!ok)g.hl[id]='no';g.draw();
+  $('gS').textContent=`Score ${sc} / 10`+(ok?' ✓':` ✗ (that was ${id})`);
+  if(rd>=10){$('gT').textContent=sc>=8?'Star!':'Done';tgt=null}else setTimeout(()=>{g.hl={};g.draw();pick()},ok?350:900)};
+
+/* slide 5 */
+const T=[['Price','Text'],['3.50','Number'],['=B2*C2','Formula'],['Hockey','Text'],['42','Number'],['=A1+A2','Formula'],['Total cost','Text'],['=D2/4','Formula']];
+$('types').innerHTML=T.map(([v,a],i)=>`<div class="card" data-a="${a}"><div class="mono" style="font-size:calc(28px*var(--fs));margin-bottom:10px">${v}</div><div style="display:flex;gap:6px;flex-wrap:wrap">${['Text','Number','Formula'].map(x=>`<button class="btn" style="min-height:44px;padding:0 10px">${x}</button>`).join('')}</div></div>`).join('');
+$('types').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.closest('.card'),ok=b.textContent===c.dataset.a;
+  c.querySelectorAll('button').forEach(x=>{x.style.background='';x.style.borderColor=''});b.style.background=ok?'#0f3a33':'#4a1d26';b.style.borderColor=ok?'var(--good)':'var(--bad)'};
+
+/* slide 6 */
+$('ops').innerHTML=[['+','Add','=A1+B1'],['-','Subtract','=A1-B1'],['*','Multiply','=A1*B1'],['/','Divide','=A1/B1']]
+ .map(([s,n,e])=>`<div class="card"><div class="mono" style="font-size:calc(56px*var(--fs));font-weight:700;color:var(--accent);line-height:1">${s}</div><h3 style="margin-top:8px">${n}</h3><p class="mono">${e}</p></div>`).join('');
+
+/* slide 7 */
+Sheet($('s7'),{edit:1,cols:3,rows:3,start:'C2',head:['A1','B1','C1'],cells:{A1:'Number 1',B1:'Number 2',C1:'Answer',A2:5,B2:3,C2:'=A2+B2',A3:10,B3:4,C3:'=A3*B3'}});
+
+/* slide 8 challenge */
+const shop=Sheet($('s8'),{edit:1,cols:4,rows:5,head:['A1','B1','C1','D1'],tab:'Tuck shop',
+  cells:{A1:'Item',B1:'Price (£)',C1:'Quantity',D1:'Total (£)',A2:'Crisps',B2:0.8,C2:3,A3:'Juice',B3:1.2,C3:2,A4:'Cookie',B4:0.5,C4:4,A5:'Grand total'}});
+const TK=[['D2','Total for crisps (price × quantity)',2.4],['D3','Total for juice',2.4],['D4','Total for cookies',2],['D5','Grand total (add the three totals)',6.8]];
+const drawT=()=>{let n=0;$('tasks').innerHTML=TK.map(([c,t,v])=>{const raw=String(shop.cells[c]||''),r=calc(shop.cells,c);
+  const ok=raw.startsWith('=')&&/[A-H]\d/i.test(raw)&&typeof r==='number'&&Math.abs(r-v)<1e-9;if(ok)n++;
+  const tried=raw!=='';shop.hl[c]=ok?'ok':tried?'no':'flash';
+  return `<button data-c="${c}" class="${ok?'on':''}"><b class="mono">${ok?'✓ ':''}${c}</b><span>${t}${tried&&!ok?(raw.startsWith('=')?(/[A-H]\d/i.test(raw)?' — not quite, check your formula':' — use cell references!'):' — formulas start with ='):''}</span></button>`}).join('');
+  shop.draw();$('tDone').textContent=n===4?'All done! Now try changing a quantity and watch the totals update.':''};
+$('tasks').onclick=e=>{const b=e.target.closest('button');if(b){shop.select(b.dataset.c);$('s8').querySelector('.f').focus()}};
+shop.onEdit=drawT;drawT();
+
+/* slide 9 */
+$('exit').innerHTML=[['What is the cell reference for column B, row 4?','B4: column letter first, then row number.'],
+ ['What must every formula start with?','An equals sign: ='],
+ ['Write a formula to multiply A2 by B2.','=A2*B2'],
+ ['Why use cell references instead of typing numbers?','The answer updates automatically when the numbers change.']]
+ .map(([q,a],i)=>`<div class="card"><h3>${i+1}. ${q}</h3><button class="btn" style="margin-top:10px">Reveal</button><div class="ans mono">${a}</div></div>`).join('');
+$('exit').onclick=e=>{const b=e.target.closest('button');if(b)b.nextElementSibling.classList.toggle('on')};
+$('kw').innerHTML=['spreadsheet','row','column','cell','cell reference','formula','operator','formula bar'].map(w=>`<span class="k" style="margin:4px 4px 0 0;color:var(--ink)">${w}</span>`).join('');
+
+/* deck nav */
+const deck=$('deck'),S=[...deck.children];let cur=0,locked=false;const subs=[];
+const show=()=>{$('cnt').textContent=$('cnt2').textContent=`${cur+1} / ${S.length}`;$('bar').style.width=((cur+1)/S.length*100)+'%';$('pv').disabled=locked||cur===0;$('nx').disabled=locked||cur===S.length-1;subs.forEach(f=>f(cur))};
+const go=i=>{cur=Math.max(0,Math.min(S.length-1,i));S[cur].scrollIntoView({block:'nearest',inline:'start'});show()};
+const obs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const n=S.indexOf(e.target);if(n!==cur){cur=n;show()}}},{root:deck,threshold:.6});
+S.forEach(s=>obs.observe(s));
+$('pv').onclick=()=>go(cur-1);$('nx').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
+  if(!locked&&e.key==='ArrowRight'){e.preventDefault();go(cur+1)}else if(!locked&&e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}else if(e.key.toLowerCase()==='f')$('fs').click()});
+$('fs').onclick=async()=>{const big=!document.body.classList.contains('big');document.body.classList.toggle('big',big);
+  try{big?await document.documentElement.requestFullscreen():document.fullscreenElement&&await document.exitFullscreen()}catch{}};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('big')});
+addEventListener('resize',()=>S[cur].scrollIntoView({block:'nearest',inline:'start'}));
+/* API for live-client.js */
+window.DeckName='spreadsheets-intro';
+window.Deck={count:S.length,cur:()=>cur,go,onChange:f=>subs.push(f),
+  lock:on=>{locked=!!on;deck.style.overflowX=on?'hidden':'';show()}};
+window.DeckPolls={
+ 0:[{q:'In a table, which way does a row go?',o:['Across','Down','Diagonally','Round the edge'],a:0},
+    {q:'Which key does a computer use for multiply?',o:['x','×','*','#'],a:2},
+    {q:'Which key does a computer use for divide?',o:['÷','/','\\','%'],a:1},
+    {q:'What does the computer work out: 2 + 3 * 4',o:['20','14','24','9'],a:1}],
+ 1:[{q:'Which of these is spreadsheet software?',o:['Word','Excel','PowerPoint','Paint'],a:1},
+    {q:'Where would YOU most like to use a spreadsheet?',o:['Pocket money','Sports scores','Revision timetable','Science results'],a:null}],
+ 2:[{q:'In a spreadsheet, columns are labelled with…',o:['Numbers','Letters','Colours','Names'],a:1}],
+ 3:[{q:'What is the cell reference for column D, row 7?',o:['7D','D7','D-7','G4'],a:1}],
+ 4:[{q:'What type of data is =B2*C2?',o:['Text','Number','Formula'],a:2}],
+ 5:[{q:'Which formula multiplies A1 by B1?',o:['=A1xB1','=A1*B1','A1*B1','=A1÷B1'],a:1},
+    {q:'What does =(2+3)*4 give?',o:['14','20','24','9'],a:1}],
+ 6:[{q:'Every formula starts with…',o:['=','+','*','#'],a:0}],
+ 7:[{q:'Which formula works out the total for crisps?',o:['=0.8*3','=B2*C2','B2*C2','=B2+C2'],a:1}],
+ 8:[{q:'What is the formula for money left from a £30 budget, if the grand total is in D8?',o:['=D8-30','=30-D8','30-D8','=30+D8'],a:1}],
+ 9:[{q:'Why use cell references instead of typing numbers?',o:['They look neater','Answers update when the numbers change','They are shorter','Excel won\'t accept numbers'],a:1},
+    {q:'How confident do you feel writing a formula now?',o:['Very confident','Mostly OK','A bit unsure','Not yet'],a:null}]
+};
+show();
+}
+</script>
+<script src="live-client.js"></script>
+</body>
+</html>

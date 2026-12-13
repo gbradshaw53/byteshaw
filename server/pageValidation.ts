@@ -121,6 +121,8 @@ export function cleanBlocks(input: unknown): CurriculumBlock[] {
     if (assets) out.htmlImages = assets;
     else delete out.htmlImages;
     if (b.type === 'tabbed_html') out.tabbedHtmlTabs = cleanTabs(b.tabbedHtmlTabs, i + 1);
+    delete out.serverAppData;
+    if (b.type === 'server_app') out.serverAppData = cleanServerApp(b.serverAppData);
     // The tile's own icon / picture (admins choose them; empty = automatic).
     if (typeof b.tileIcon === 'string' && /^[a-z0-9-]{1,40}$/.test(b.tileIcon)) out.tileIcon = b.tileIcon;
     else delete out.tileIcon;
@@ -140,6 +142,26 @@ export function cleanBlocks(input: unknown): CurriculumBlock[] {
     throw new ValidationError(`This page is too large to save (${(size / 1024 / 1024).toFixed(1)} MB, limit 24 MB). Split it into two pages.`);
   }
   return blocks;
+}
+
+/** Server app: what the upload reported, and how the frame is shown. */
+function cleanServerApp(value: unknown): CurriculumBlock['serverAppData'] {
+  const v = (value ?? {}) as Record<string, unknown>;
+  const num = (x: unknown, max: number) => (typeof x === 'number' && Number.isFinite(x) && x >= 0 ? Math.min(Math.round(x), max) : undefined);
+  const out: NonNullable<CurriculumBlock['serverAppData']> = {};
+  if (typeof v.version === 'string' && /^[a-f0-9]{16,64}$/.test(v.version)) out.version = v.version;
+  if (typeof v.entry === 'string' && /^[\w./ -]{1,200}$/.test(v.entry) && !v.entry.includes('..')) out.entry = v.entry;
+  const fileCount = num(v.fileCount, 100_000);
+  if (fileCount !== undefined) out.fileCount = fileCount;
+  const size = num(v.size, 1e10);
+  if (size !== undefined) out.size = size;
+  if (typeof v.uploadedAt === 'string' && !Number.isNaN(Date.parse(v.uploadedAt))) out.uploadedAt = v.uploadedAt.slice(0, 40);
+  const startPath = cleanText(v.startPath, 200).replace(/^\/+/, '');
+  if (startPath && /^[\w./?=&%#-]+$/.test(startPath) && !startPath.includes('..')) out.startPath = startPath;
+  const height = num(v.height, 4000);
+  if (height) out.height = height;
+  if (v.defaultFullWindow === true) out.defaultFullWindow = true;
+  return out;
 }
 
 /** widget_link: a ByteShaw page address (/learn/...) and the widget's id and type on that page. */

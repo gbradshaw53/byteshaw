@@ -1,0 +1,21 @@
+{
+  "name": "byteshaw-apps-runner",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Runs the Node.js server apps admins upload to ByteShaw's server-app widgets, each in its own locked-down process.",
+  "type": "module",
+  "main": "runner.mjs",
+  "scripts": {
+    "start": "node runner.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@google-cloud/storage": "^7.16.0",
+    "express": "^4.22.3",
+    "jszip": "^3.10.2",
+    "socket.io": "^4.8.1",
+    "ws": "^8.18.3"
+  }
+}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowDown, ArrowUp, ChevronDown, ChevronUp, Copy, FolderInput, Lock, LockOpen, Pencil, Shapes, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, ChevronDown, ChevronUp, Copy, FolderInput, Lock, LockOpen, Pencil, Shapes, Trash2 } from 'lucide-react';
 import type { CurriculumBlock } from '../../content/types';
 import { getWidget } from '../../widgets/registry';
 import { IconButton } from '../../widgets/shared/fields';
@@ -58,11 +58,17 @@ export default function BlockFrame(p: Props) {
             </button>
           )}
           <AudienceSelect compact value={p.block.audience} onChange={(audience) => p.onChange({ ...p.block, audience })} className="mr-1 rounded-lg border border-line bg-surface px-2 py-1 text-xs" />
-          {Editor && (
-            <IconButton label={p.editing ? 'Close settings' : 'Edit'} active={p.editing} onClick={p.onToggleEdit}>
-              <Pencil size={15} />
-            </IconButton>
-          )}
+          {Editor &&
+            (p.editing ? (
+              // While editing, say plainly how to close the editor.
+              <button type="button" onClick={p.onToggleEdit} title="Close the editor (your changes stay; Save keeps them)" className="mr-1 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-teal bg-teal px-3 text-sm font-bold text-white hover:brightness-110">
+                <Check size={15} aria-hidden="true" /> Done
+              </button>
+            ) : (
+              <IconButton label="Edit" onClick={p.onToggleEdit}>
+                <Pencil size={15} />
+              </IconButton>
+            ))}
           <IconButton label="Move up" disabled={p.index === 0} onClick={() => p.onMove(-1)}><ArrowUp size={15} /></IconButton>
           <IconButton label="Move down" disabled={p.index === p.count - 1} onClick={() => p.onMove(1)}><ArrowDown size={15} /></IconButton>
           {p.onMoveToPage && <IconButton label="Move to another page or section" onClick={p.onMoveToPage}><FolderInput size={15} /></IconButton>}

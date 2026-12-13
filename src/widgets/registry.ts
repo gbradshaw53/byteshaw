@@ -15,6 +15,7 @@ import { binaryConverterWidget } from './interactive/BinaryConverterWidget';
 import { logicGateWidget } from './interactive/LogicGateWidget';
 import { htmlWidget } from './interactive/HtmlWidget';
 import { tabbedHtmlWidget } from './interactive/TabbedHtmlWidget';
+import { serverAppWidget } from './serverApp/ServerAppWidget';
 import { blockCodingWidget } from './scratch/BlockCodingWidget';
 import { spaceJumpWidget } from './scratch/SpaceJumpWidget';
 import { heroWidget } from './v7/HeroWidget';
@@ -54,6 +55,7 @@ export const WIDGETS: WidgetDefinition[] = [
   logicGateWidget,
   htmlWidget,
   tabbedHtmlWidget,
+  serverAppWidget,
   computationalThinkingWidget,
   aiAcademyWidget,
   recursionWidget,

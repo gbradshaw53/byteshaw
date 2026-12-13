@@ -73,3 +73,24 @@ Either way, the server and all data stay in London.
 - Logs: Cloud Run → `byteshaw` → *Logs*. The `_Default` sink sends them to the London log bucket `byteshaw-london`.
 - A healthy start logs `[Firebase Admin] Project byteshaw-site, Firestore database "byteshaw"` and
   `[Storage] Uploads go to bucket "byteshaw-site-uploads"`.
+
+## Server apps (the "Server app" widget)
+
+Uploaded Node.js apps run in a second Cloud Run service, `byteshaw-apps`, built from `apps-runner/`. It has its own
+service account that can only read the server-apps bucket, so an app can't reach ByteShaw's data. It runs one
+instance (`--max-instances 1`), so everyone in a live session reaches the same app; it scales to zero when unused.
+
+Once:
+
+```
+gcloud storage buckets create gs://byteshaw-server-apps --location europe-west2 --uniform-bucket-level-access --public-access-prevention --project byteshaw-site
+gcloud storage buckets add-iam-policy-binding gs://byteshaw-server-apps --member serviceAccount:byteshaw-run@byteshaw-site.iam.gserviceaccount.com --role roles/storage.objectAdmin
+gcloud iam service-accounts create byteshaw-apps --display-name "ByteShaw app runner" --project byteshaw-site
+gcloud storage buckets add-iam-policy-binding gs://byteshaw-server-apps --member serviceAccount:byteshaw-apps@byteshaw-site.iam.gserviceaccount.com --role roles/storage.objectViewer
+gcloud run deploy byteshaw-apps --source apps-runner --region europe-west2 --project byteshaw-site --service-account byteshaw-apps@byteshaw-site.iam.gserviceaccount.com --allow-unauthenticated --max-instances 1 --concurrency 1000 --timeout 3600 --memory 1Gi --set-env-vars SERVER_APPS_BUCKET=byteshaw-server-apps
+gcloud run services update byteshaw --region europe-west2 --project byteshaw-site --update-env-vars SERVER_APPS_BUCKET=byteshaw-server-apps,APPS_URL=https://<byteshaw-apps address>
+```
+
+Pupils' browsers connect to the `byteshaw-apps` address directly (it is ByteShaw's own server in London), so
+WebSockets work even on school addresses that go through Firebase Hosting. To update the runner later, repeat the
+`gcloud run deploy byteshaw-apps` line; uploaded apps don't need a deploy.

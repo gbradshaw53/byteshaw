@@ -1,0 +1,37 @@
+{
+  "title": "Computer Science live quiz",
+  "seconds": 20,
+  "questions": [
+    {
+      "question": "What is 1011 in binary as a denary number?",
+      "options": ["9", "11", "13", "15"],
+      "answer": 1
+    },
+    {
+      "question": "Which part of the CPU carries out calculations and comparisons?",
+      "options": ["Control unit", "Cache", "ALU", "Program counter"],
+      "answer": 2
+    },
+    {
+      "question": "How many bits are in one byte?",
+      "options": ["4", "8", "16", "1024"],
+      "answer": 1
+    },
+    {
+      "question": "Which protocol is used to send web pages securely?",
+      "options": ["FTP", "SMTP", "HTTP", "HTTPS"],
+      "answer": 3
+    },
+    {
+      "question": "Which logic gate outputs 1 only when both inputs are 1?",
+      "options": ["OR", "AND", "NOT", "XOR"],
+      "answer": 1
+    },
+    {
+      "question": "What does RAM lose when the power is switched off?",
+      "options": ["Nothing", "Its contents", "Its clock speed", "Its address bus"],
+      "answer": 1,
+      "seconds": 15
+    }
+  ]
+}

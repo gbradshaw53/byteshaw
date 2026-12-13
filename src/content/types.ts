@@ -28,6 +28,7 @@ export const BLOCK_TYPES = [
   'binary_converter',
   'logic_gate_builder',
   'html',
+  'server_app',
   'block_coding_intro',
   'space_platform_jump',
   'hero',
@@ -128,6 +129,23 @@ export interface HtmlAppData {
   assetFolder?: string;
 }
 
+/** Server app widget: Node.js code an admin uploaded, run by ByteShaw's app runner at <APPS_URL>/apps/<widget id>/. */
+export interface ServerAppData {
+  /** The uploaded version (part of its content hash), so readers' frames reload when it changes. */
+  version?: string;
+  /** The file that starts it, e.g. "server.js". */
+  entry?: string;
+  fileCount?: number;
+  size?: number;
+  uploadedAt?: string;
+  /** Page the frame opens at, e.g. "host.html" ("" = the app's home page). */
+  startPath?: string;
+  /** Frame height in pixels. */
+  height?: number;
+  /** Readers get the full-window view straight away. */
+  defaultFullWindow?: boolean;
+}
+
 /** V7 "Tech spotlight" banner. imageTopic picks the colour (cyber_security, computer_network, artificial_intelligence, quantum_physics). */
 export interface SpotlightData {
   title: string;
@@ -203,6 +221,8 @@ export interface CurriculumBlock extends V7WidgetFields {
   binaryConverterData?: BinaryConverterData;
   logicGateBuilderData?: LogicGateBuilderData;
   htmlAppData?: HtmlAppData;
+  /** Server app widget: the uploaded app and how it's shown. */
+  serverAppData?: ServerAppData;
   /** HTML widget: extra files by name (style.css, script.js, logo.png as a data: URL…). index.html is htmlAppData.html. */
   codeFiles?: Record<string, string>;
   /** HTML widget: uploaded files (pictures, sound, fonts…) in file storage. */
@@ -238,7 +258,7 @@ export function isValidCodeFileName(name: string): boolean {
 /** Every block field the server keeps; anything else sent is dropped. */
 export const BLOCK_FIELDS: (keyof CurriculumBlock)[] = [
   'id', 'type', 'title', 'content', 'locked', 'audience', 'imageData', 'youtubeId', 'calloutData', 'quizData', 'codeData',
-  'dictionaryData', 'webLinks', 'bubbleSortData', 'binaryConverterData', 'logicGateBuilderData', 'htmlAppData',
+  'dictionaryData', 'webLinks', 'bubbleSortData', 'binaryConverterData', 'logicGateBuilderData', 'htmlAppData', 'serverAppData',
   'codeFiles', 'htmlImages', 'spotlight', 'activities', 'resources', 'cardContainerData', 'gcsePythonData', 'data',
   'cardDescription', 'linkTarget', 'tileIcon', 'tilePicture',
   ...V7_DATA_FIELDS,

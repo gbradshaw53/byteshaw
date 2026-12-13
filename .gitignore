@@ -17,3 +17,8 @@ coverage/
 
 # Read-only export of Downe House's curriculum from Compshaw (import input; not ours to publish)
 /.v7-export/
+
+# Server-app widgets: uploaded apps when developing, and the runner's unpacked copies
+/.server-apps/
+/apps-runner/apps/
+/apps-runner/node_modules/

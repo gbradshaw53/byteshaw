@@ -1,0 +1,10 @@
+{
+  "name": "live-quiz",
+  "private": true,
+  "description": "Live quiz: the teacher hosts, pupils join with a code. Edit questions.json for your own questions.",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

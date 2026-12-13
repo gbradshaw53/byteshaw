@@ -1,0 +1,6 @@
+/* Fonts served with the app (not from Google): Lexend and JetBrains Mono, from @fontsource (SIL Open Font Licence). */
+@font-face { font-family: Lexend; font-weight: 400; font-display: swap; src: url(fonts/lexend-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: Lexend; font-weight: 600; font-display: swap; src: url(fonts/lexend-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: Lexend; font-weight: 700; font-display: swap; src: url(fonts/lexend-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 500; font-display: swap; src: url(fonts/jetbrains-mono-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 700; font-display: swap; src: url(fonts/jetbrains-mono-latin-700-normal.woff2) format('woff2'); }

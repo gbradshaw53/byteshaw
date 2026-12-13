@@ -13,3 +13,6 @@ local-data/
 *.log
 *service-account*.json
 *-firebase-adminsdk-*.json
+apps-runner/node_modules/
+apps-runner/apps/
+.server-apps/

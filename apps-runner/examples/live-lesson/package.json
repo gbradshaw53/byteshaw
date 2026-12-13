@@ -1,0 +1,10 @@
+{
+  "name": "live-lesson",
+  "private": true,
+  "description": "Slides the teacher drives live; pupils follow with a 4-letter code and vote on polls.",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}

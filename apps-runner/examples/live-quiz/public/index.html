@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Join the quiz</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <!-- Enter the code (and a name, if the teacher lets pupils choose) -->
+    <section id="join" class="card center stack" style="max-width:420px;margin:8vh auto 0">
+      <h1>Join the quiz</h1>
+      <form id="joinForm" class="stack">
+        <input id="code" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="Game code" aria-label="Game code">
+        <input id="name" class="hidden" autocomplete="off" maxlength="16" placeholder="Your name" aria-label="Your name">
+        <button type="submit">Join</button>
+        <div id="joinError" class="error" role="alert"></div>
+      </form>
+      <a class="muted" href="host.html">Teacher? Host a game</a>
+    </section>
+
+    <section id="wait" class="card center stack hidden">
+      <h2>You’re in!</h2>
+      <p>You are <strong id="me"></strong></p>
+      <p class="muted" id="waitText">Look at the board: the quiz will start soon.</p>
+    </section>
+
+    <section id="ask" class="card hidden">
+      <div class="row" style="justify-content:space-between"><span class="muted" id="qNum"></span><span class="timer" id="timer"></span></div>
+      <h2 id="qText"></h2>
+      <div class="options" id="options"></div>
+    </section>
+
+    <section id="result" class="card center stack hidden">
+      <div class="result" id="resultText"></div>
+      <p id="resultDetail"></p>
+      <p class="muted">Score: <strong id="score">0</strong></p>
+    </section>
+
+    <section id="message" class="card center stack hidden">
+      <h2 id="messageTitle"></h2>
+      <p id="messageText"></p>
+      <button type="button" onclick="location.reload()">Join another game</button>
+    </section>
+  </main>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="play.js"></script>
+</body>
+</html>

@@ -16,6 +16,8 @@ import { moveWidgetRouter } from './server/routes/moveWidgetRoute';
 import { widgetSaveRouter } from './server/routes/widgetSaveRoute';
 import { widgetRouter, widgetShortLinkRouter } from './server/routes/widgetRoutes';
 import { vendorFileFilter, vendorRouter } from './server/routes/vendorRoutes';
+import { serverAppRouter } from './server/routes/serverAppRoutes';
+import { startDevAppsRunner } from './server/devAppsRunner';
 import { initFirebaseAdmin } from './server/firebaseAdmin';
 import { injectMeta, metaFor, seoRouter, siteUrl } from './server/seo';
 import { initFileStorage } from './server/fileStorage';
@@ -52,6 +54,7 @@ async function startServer() {
   app.use('/api', siteRouter);
   app.use('/api', schoolRouter);
   app.use('/api', widgetRouter);
+  app.use('/api', serverAppRouter);
   // /w/<widget id>: short links to a widget wherever it is.
   app.use(widgetShortLinkRouter);
   // Uploaded files, served to everyone at /uploads/<path>.
@@ -72,6 +75,8 @@ async function startServer() {
     !fs.existsSync(path.join(process.cwd(), 'vite.config.ts'));
 
   if (!isProduction) {
+    // Server-app widgets: run their apps on this computer too (apps-runner/, port 3002).
+    startDevAppsRunner();
     const vite = await createViteServer({
       // Own live-reload port, so it doesn't clash with Compshaw's (24678).
       server: { middlewareMode: true, hmr: process.env.DISABLE_HMR === 'true' ? false : { port: HMR_PORT } },

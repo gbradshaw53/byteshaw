@@ -10,6 +10,8 @@ WORKDIR /app
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/package.json ./package.json
+# Built-in examples for the Server app widget (the app runner itself is its own service: apps-runner/).
+COPY --from=build /app/apps-runner/examples ./apps-runner/examples
 ENV NODE_ENV=production
 ENV PORT=8080
 EXPOSE 8080

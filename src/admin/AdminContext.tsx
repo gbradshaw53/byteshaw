@@ -71,6 +71,13 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   return <AdminContext.Provider value={value}>{children}</AdminContext.Provider>;
 }
 
+/** Shows its contents as readers see them (admin mode off), e.g. the page editor's Preview. */
+export function ReaderPreview({ children }: { children: ReactNode }) {
+  const ctx = useContext(AdminContext);
+  const value = useMemo(() => (ctx ? { ...ctx, adminMode: false } : null), [ctx]);
+  return <AdminContext.Provider value={value}>{children}</AdminContext.Provider>;
+}
+
 export function useAdmin(): AdminState {
   const ctx = useContext(AdminContext);
   if (!ctx) throw new Error('useAdmin must be used inside <AdminProvider>');

@@ -13,3 +13,6 @@ docs
 *.md
 firebase-debug.log
 firestore-debug.log
+apps-runner/node_modules
+apps-runner/apps
+.server-apps

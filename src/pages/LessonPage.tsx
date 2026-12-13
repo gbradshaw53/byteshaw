@@ -1,11 +1,12 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
+import { Eye, Pencil } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { isStage, type Page } from '../content/types';
 import { STAGES } from '../data/stages';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { usePage, useStagePages } from '../hooks/usePages';
 import { usePageDraft } from '../hooks/usePageDraft';
-import { useAdmin } from '../admin/AdminContext';
+import { ReaderPreview, useAdmin } from '../admin/AdminContext';
 import StageSidebar from '../components/learn/StageSidebar';
 import StorageNotice from '../components/learn/StorageNotice';
 import { BlockEditor, BlockView } from '../components/learn/BlockList';
@@ -41,6 +42,9 @@ function Lesson({ stage, slug }: { stage: Parameters<typeof usePage>[0]; slug: s
   const draft = usePageDraft(page.data, onSaved, reloadAll);
   const info = STAGES.find((s) => s.id === stage)!;
   const shown = adminMode ? draft.draft : page.data;
+  // Preview (admin mode): the page as readers see it, with any unsaved changes.
+  const [previewWanted, setPreviewing] = useState(false);
+  const previewing = adminMode && previewWanted;
   usePageTitle(shown?.title ? `${shown.title} — ${info.tabLabel}` : page.error && !page.loading ? "Page not found" : info.tabLabel);
 
   return (
@@ -61,14 +65,33 @@ function Lesson({ stage, slug }: { stage: Parameters<typeof usePage>[0]; slug: s
 
           {shown && (
             <>
-              {adminMode && <PageEditorBar draft={draft} />}
+              {adminMode && !previewing && <PageEditorBar draft={draft} onPreview={() => setPreviewing(true)} />}
+              {previewing && (
+                <div className="sticky top-[73px] z-40 mb-5 flex flex-wrap items-center gap-3 rounded-2xl border-2 border-amber bg-card p-3 shadow-lg">
+                  <Eye size={18} className="text-amber" aria-hidden="true" />
+                  <span className="mr-auto text-sm font-semibold">
+                    Preview: how readers see this page{draft.dirty ? ', with your unsaved changes' : ''}.
+                  </span>
+                  <button type="button" className="btn btn-teal min-h-11 px-4" onClick={() => setPreviewing(false)}>
+                    <Pencil size={16} /> Back to editing
+                  </button>
+                </div>
+              )}
               <header className="mb-7">
                 <h1 className="mt-0 mb-2 text-[clamp(30px,4vw,44px)] leading-[1.05] tracking-tight">{shown.title || 'Untitled page'}</h1>
                 {shown.summary && <p className="m-0 text-lg text-muted">{shown.summary}</p>}
               </header>
               <PageIdContext.Provider value={shown.id}>
               <PageBlocksContext.Provider value={shown.blocks}>
-                {adminMode ? <BlockEditor draft={draft} /> : <BlockView blocks={shown.blocks} layout={shown.layout} />}
+                {previewing ? (
+                  <ReaderPreview>
+                    <BlockView blocks={shown.blocks} layout={shown.layout} />
+                  </ReaderPreview>
+                ) : adminMode ? (
+                  <BlockEditor draft={draft} />
+                ) : (
+                  <BlockView blocks={shown.blocks} layout={shown.layout} />
+                )}
               </PageBlocksContext.Provider>
               </PageIdContext.Provider>
             </>
