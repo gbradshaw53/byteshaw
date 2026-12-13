@@ -109,6 +109,20 @@ widgetRouter.get('/widgets/by-type', async (req: Request, res: Response) => {
   }
 });
 
+// GET /api/widgets/all → every widget the visitor can see: [{ id, title, type, page }] (the Scheme of Work / lesson plan link picker).
+widgetRouter.get('/widgets/all', async (req: Request, res: Response) => {
+  try {
+    const canSee = await audienceFilter(req);
+    const out = [...(await getIndex()).entries()]
+      .filter(([, w]) => w.type !== 'divider' && canSee(w.audience))
+      .map(([id, w]) => ({ id, title: w.title, type: w.type, page: w.page }));
+    res.set('Cache-Control', 'private, max-age=120').json(out);
+  } catch (err) {
+    console.error('[widgets]', err);
+    res.status(500).json({ error: 'Something went wrong on the server.' });
+  }
+});
+
 // GET /api/widgets/lessons → every lesson (from lesson-card decks) the visitor can see, with its deck and page (Teachers page).
 widgetRouter.get('/widgets/lessons', async (req: Request, res: Response) => {
   try {

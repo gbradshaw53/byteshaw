@@ -58,7 +58,8 @@ export const LinkWidgetModal: React.FC<LinkWidgetModalProps> = ({
   const [selectedTypeFilter, setSelectedTypeFilter] = useState<string | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
 
-  const candidateBlocks = getAllCandidateBlocks(allBlocks);
+  // ByteShaw: search the whole site (allPages), not only the widgets on this page.
+  const candidateBlocks = getAllCandidateBlocks([...allBlocks, ...Object.values(allPages ?? {}).flat()]);
   const availableBlocks = candidateBlocks.filter(b => b.id !== currentBlockId);
 
   const [typeOrder, setTypeOrder] = useState<string[]>(() =>
@@ -90,7 +91,12 @@ export const LinkWidgetModal: React.FC<LinkWidgetModalProps> = ({
     }
   });
 
-  const foldersToRender = Object.keys(currentFolderNode.folders || {}).sort();
+  // ByteShaw: with the whole site (allPages) keep its order (stage, then section, then page) and hide empty folders.
+  const siteWide = !!allPages && Object.keys(allPages).length > 0;
+  const folderKeys = Object.keys(currentFolderNode.folders || {});
+  const foldersToRender = siteWide
+    ? folderKeys.filter(k => getFolderWidgetCount(currentFolderNode.folders[k], null) > 0)
+    : folderKeys.sort();
 
   // ONLY render widgets when inside a leaf folder (no subfolder categories),
   // OR when direct files exist in this exact node without subfolders.

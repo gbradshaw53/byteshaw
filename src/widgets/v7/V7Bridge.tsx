@@ -19,6 +19,7 @@ import { usePageBlocks, usePageId } from '../pageBlocks';
 import { useAdmin } from '../../admin/AdminContext';
 import { TEACHER_PLANNING_TYPES } from '../../content/school';
 import { useDirectSave } from './directSave';
+import { useSiteWidgets } from './siteWidgets';
 import { TextInput } from '../shared/fields';
 import { safeLocalStorageGet, safeLocalStorageSet } from './shims';
 import { schoolSections } from '../../theme/schoolStore';
@@ -104,6 +105,9 @@ function baseProps(block: CurriculumBlock, teacher: boolean, editing: boolean, u
   };
 }
 
+/** Widgets whose link pickers list every widget on the site (curriculum/programme maps use allPages differently). */
+const LINKING_TYPES = new Set(['scheme_of_work', 'lesson_planner', 'weekly_planner']);
+
 const defaultsCache = new Map<string, Promise<Record<string, unknown>>>();
 
 /** V7's starting data for a widget type (loaded only when needed), so a new or partly filled widget still works. */
@@ -124,7 +128,9 @@ function defaultsFor(type: string): Promise<Record<string, unknown>> {
 /** The widget with V7's starting data filled in where the block has none. */
 function Filled({ Widget, p, opts }: { Widget: V7Component; p: Record<string, any>; opts: BridgeOptions }) {
   const defaults = use(defaultsFor(p.block.type));
-  const q = { ...p, block: { ...defaults, ...p.block } };
+  // Admins changing a planning widget can link to any widget on the site, not just this page's.
+  const site = useSiteWidgets(Boolean(p.isTeacherMode) && LINKING_TYPES.has(p.block.type));
+  const q = { ...p, block: { ...defaults, ...p.block }, ...(site.paths.size ? { allPages: site.pages, getBlockPathInfo: (id: string) => site.paths.get(id) ?? '' } : {}) };
   return <Widget {...q} {...(opts.props?.(q) ?? {})} />;
 }
 
