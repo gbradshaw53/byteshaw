@@ -1,0 +1,10 @@
+{
+  "name": "live-whiteboard",
+  "private": true,
+  "description": "Mini whiteboards: pupils join with a code and draw; the teacher sees every board live and can show one on the big screen.",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

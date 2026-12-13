@@ -165,7 +165,7 @@ async function thirdPartyWarnings(zip: JSZip, root: string, files: string[]): Pr
 }
 
 /** The built-in examples (apps-runner/examples/<name>), zipped. */
-export const EXAMPLES = ['live-quiz', 'live-lesson'] as const;
+export const EXAMPLES = ['live-quiz', 'live-lesson', 'live-whiteboard'] as const;
 
 export async function exampleZip(name: string): Promise<Buffer | null> {
   if (!(EXAMPLES as readonly string[]).includes(name)) return null;

@@ -22,6 +22,7 @@ export interface UploadedApp {
 
 export const EXAMPLES = [
   { name: 'live-lesson', label: 'Live lesson deck', hint: 'Slides the teacher drives; pupils follow with a 4-letter code and vote on polls.' },
+  { name: 'live-whiteboard', label: 'Live mini whiteboards', hint: 'Pupils join with a code and draw; you see every board live and can show one on the big screen.' },
   { name: 'live-quiz', label: 'Live quiz', hint: 'Pupils join with a code (random names, or typed names with rude words blocked) and race to answer.' },
 ] as const;
 

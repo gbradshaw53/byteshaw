@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini whiteboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <section id="join" class="card center stack" style="max-width:420px;margin:8vh auto 0">
+      <h1>Mini whiteboard</h1>
+      <form id="joinForm" class="stack">
+        <input id="code" class="big-input" autocomplete="off" maxlength="4" placeholder="CODE" aria-label="Session code">
+        <input id="name" class="hidden" autocomplete="off" maxlength="16" placeholder="Your name" aria-label="Your name" style="font-size:20px;text-align:center">
+        <button type="submit">Join</button>
+        <div id="joinError" class="error" role="alert"></div>
+      </form>
+      <a class="muted" href="host.html">Teacher? Start a session</a>
+    </section>
+
+    <section id="draw" class="stack hidden">
+      <div class="row" style="justify-content:space-between">
+        <div class="prompt" id="prompt"></div>
+        <div class="row"><span class="timer" id="timer"></span><span class="muted">You are <strong id="me"></strong></span></div>
+      </div>
+      <div class="tools" role="toolbar" aria-label="Pens">
+        <button type="button" class="swatch on" data-colour="#111827" style="background:#111827" aria-label="Black pen"></button>
+        <button type="button" class="swatch" data-colour="#2563eb" style="background:#2563eb" aria-label="Blue pen"></button>
+        <button type="button" class="swatch" data-colour="#dc2626" style="background:#dc2626" aria-label="Red pen"></button>
+        <button type="button" class="swatch" data-colour="#16a34a" style="background:#16a34a" aria-label="Green pen"></button>
+        <button type="button" class="light" id="highlighter">Highlighter</button>
+        <button type="button" class="light" id="eraser">Eraser</button>
+        <select id="size" aria-label="Pen size"><option value="3">Thin</option><option value="5" selected>Medium</option><option value="9">Thick</option></select>
+        <button type="button" class="light" id="undo">Undo</button>
+        <button type="button" class="light" id="clear">Clear</button>
+      </div>
+      <div class="board" id="board"><canvas id="canvas"></canvas><div class="pens-down hidden" id="pensDown">Pens down</div></div>
+    </section>
+
+    <section id="message" class="card center stack hidden" style="max-width:480px;margin:8vh auto 0">
+      <h2 id="messageTitle"></h2>
+      <p id="messageText"></p>
+      <button type="button" onclick="location.reload()">Join again</button>
+    </section>
+  </main>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="draw.js"></script>
+  <script src="pupil.js"></script>
+</body>
+</html>

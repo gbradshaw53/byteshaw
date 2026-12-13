@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ArrowUpDown, BookOpen, BookMarked, CalendarDays, CalendarRange, ChevronRight, Map as MapIcon, NotebookPen, Route, Presentation, Search, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpDown, BookOpen, BookMarked, CalendarDays, CalendarRange, ChevronRight, Map as MapIcon, Wrench, NotebookPen, Route, Presentation, Search, type LucideIcon } from 'lucide-react';
 import { STAGES } from '../data/stages';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { useSchool } from '../theme/schoolStore';
 import { useAdmin } from '../admin/AdminContext';
 import LessonsList, { useLessons } from '../components/teachers/LessonsList';
+import ToolsList, { useTools } from '../components/teachers/ToolsList';
 import { orderItems, swapped, useTeacherOrder } from '../components/teachers/teacherOrder';
 import { useYearNames, yearLabel, yearOf } from '../components/teachers/yearGroups';
 
@@ -45,8 +46,9 @@ export default function TeachersPage() {
   const [kind, setKind] = useState<string>('all');
   const [query, setQuery] = useState('');
   const [params, setParams] = useSearchParams();
-  const view = params.get('view') === 'lessons' ? 'lessons' : 'planning';
+  const view = params.get('view') === 'lessons' ? 'lessons' : params.get('view') === 'tools' ? 'tools' : 'planning';
   const { lessons, error: lessonsError } = useLessons();
+  const { tools, error: toolsError } = useTools();
   const yearNames = useYearNames(school, isAdmin);
 
   useEffect(() => {
@@ -103,8 +105,8 @@ export default function TeachersPage() {
         </p>
 
         <div className="mb-5 inline-flex rounded-2xl border border-line bg-surface p-1" role="tablist" aria-label="For teachers">
-          {([['planning', 'Planning', Presentation, (items?.length ?? 0)], ['lessons', 'Lessons', BookOpen, (lessons?.length ?? 0)]] as const).map(([id, label, Icon, n]) => (
-            <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setParams(id === 'lessons' ? { view: 'lessons' } : {}, { replace: true })} className={`flex items-center gap-2 rounded-xl px-4 py-2 text-[15px] font-extrabold ${view === id ? 'bg-card text-teal shadow-sm' : 'text-muted hover:text-ink'}`}>
+          {([['planning', 'Planning', Presentation, (items?.length ?? 0)], ['lessons', 'Lessons', BookOpen, (lessons?.length ?? 0)], ['tools', 'Generic tools', Wrench, (tools?.length ?? 0)]] as const).map(([id, label, Icon, n]) => (
+            <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setParams(id === 'planning' ? {} : { view: id }, { replace: true })} className={`flex items-center gap-2 rounded-xl px-4 py-2 text-[15px] font-extrabold ${view === id ? 'bg-card text-teal shadow-sm' : 'text-muted hover:text-ink'}`}>
               <Icon size={17} /> {label} <span className="rounded-full bg-surface2 px-2 text-xs">{n}</span>
             </button>
           ))}
@@ -126,11 +128,13 @@ export default function TeachersPage() {
           )}
           <label className="ml-auto flex min-w-[220px] items-center gap-2 rounded-full border border-line bg-card px-3.5 py-2">
             <Search size={16} className="text-muted" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={view === 'lessons' ? 'Search lessons' : 'Search plans'} aria-label="Search" className="w-full bg-transparent outline-none" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={view === 'lessons' ? 'Search lessons' : view === 'tools' ? 'Search tools' : 'Search plans'} aria-label="Search" className="w-full bg-transparent outline-none" />
           </label>
         </div>
 
-        {view === 'lessons' ? (
+        {view === 'tools' ? (
+          toolsError ? <p className="font-semibold text-coral" role="alert">{toolsError}</p> : !tools ? <p className="text-muted">Loading…</p> : <ToolsList tools={tools} query={query} />
+        ) : view === 'lessons' ? (
           lessonsError ? <p className="font-semibold text-coral" role="alert">{lessonsError}</p> : !lessons ? <p className="text-muted">Loading…</p> : <LessonsList lessons={lessons} query={query} />
         ) : <>
         {error && <p className="font-semibold text-coral" role="alert">{error}</p>}

@@ -1,6 +1,9 @@
 import React from 'react';
 import { Sparkles, Users, RotateCw, Clock, Play, Pause, RotateCcw, Copy, Download, Check } from 'lucide-react';
 
+/** V7's live whiteboard sessions: off in ByteShaw (see the button below). */
+const LIVE_SESSIONS = false;
+
 interface WhiteboardHeaderBarProps {
   title: string;
   promptText: string;
@@ -102,7 +105,9 @@ export function WhiteboardHeaderBar({
 
       {/* Center: 3, 2, 1 SHOW ME! Mode */}
       <div className="flex items-center gap-2">
-        {isTeacherMode && (
+        {/* ByteShaw: V7's live sessions need its server and pupil logins, which ByteShaw doesn't have. The
+            "Live mini whiteboards" server app (Teachers › Generic tools) does this instead. */}
+        {LIVE_SESSIONS && isTeacherMode && (
           <button
             type="button"
             onClick={onOpenSession}

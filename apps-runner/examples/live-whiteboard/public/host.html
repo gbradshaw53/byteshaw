@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini whiteboards: teacher</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <section id="setup" class="card stack" style="max-width:560px;margin:6vh auto 0">
+      <h1>Mini whiteboards</h1>
+      <p class="muted">Pupils join on their own devices with a code and draw. You see every board live.</p>
+      <fieldset class="stack" style="border:0;padding:0;margin:0">
+        <legend><strong>Pupils’ names</strong></legend>
+        <label><input type="radio" name="names" value="random" checked> Random names (e.g. “Brave Otter”): recommended</label>
+        <label><input type="radio" name="names" value="typed"> Pupils type a name (rude words are blocked; you can remove or rename anyone)</label>
+      </fieldset>
+      <button id="create" type="button">Start a session</button>
+      <div id="setupError" class="error"></div>
+      <a class="muted" href="./">Back to joining</a>
+    </section>
+
+    <section id="room" class="hidden">
+      <div class="card stack">
+        <div class="row" style="justify-content:space-between">
+          <div><span class="muted">Join at <strong id="joinUrl"></strong> with the code</span><div class="code" id="code"></div></div>
+          <div class="row"><span class="timer" id="timer"></span><strong><span id="count">0</span> joined</strong></div>
+        </div>
+        <div class="row">
+          <input id="prompt" placeholder="Question for the class (optional)" style="flex:1;min-width:240px" aria-label="Question">
+          <select id="background" aria-label="Background"><option value="plain">Plain</option><option value="lines">Lines</option><option value="grid">Grid</option><option value="dots">Dots</option></select>
+        </div>
+        <div class="row">
+          <button type="button" class="light" data-timer="30">30 s</button>
+          <button type="button" class="light" data-timer="60">1 min</button>
+          <button type="button" class="light" data-timer="120">2 min</button>
+          <button type="button" class="light" data-timer="0">No timer</button>
+          <button type="button" class="light" id="lock">Pens down</button>
+          <button type="button" class="light" id="hideNames">Hide names</button>
+          <button type="button" class="light" id="renameAll">Random names for all</button>
+          <button type="button" class="light" id="wipe">Wipe all boards</button>
+          <button type="button" class="light" id="end">End session</button>
+        </div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+  </main>
+
+  <div class="spot hidden" id="spot" role="dialog" aria-modal="true" aria-label="One board on the big screen">
+    <div class="inner">
+      <div class="bar"><span id="spotName"></span><span class="row"><button type="button" class="light" id="prev">←</button><button type="button" class="light" id="next">→</button><button type="button" class="light" id="close">Close</button></span></div>
+      <div class="board" id="spotBoard"><canvas id="spotCanvas"></canvas></div>
+    </div>
+  </div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="draw.js"></script>
+  <script src="host.js"></script>
+</body>
+</html>
