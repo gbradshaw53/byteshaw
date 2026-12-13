@@ -14,6 +14,7 @@ import { appConfirm } from '../utils/appDialog';
 import { EDEXCEL_GCSE_CS_TOPICS } from '../data/edexcelGcseCsTopics';
 import { useRevisionPlannerWidget1 } from './useRevisionPlannerWidget1';
 import { useRevisionPlannerWidget2 } from './useRevisionPlannerWidget2';
+import PlanFileBar from '../../progress/PlanFileBar';
 
 export interface RevisionPlannerWidgetProps {
   block: CurriculumBlock;
@@ -74,7 +75,27 @@ export default function RevisionPlannerWidget({ block, isTeacherMode, onUpdateBl
 
   // ---- Render: student (or teacher preview) calendar mode ----
 
+  // ByteShaw: plans are kept in this browser, so pupils can save them to a file and load them again.
+  const planBar = (
+    <PlanFileBar
+      kind="revision-planner"
+      widgetId={block.id}
+      title={block.title || 'Revision plan'}
+      hasPlan={sessions.length > 0 || !!targetGrade || Object.keys(confidence).length > 0}
+      getPlan={() => (sessions.length || targetGrade || Object.keys(confidence).length ? { sessions, targetGrade, confidence } : null)}
+      onLoad={(plan: { sessions?: typeof sessions; targetGrade?: string; confidence?: typeof confidence }) => {
+        const grade = typeof plan.targetGrade === 'string' ? plan.targetGrade : '';
+        const conf = plan.confidence && typeof plan.confidence === 'object' ? plan.confidence : {};
+        s1.setTargetGrade(grade);
+        s1.setConfidence(conf);
+        s1.saveSessions(Array.isArray(plan.sessions) ? plan.sessions : [], grade, conf);
+      }}
+    />
+  );
+
   return (
+    <>
+    {planBar}
     <RevisionPlannerCalendarView
       data={data}
       topics={topics}
@@ -127,5 +148,6 @@ export default function RevisionPlannerWidget({ block, isTeacherMode, onUpdateBl
       confirmAddSession={confirmAddSession}
       setMode={setMode}
     />
+    </>
   );
 }
