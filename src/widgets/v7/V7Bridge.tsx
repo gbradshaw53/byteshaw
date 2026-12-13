@@ -129,7 +129,7 @@ function Frame({ title, full, setFull, children, bare }: { title: string; full: 
         <strong className="truncate">{bare ? '' : title}</strong>
         <FullWindowButton full={full} onChange={setFull} />
       </div>
-      <div className={`p-3 sm:p-5 ${full ? 'mx-auto max-w-[1400px]' : ''}`}>
+      <div className="p-3 sm:p-5">
         <Guard>
           <Suspense fallback={<p className="m-0 p-6 text-center text-muted">Loading…</p>}>{children}</Suspense>
         </Guard>

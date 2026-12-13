@@ -20,7 +20,7 @@ function AppFrame({ title, children }: { title: string; children: ReactNode }) {
         <strong className="truncate">{title}</strong>
         <FullWindowButton full={full} onChange={setFull} />
       </div>
-      <div className={`p-3 sm:p-5 ${full ? 'mx-auto max-w-[1400px]' : ''}`}>
+      <div className="p-3 sm:p-5">
         <Suspense fallback={<p className="m-0 p-6 text-center text-muted">Loading…</p>}>{children}</Suspense>
       </div>
     </div>
