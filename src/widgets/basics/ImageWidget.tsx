@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { CloudUpload, ImageIcon, Loader2 } from 'lucide-react';
-import { TextInput } from '../shared/fields';
+import { Field, Select, TextInput } from '../shared/fields';
 import { useAdmin } from '../../admin/AdminContext';
 import { uploadFile, shortId } from '../../lib/uploads';
 import { safeFileName } from '../interactive/html/zipFiles';
@@ -8,13 +8,18 @@ import type { WidgetDefinition, WidgetEditorProps, WidgetViewProps } from '../ty
 
 const SAFE_SRC = /^(https:\/\/|\/)/i;
 
+/** The picture's width (10–100 % of the space it has). */
+const widthOf = (width: number | undefined) => (typeof width === 'number' && width >= 10 && width <= 100 ? Math.round(width) : 100);
+const MARGINS = { left: '0 auto 0 0', center: '0 auto', right: '0 0 0 auto' } as const;
+const SIZES = [25, 50, 75, 100];
+
 function View({ block }: WidgetViewProps) {
   const img = block.imageData;
   if (!img?.url || !SAFE_SRC.test(img.url)) {
     return <p className="rounded-xl border border-dashed border-line p-6 text-center text-muted">No image yet: upload one or add a link in Edit.</p>;
   }
   return (
-    <figure className="m-0">
+    <figure className="m-0" style={{ width: `${widthOf(img.width)}%`, margin: MARGINS[img.align ?? 'center'] ?? MARGINS.center }}>
       <img src={img.url} alt={img.alt} loading="lazy" className="w-full rounded-2xl border border-line object-cover" />
       {img.caption && <figcaption className="mt-2 text-center text-sm text-muted">{img.caption}</figcaption>}
     </figure>
@@ -72,6 +77,19 @@ function Editor({ block, onChange }: WidgetEditorProps) {
       <TextInput label="Image link" value={img.url} onChange={(url) => set({ url: url.trim() })} placeholder="https://… or /images/…" hint={uploadsReady ? 'Filled in when you upload, or paste a link starting with https:// (or / for the site’s own images).' : "Must start with https:// (or / for images in the site's public folder)."} />
       <TextInput label="Description for screen readers" value={img.alt} onChange={(alt) => set({ alt })} hint="Say what the picture shows, e.g. “A CPU with the ALU and control unit labelled”." />
       <TextInput label="Caption (optional)" value={img.caption ?? ''} onChange={(caption) => set({ caption })} />
+      <Field label={`Size: ${widthOf(img.width)}% of the width`} hint="Smaller pictures keep their shape; on phones they shrink with the page.">
+        <div className="flex flex-wrap items-center gap-2">
+          <input type="range" min={10} max={100} step={5} value={widthOf(img.width)} onChange={(e) => set({ width: Number(e.target.value) })} className="min-w-40 flex-1 accent-teal" aria-label="Picture size" />
+          {SIZES.map((w) => (
+            <button key={w} type="button" className={`btn min-h-9 px-3 text-sm ${widthOf(img.width) === w ? 'btn-teal' : 'btn-outline'}`} onClick={() => set({ width: w })}>
+              {w === 100 ? 'Full' : `${w}%`}
+            </button>
+          ))}
+        </div>
+      </Field>
+      {widthOf(img.width) < 100 && (
+        <Select label="Position" value={img.align ?? 'center'} options={[{ value: 'left', label: 'Left' }, { value: 'center', label: 'Centre' }, { value: 'right', label: 'Right' }]} onChange={(align) => set({ align })} />
+      )}
     </>
   );
 }

@@ -96,6 +96,10 @@ export interface ImageData {
   url: string;
   alt: string;
   caption?: string;
+  /** Width as a percentage of the space the widget has (10–100; missing = 100). */
+  width?: number;
+  /** Where a narrower picture sits (missing = centre). */
+  align?: 'left' | 'center' | 'right';
 }
 
 export interface CalloutData {
