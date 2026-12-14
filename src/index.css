@@ -229,3 +229,12 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-gentle-float, .animate-space-jump-shake { animation: none; }
 }
+
+/* Scrolls (wheel, touch, keyboard) without showing a scrollbar, e.g. the left navigation. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

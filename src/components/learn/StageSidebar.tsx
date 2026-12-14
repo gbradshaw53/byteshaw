@@ -162,7 +162,7 @@ export default function StageSidebar({
   return (
     <nav
       aria-label={`${info.tabLabel} pages`}
-      className="rounded-2xl border border-line bg-card p-3 lg:sticky lg:top-[90px] lg:max-h-[calc(100vh-110px)] lg:overflow-y-auto"
+      className="rounded-2xl border border-line bg-card p-3 lg:sticky lg:top-[90px] lg:max-h-[calc(100vh-110px)] lg:overflow-y-auto lg:overflow-x-hidden no-scrollbar"
     >
       <Link
         to={`/learn/${stage}`}
