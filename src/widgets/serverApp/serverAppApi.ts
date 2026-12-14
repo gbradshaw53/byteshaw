@@ -73,8 +73,8 @@ export function useTeacherPass(widgetId: string): string | null {
 /** The app's address in the runner, e.g. https://…/apps/<id>/host.html */
 export function appAddress(runner: string, widgetId: string, startPath = '', teacherPass = ''): string {
   const url = `${runner}/apps/${encodeURIComponent(widgetId)}/${startPath.replace(/^\/+/, '')}`;
-  if (!teacherPass) return url;
-  return `${url}${url.includes('?') ? '&' : '?'}byteshaw_teacher=${encodeURIComponent(teacherPass)}`;
+  // "0" = no pass: the app's page forgets any pass this tab kept (e.g. after signing out).
+  return `${url}${url.includes('?') ? '&' : '?'}byteshaw_teacher=${encodeURIComponent(teacherPass || '0')}`;
 }
 
 export async function uploadServerApp(widgetId: string, file: File): Promise<UploadedApp> {
