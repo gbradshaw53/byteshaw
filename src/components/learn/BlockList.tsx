@@ -17,7 +17,7 @@ export function BlockView({ blocks, layout = 'icons' }: { blocks: CurriculumBloc
   if (blocks.length === 0) return <p className="text-muted">This page doesn’t have any content yet.</p>;
   if (layout === 'icons') return <WidgetTiles blocks={blocks} />;
   return (
-    <div className="grid gap-7">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-7">
       {blocks.map((b) => {
         const def = getWidget(b.type);
         if (!def) return null;
@@ -66,7 +66,7 @@ export function BlockEditor({ draft: d }: { draft: PageDraft }) {
 
   return (
     <PageSaveContext.Provider value={pageSave}>
-    <div className="grid gap-1">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-1">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm text-muted">{blocks.length} widget{blocks.length === 1 ? '' : 's'}{compact ? ' · press Show or Edit on a widget to open it' : ''}</span>
         <button type="button" className="btn btn-outline min-h-9 px-3 py-1.5 text-sm" onClick={() => setCompact(!compact)}>
@@ -75,7 +75,7 @@ export function BlockEditor({ draft: d }: { draft: PageDraft }) {
       </div>
       <AddWidgetButton onAdd={(t) => add(0, t)} />
       {blocks.map((b, i) => (
-        <div key={b.id} className="grid gap-1">
+        <div key={b.id} className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1">
           <BlockFrame
             block={b}
             index={i}
