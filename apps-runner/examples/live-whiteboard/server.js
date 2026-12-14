@@ -76,10 +76,16 @@ function allow(socket, n) {
   return ++r.count <= n;
 }
 
+// Only a teacher signed in to ByteShaw may start or carry on a session: ByteShaw's app runner adds this
+// header to their requests (and removes it from everyone else's).
+const isTeacher = (socket) => socket.handshake.headers['x-byteshaw-teacher'] === '1';
+const NOT_TEACHER = 'Only a teacher signed in to ByteShaw can run this. Open it from ByteShaw while signed in.';
+
 io.on('connection', (socket) => {
   // ---- Teacher ----
   socket.on('host:create', ({ nameMode } = {}, reply) => {
     if (typeof reply !== 'function') return;
+    if (!isTeacher(socket)) return reply({ error: NOT_TEACHER });
     if (sessions.size >= MAX_SESSIONS) return reply({ error: 'Too many sessions are running. Try again later.' });
     const s = {
       code: newCode(), hostKey: newKey(), nameMode: nameMode === 'typed' ? 'typed' : 'random', prompt: '', background: 'plain',
@@ -92,6 +98,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('host:resume', (data, reply) => {
+    if (!isTeacher(socket)) return typeof reply === 'function' && reply({ error: NOT_TEACHER });
     const s = hostSession(data);
     if (typeof reply === 'function') reply(s ? { code: s.code } : { error: 'That session has ended.' });
     if (!s) return;

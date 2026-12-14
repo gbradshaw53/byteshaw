@@ -91,6 +91,14 @@ gcloud run deploy byteshaw-apps --source apps-runner --region europe-west2 --pro
 gcloud run services update byteshaw --region europe-west2 --project byteshaw-site --update-env-vars SERVER_APPS_BUCKET=byteshaw-server-apps,APPS_URL=https://<byteshaw-apps address>
 ```
 
+Teacher passes (only signed-in teachers and admins can start live sessions) need the same random key on both services:
+
+```
+KEY=$(openssl rand -base64 32 | tr '+/' '-_' | tr -d '=')
+gcloud run services update byteshaw --region europe-west2 --project byteshaw-site --update-env-vars APPS_TEACHER_KEY=$KEY
+gcloud run services update byteshaw-apps --region europe-west2 --project byteshaw-site --update-env-vars APPS_TEACHER_KEY=$KEY
+```
+
 Pupils' browsers connect to the `byteshaw-apps` address directly (it is ByteShaw's own server in London), so
 WebSockets work even on school addresses that go through Firebase Hosting. To update the runner later, repeat the
 `gcloud run deploy byteshaw-apps` line; uploaded apps don't need a deploy.

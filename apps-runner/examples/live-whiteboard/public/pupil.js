@@ -137,3 +137,6 @@ socket.on('wiped', () => {
 socket.on('renamed', ({ name }) => ($('me').textContent = name));
 socket.on('kicked', () => message('You’ve been removed', 'Your teacher removed you from this session.'));
 socket.on('ended', () => message('The session has ended', 'Thanks for taking part.'));
+
+// The "Teacher?" link is only for teachers signed in to ByteShaw.
+if (!window.BYTESHAW_TEACHER) document.querySelectorAll('a[href="host.html"]').forEach((a) => a.remove());

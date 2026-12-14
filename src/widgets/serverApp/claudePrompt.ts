@@ -15,6 +15,11 @@ WHERE IT RUNS
 - Everything is in memory: no database. The app can only write inside its own folder, can't start other programs, and has no secret settings. It restarts after 20 quiet minutes or a new upload, so state may vanish. Tidy up old sessions with a timer.
 - Pupils' connections can drop: on reconnect, rejoin automatically (Socket.IO's 'connect' event).
 
+ONLY TEACHERS RUN SESSIONS
+- Only a teacher signed in to ByteShaw may start a live session, resume one, or use teacher mode. ByteShaw's app runner tells the server with the request header x-byteshaw-teacher: 1 (it removes that header from everyone else's requests, so pupils can't fake it). It is on the page request and on the app's own fetch, XHR, WebSocket and Socket.IO connections.
+- On the server, refuse "create/start session" and "resume session" unless that header is "1": with Socket.IO, socket.handshake.headers['x-byteshaw-teacher'] === '1'; with ws, read req.headers in wss.on('connection', (ws, req) => …); with express, req.get('x-byteshaw-teacher'). Send back a clear message, e.g. "Only a teacher signed in to ByteShaw can run this."
+- In the browser, window.BYTESHAW_TEACHER is true for a teacher: hide or disable teacher buttons and "Teacher?" links when it is false. It is only a hint; the server check is what counts.
+
 SAFETY AND PRIVACY (UK school, public site, no pupil accounts)
 - Don't ask for or store personal details. If pupils need names, give random friendly names (e.g. "Brave Otter") by default, or check typed names against a list of rude words. Let the teacher remove or rename a player.
 - Check every message on the server: types, lengths, allowed values, rate of messages. Never trust the browser.

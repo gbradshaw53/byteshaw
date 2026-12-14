@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useAdmin } from '../../admin/AdminContext';
 import { getFirebaseAuth } from '../../lib/firebase';
 import { ApiError, apiFetch } from '../../lib/api';
 
@@ -48,9 +49,32 @@ export function useAppsConfig(): AppsConfig | null {
   return value;
 }
 
+/**
+ * A teacher pass for this app (server/serverAppTeacher.ts) when the visitor is signed in as an admin or
+ * teacher: '' for everyone else, null while it's being checked (so the app isn't loaded twice).
+ */
+export function useTeacherPass(widgetId: string): string | null {
+  const { user } = useAdmin();
+  const [pass, setPass] = useState<{ uid: string; pass: string } | null>(null);
+  useEffect(() => {
+    if (!user) return;
+    let live = true;
+    apiFetch<{ pass: string }>(`/api/server-apps/${encodeURIComponent(widgetId)}/teacher-pass`)
+      .then((r) => live && setPass({ uid: user.uid, pass: r.pass }))
+      .catch(() => live && setPass({ uid: user.uid, pass: '' }));
+    return () => {
+      live = false;
+    };
+  }, [user, widgetId]);
+  if (!user) return '';
+  return pass && pass.uid === user.uid ? pass.pass : null;
+}
+
 /** The app's address in the runner, e.g. https://…/apps/<id>/host.html */
-export function appAddress(runner: string, widgetId: string, startPath = ''): string {
-  return `${runner}/apps/${encodeURIComponent(widgetId)}/${startPath.replace(/^\/+/, '')}`;
+export function appAddress(runner: string, widgetId: string, startPath = '', teacherPass = ''): string {
+  const url = `${runner}/apps/${encodeURIComponent(widgetId)}/${startPath.replace(/^\/+/, '')}`;
+  if (!teacherPass) return url;
+  return `${url}${url.includes('?') ? '&' : '?'}byteshaw_teacher=${encodeURIComponent(teacherPass)}`;
 }
 
 export async function uploadServerApp(widgetId: string, file: File): Promise<UploadedApp> {

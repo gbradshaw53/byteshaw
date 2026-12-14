@@ -99,10 +99,16 @@ export function attachLive(http: HttpServer) {
     for (const [code, s] of sessions) if (now - s.touched > SESSION_TTL_MS) sessions.delete(code);
   }, 10 * 60 * 1000).unref();
 
+  // Only a teacher signed in to ByteShaw may start or carry on a session: ByteShaw's app runner adds this
+  // header to their requests (and removes it from everyone else's).
+  const isTeacher = (socket: Socket) => socket.handshake.headers['x-byteshaw-teacher'] === '1';
+  const NOT_TEACHER = 'Only a teacher signed in to ByteShaw can run a live session. Open these slides from ByteShaw while signed in.';
+
   io.on('connection', (socket: Socket) => {
     // ---------- teacher ----------
     socket.on('host:create', (data: any, cb?: Function) => {
       if (typeof cb !== 'function') return;
+      if (!isTeacher(socket)) return cb({ error: NOT_TEACHER });
       if (sessions.size >= MAX_SESSIONS) return cb({ error: 'Too many live sessions right now.' });
       const s: Session = {
         code: newCode(),
@@ -123,6 +129,7 @@ export function attachLive(http: HttpServer) {
     socket.on('host:resume', (data: any, cb?: Function) => {
       const s = getHostSession(data);
       if (typeof cb !== 'function') return;
+      if (!isTeacher(socket)) return cb({ error: NOT_TEACHER });
       if (!s) return cb({ error: 'Session ended' });
       socket.join(hostRoom(s.code));
       cb({ code: s.code, hostKey: s.hostKey, state: publicState(s) });

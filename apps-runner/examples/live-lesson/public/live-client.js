@@ -99,7 +99,8 @@
       const t = el('div', 'lv-row');
       const startB = el('button', 'lv-btn', 'Teacher: start a live session');
       const close = el('button', 'lv-btn', 'Use on my own');
-      t.append(startB, close);
+      // Only teachers signed in to ByteShaw get the start button (the server checks too).
+      t.append(...(window.BYTESHAW_TEACHER ? [startB, close] : [close]));
       b.append(row, e, hr, t); m.append(b); document.body.append(m);
       inp.focus();
       const join = () => {

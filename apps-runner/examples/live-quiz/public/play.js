@@ -104,3 +104,6 @@ socket.on('renamed', ({ name }) => {
 });
 socket.on('kicked', () => message('You’ve been removed', 'Your teacher removed you from this game.'));
 socket.on('ended', () => message('The game has ended', 'Thanks for playing.'));
+
+// The "Teacher?" link is only for teachers signed in to ByteShaw.
+if (!window.BYTESHAW_TEACHER) document.querySelectorAll('a[href="host.html"]').forEach((a) => a.remove());

@@ -1,5 +1,6 @@
 import express, { Router, type NextFunction, type Request, type Response } from 'express';
-import { requireAdmin } from '../auth';
+import { readUser, requireAdmin } from '../auth';
+import { TEACHER_PASS_HOURS, teacherPass } from '../serverAppTeacher';
 import { removeApp, saveApp, serverAppsProblem } from '../serverAppStore';
 import { AppZipError, checkApp, exampleZip, type CheckedApp } from '../serverAppZip';
 import { appsUrl } from '../devAppsRunner';
@@ -26,6 +27,24 @@ serverAppRouter.get('/server-apps/config', (_req, res) => {
   res.setHeader('Cache-Control', 'no-cache');
   res.json({ url: appsUrl(), problem: serverAppsProblem() });
 });
+
+/**
+ * GET /api/server-apps/<widget id>/teacher-pass: for a signed-in admin or teacher, a pass that lets this
+ * browser start or run the app's live sessions as the teacher (see serverAppTeacher.ts). Others: 403.
+ */
+serverAppRouter.get(
+  '/server-apps/:id/teacher-pass',
+  wrap(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!WIDGET_ID.test(req.params.id)) return res.status(400).json({ error: 'That isn’t a valid widget id.' });
+    const user = await readUser(req);
+    if (!user) return res.status(401).json({ error: 'Sign in as a teacher to run live sessions.' });
+    if (!user.isTeacher) return res.status(403).json({ error: 'Only teachers and admins can run live sessions.' });
+    const pass = teacherPass(req.params.id);
+    if (!pass) return res.status(503).json({ error: 'Teacher passes aren’t set up on the server (APPS_TEACHER_KEY).' });
+    res.json({ pass, hours: TEACHER_PASS_HOURS });
+  }),
+);
 
 /** GET /api/server-apps/examples/<name>.zip: a built-in example to download and change. */
 serverAppRouter.get(

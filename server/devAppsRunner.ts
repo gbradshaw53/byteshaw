@@ -1,4 +1,5 @@
 import { spawn, type ChildProcess } from 'child_process';
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { LOCAL_APPS_DIR } from './serverAppStore';
@@ -24,6 +25,8 @@ export function startDevAppsRunner() {
     console.warn('[Apps] Server apps are off: run "npm install" in apps-runner/ to turn them on.');
     return;
   }
+  // Teacher passes (serverAppTeacher.ts): this server signs them, the runner checks them.
+  if (!process.env.APPS_TEACHER_KEY) process.env.APPS_TEACHER_KEY = crypto.randomBytes(32).toString('base64url');
   const env: NodeJS.ProcessEnv = { ...process.env, PORT: String(devPort()), NODE_ENV: 'development' };
   if (!process.env.SERVER_APPS_BUCKET) env.SERVER_APPS_DIR = LOCAL_APPS_DIR;
   const child: ChildProcess = spawn(process.execPath, ['runner.mjs'], { cwd: dir, env, stdio: 'inherit', windowsHide: true });

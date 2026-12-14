@@ -6,6 +6,8 @@ export interface SignedInUser {
   uid: string;
   email: string;
   isAdmin: boolean;
+  /** Admins, and accounts with the "teacher" role (users/{uid}.roles): may run live server apps as the teacher. */
+  isTeacher: boolean;
 }
 
 declare global {
@@ -28,16 +30,17 @@ function adminEmails(): Set<string> {
 /**
  * Admin if the Firestore doc users/{uid} has roles containing "admin" (same
  * idea as Compshaw), or the account's verified email is in ADMIN_EMAILS
- * (used to set up the first admin).
+ * (used to set up the first admin). Teacher if roles contains "teacher" (or admin).
  */
-async function resolveIsAdmin(token: DecodedIdToken): Promise<boolean> {
+async function resolveRoles(token: DecodedIdToken): Promise<{ isAdmin: boolean; isTeacher: boolean }> {
   const email = (token.email || '').toLowerCase();
-  if (email && token.email_verified && adminEmails().has(email)) return true;
+  if (email && token.email_verified && adminEmails().has(email)) return { isAdmin: true, isTeacher: true };
   const db = getDb();
-  if (!db) return false;
+  if (!db) return { isAdmin: false, isTeacher: false };
   const snap = await db.collection('users').doc(token.uid).get();
   const roles = snap.exists ? snap.get('roles') : null;
-  return Array.isArray(roles) && roles.includes('admin');
+  const isAdmin = Array.isArray(roles) && roles.includes('admin');
+  return { isAdmin, isTeacher: isAdmin || (Array.isArray(roles) && roles.includes('teacher')) };
 }
 
 /** Reads the Bearer token if there is one; never rejects the request. */
@@ -48,7 +51,7 @@ export async function readUser(req: Request): Promise<SignedInUser | null> {
   if (!token || !auth) return null;
   try {
     const decoded = await auth.verifyIdToken(token);
-    return { uid: decoded.uid, email: decoded.email || '', isAdmin: await resolveIsAdmin(decoded) };
+    return { uid: decoded.uid, email: decoded.email || '', ...(await resolveRoles(decoded)) };
   } catch {
     return null;
   }

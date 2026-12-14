@@ -25,6 +25,12 @@ function enterLobby() {
   show('lobby');
 }
 
+// Only a teacher signed in to ByteShaw can run a session (the server checks; this just explains it).
+if (!window.BYTESHAW_TEACHER) {
+  $('create').disabled = true;
+  $('setupError').textContent = 'Only a teacher signed in to ByteShaw can start a session. Open this activity from ByteShaw while signed in.';
+}
+
 $('create').onclick = () => {
   const mode = document.querySelector('input[name=names]:checked').value;
   socket.emit('host:create', { nameMode: mode }, (r) => {

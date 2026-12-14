@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ExternalLink, Maximize2, RotateCw, X } from 'lucide-react';
 import type { WidgetViewProps } from '../types';
-import { appAddress, useAppsConfig } from './serverAppApi';
+import { appAddress, useAppsConfig, useTeacherPass } from './serverAppApi';
 
 /** The app's pages run on the app runner's own address, so it may keep its own storage there (allow-same-origin is safe). */
 const SANDBOX = 'allow-scripts allow-forms allow-same-origin allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads';
@@ -12,6 +12,7 @@ const ALLOW = 'fullscreen; clipboard-write';
 export default function ServerAppView({ block, adminMode, opened }: WidgetViewProps) {
   const data = block.serverAppData ?? {};
   const config = useAppsConfig();
+  const teacherPass = useTeacherPass(block.id);
   const [restarts, setRestarts] = useState(0);
   const [full, setFull] = useState(() => !!data.defaultFullWindow && !adminMode);
   const height = Math.max(200, Math.min(2000, data.height || 600));
@@ -35,7 +36,7 @@ export default function ServerAppView({ block, adminMode, opened }: WidgetViewPr
       </p>
     );
   }
-  if (!config) return <div className="rounded-2xl border border-line bg-surface p-6 text-center text-sm text-muted">Loading…</div>;
+  if (!config || teacherPass === null) return <div className="rounded-2xl border border-line bg-surface p-6 text-center text-sm text-muted">Loading…</div>;
   if (!config.url) {
     return (
       <p className="rounded-xl border border-dashed border-line p-6 text-center text-muted">
@@ -45,7 +46,7 @@ export default function ServerAppView({ block, adminMode, opened }: WidgetViewPr
   }
 
   const title = block.title || 'Live activity';
-  const src = appAddress(config.url, block.id, data.startPath);
+  const src = appAddress(config.url, block.id, data.startPath, teacherPass);
   const frame = (fill: boolean) => (
     <iframe
       // A new upload (version) or Restart reloads the frame.

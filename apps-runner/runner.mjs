@@ -5,14 +5,21 @@ import http from 'node:http';
 import net from 'node:net';
 import { AppError, ensureApp, runningCount, stopAll } from './appProcess.mjs';
 import { APP_ID, storeDescription } from './appStore.mjs';
+import { PASS_PARAM, TEACHER_HEADER, hasTeacherKey, takePass } from './teacher.mjs';
 
 const PORT = Number(process.env.PORT || 3002);
 const PREFIX = /^\/apps\/([A-Za-z0-9_-]{1,80})(\/.*)?$/;
 const MAX_HTML = 10 * 1024 * 1024;
 
-/** Put into every HTML page: requests the page makes to "/..." go to its own app's "/apps/<id>/...". */
+/**
+ * Put into every HTML page: requests the page makes to "/..." go to its own app's "/apps/<id>/...".
+ * A teacher pass in the address (?byteshaw_teacher=…) is kept for this tab (sessionStorage), taken out of
+ * the address bar and added to the page's requests to its app (fetch, XHR, WebSocket, EventSource, links),
+ * so the app's server knows the teacher; window.BYTESHAW_TEACHER is true when this tab has a pass (a hint
+ * for showing teacher buttons: the app's server must still check the x-byteshaw-teacher header).
+ */
 function frameScript(base) {
-  return `<script>(()=>{const B=${JSON.stringify(base)};const fix=u=>{try{const x=new URL(String(u),location.href);if(x.host===location.host&&x.pathname!==B&&!x.pathname.startsWith(B+"/")){x.pathname=B+x.pathname;return x.toString()}}catch(e){}return u};const W=window.WebSocket;if(W){const P=function(u,p){return p===undefined?new W(fix(u)):new W(fix(u),p)};P.prototype=W.prototype;Object.assign(P,{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3});window.WebSocket=P}const F=window.fetch;if(F)window.fetch=(i,o)=>F(typeof i==="string"||i instanceof URL?fix(i):i,o);const O=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u,...r){return O.call(this,m,fix(u),...r)};const E=window.EventSource;if(E){const S=function(u,o){return new E(fix(u),o)};S.prototype=E.prototype;window.EventSource=S}})();</script>`;
+  return `<script>(()=>{const B=${JSON.stringify(base)},N=${JSON.stringify(PASS_PARAM)},K="byteshaw:teacher:"+B;let T=null;try{const q=new URLSearchParams(location.search),t=q.get(N);if(t){sessionStorage.setItem(K,t);q.delete(N);const s=q.toString();history.replaceState(history.state,"",location.pathname+(s?"?"+s:"")+location.hash)}T=sessionStorage.getItem(K);const e=T&&Number(T.split(".")[0]);if(T&&!(e>Date.now())){sessionStorage.removeItem(K);T=null}}catch(e){}window.BYTESHAW_TEACHER=!!T;const fix=u=>{try{const x=new URL(String(u),location.href);if(x.host!==location.host)return u;if(x.pathname!==B&&!x.pathname.startsWith(B+"/"))x.pathname=B+x.pathname;if(T)x.searchParams.set(N,T);return x.toString()}catch(e){}return u};const W=window.WebSocket;if(W){const P=function(u,p){return p===undefined?new W(fix(u)):new W(fix(u),p)};P.prototype=W.prototype;Object.assign(P,{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3});window.WebSocket=P}const F=window.fetch;if(F)window.fetch=(i,o)=>F(typeof i==="string"||i instanceof URL?fix(i):i,o);const O=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u,...r){return O.call(this,m,fix(u),...r)};const E=window.EventSource;if(E){const S=function(u,o){return new E(fix(u),o)};S.prototype=E.prototype;window.EventSource=S}if(T)document.addEventListener("click",ev=>{const a=ev.target&&ev.target.closest&&ev.target.closest("a[href]");if(a&&!a.hasAttribute("download")){const h=a.getAttribute("href");if(h&&!h.startsWith("#")&&!/^(javascript|mailto|tel):/i.test(h))a.href=fix(a.href)}},true)})();</script>`;
 }
 
 const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -43,8 +50,11 @@ function route(req) {
   return null;
 }
 
-function forwardedHeaders(req, base) {
+function forwardedHeaders(req, base, teacher) {
   const headers = { ...req.headers };
+  // Only the runner says who the teacher is.
+  delete headers[TEACHER_HEADER];
+  if (teacher) headers[TEACHER_HEADER] = '1';
   headers['accept-encoding'] = 'identity';
   headers['x-forwarded-prefix'] = base;
   headers['x-forwarded-proto'] = req.headers['x-forwarded-proto'] || 'http';
@@ -83,9 +93,10 @@ async function handle(req, res) {
     return errorPage(res, 500, 'The app couldn’t be started.');
   }
   app.lastUsed = Date.now();
+  const { path, teacher } = takePass(r.id, r.rest);
 
   const upstream = http.request(
-    { host: '127.0.0.1', port: app.port, method: req.method, path: r.rest, headers: forwardedHeaders(req, base) },
+    { host: '127.0.0.1', port: app.port, method: req.method, path, headers: forwardedHeaders(req, base, teacher) },
     (up) => {
       const headers = { ...up.headers };
       delete headers['x-frame-options'];
@@ -143,9 +154,10 @@ async function handleUpgrade(req, socket, head) {
     upstream.destroy();
   };
   upstream.on('connect', () => {
-    const headers = forwardedHeaders(req, `/apps/${r.id}`);
+    const { path, teacher } = takePass(r.id, r.rest);
+    const headers = forwardedHeaders(req, `/apps/${r.id}`, teacher);
     delete headers['accept-encoding'];
-    let text = `${req.method} ${r.rest} HTTP/1.1\r\n`;
+    let text = `${req.method} ${path} HTTP/1.1\r\n`;
     for (const [k, v] of Object.entries(headers)) for (const one of Array.isArray(v) ? v : [v]) text += `${k}: ${one}\r\n`;
     upstream.write(`${text}\r\n`);
     if (head?.length) upstream.write(head);
@@ -170,7 +182,7 @@ server.keepAliveTimeout = 65_000;
 server.headersTimeout = 70_000;
 server.requestTimeout = 0;
 
-server.listen(PORT, () => console.log(`[runner] ByteShaw app runner on port ${PORT}; apps from ${storeDescription()}`));
+server.listen(PORT, () => console.log(`[runner] ByteShaw app runner on port ${PORT}; apps from ${storeDescription()}${hasTeacherKey() ? '' : '; no APPS_TEACHER_KEY, so nobody can be the teacher'}`));
 
 for (const signal of ['SIGTERM', 'SIGINT']) {
   process.on(signal, () => {
