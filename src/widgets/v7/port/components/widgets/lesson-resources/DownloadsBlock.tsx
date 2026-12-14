@@ -116,6 +116,7 @@ export function DownloadsBlock({
         subSection: block.subSection,
         widgetName: block.htmlSourceFileName || block.title || block.id
       });
+      if (!result.success) throw new Error(result.error || 'The upload failed.');
       if (result && result.success) {
         handleUpdateDownloadItemById(itemId, {
           title: file.name,
@@ -126,7 +127,7 @@ export function DownloadsBlock({
       }
     } catch (err) {
       console.error('File upload failed', err);
-      void appAlert('Failed to upload document. Please check the server connection.');
+      void appAlert(err instanceof Error ? err.message : 'The upload failed.');
     } finally {
       setUploadingIndex(null);
     }
@@ -151,6 +152,7 @@ export function DownloadsBlock({
         subSection: block.subSection,
         widgetName: block.htmlSourceFileName || block.title || block.id
       });
+      if (!result.success) throw new Error(result.error || 'The upload failed.');
       if (result && result.success) {
         const newItem: DownloadItem = {
           id: `d-${Date.now()}`,
@@ -169,7 +171,7 @@ export function DownloadsBlock({
       }
     } catch (err) {
       console.error('New file upload failed', err);
-      void appAlert('Failed to upload document. Please check the server connection.');
+      void appAlert(err instanceof Error ? err.message : 'The upload failed.');
     } finally {
       setIsUploadingNew(false);
     }

@@ -20,6 +20,13 @@ export const UPLOAD_TYPES: Record<string, string> = {
   json: 'application/json; charset=utf-8', html: 'text/html; charset=utf-8', htm: 'text/html; charset=utf-8',
   txt: 'text/plain; charset=utf-8', csv: 'text/csv; charset=utf-8', xml: 'application/xml',
   pdf: 'application/pdf', wasm: 'application/wasm',
+  // Documents for the Downloads widget (no macro-enabled formats such as .xlsm/.docm).
+  doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  odt: 'application/vnd.oasis.opendocument.text', ods: 'application/vnd.oasis.opendocument.spreadsheet',
+  odp: 'application/vnd.oasis.opendocument.presentation', rtf: 'application/rtf',
+  zip: 'application/zip', py: 'text/plain; charset=utf-8', sb3: 'application/octet-stream',
 };
 
 export function extensionOf(path: string): string {
