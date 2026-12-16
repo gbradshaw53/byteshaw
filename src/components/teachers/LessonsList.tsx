@@ -1,3 +1,4 @@
+import { audienceLabel } from '../admin/AudienceSelect';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, ChevronRight } from 'lucide-react';
@@ -39,7 +40,7 @@ function LessonCard({ lesson }: { lesson: LessonItem }) {
       )}
       <span className="min-w-0 flex-1">
         <strong className="line-clamp-2 text-[15px] leading-snug">{lesson.title}</strong>
-        <span className="mt-0.5 block truncate text-[12.5px] font-semibold text-muted">{lesson.summary || lesson.page.title}{lesson.audience ? ' · school only' : ''}</span>
+        <span className="mt-0.5 block truncate text-[12.5px] font-semibold text-muted">{lesson.summary || lesson.page.title}{lesson.audience ? ` · ${audienceLabel(lesson.audience)}` : ''}</span>
       </span>
       <ChevronRight size={18} className="shrink-0 text-muted opacity-0 transition group-hover:text-teal group-hover:opacity-100" aria-hidden="true" />
     </Link>

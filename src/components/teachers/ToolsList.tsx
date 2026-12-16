@@ -1,3 +1,4 @@
+import { audienceLabel } from '../admin/AudienceSelect';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Brain, ChevronRight, ClipboardList, PenLine, Radio, Server, Timer, TrafficCone, Vote, Disc3, type LucideIcon } from 'lucide-react';
@@ -61,7 +62,7 @@ export default function ToolsList({ tools, query }: { tools: Tool[]; query: stri
                     <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${k.tone}`} aria-hidden="true"><k.Icon size={22} /></span>
                     <span className="min-w-0 flex-1">
                       <strong className="line-clamp-2 text-[15px] leading-snug">{t.title || k.label}</strong>
-                      <span className="mt-0.5 block truncate text-[12.5px] font-semibold text-muted">{k.label} · {t.page.title}{t.audience ? ' · school only' : ''}</span>
+                      <span className="mt-0.5 block truncate text-[12.5px] font-semibold text-muted">{k.label} · {t.page.title}{t.audience ? ` · ${audienceLabel(t.audience)}` : ''}</span>
                     </span>
                     <ChevronRight size={18} className="shrink-0 text-muted opacity-0 transition group-hover:text-teal group-hover:opacity-100" aria-hidden="true" />
                   </Link>

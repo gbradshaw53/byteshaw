@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, Check, ChevronDown, ChevronUp, Copy, FolderInput, L
 import type { CurriculumBlock } from '../../content/types';
 import { getWidget } from '../../widgets/registry';
 import { IconButton } from '../../widgets/shared/fields';
-import AudienceSelect from './AudienceSelect';
+import AudienceSelect, { audienceLabel } from './AudienceSelect';
 import { appConfirm } from '../ui/siteDialog';
 import { TileIcon, tileInfo } from '../learn/WidgetTiles';
 import TileIconDialog from './TileIconDialog';
@@ -49,7 +49,7 @@ export default function BlockFrame(p: Props) {
           {def?.label ?? p.block.type}
           {!collapsed && p.block.title && <span className="max-w-[40ch] truncate font-semibold text-muted">· {p.block.title}</span>}
           {p.block.locked && <span className="chip bg-amber-soft px-2 py-0.5 text-[11px]">Locked</span>}
-          {p.block.audience && <span className="chip bg-amber-soft px-2 py-0.5 text-[11px]">School only</span>}
+          {p.block.audience && <span className="chip bg-amber-soft px-2 py-0.5 text-[11px]">{audienceLabel(p.block.audience) === 'teachers only' ? 'Teachers only' : 'School only'}</span>}
         </span>
         <div className="flex flex-wrap items-center gap-1">
           {p.onToggleCollapsed && !p.editing && !collapsed && (

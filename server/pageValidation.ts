@@ -1,5 +1,5 @@
 import { isStoredRef } from './pageBlocks';
-import { SCHOOL_ID } from '../src/content/school';
+import { isValidAudience } from '../src/content/audience';
 import { BLOCK_FIELDS, BLOCK_TYPES, MAX_CODE_FILES, isValidCodeFileName, type CurriculumBlock } from '../src/content/types';
 
 const MAX_BLOCKS = 200;
@@ -26,7 +26,7 @@ export function cleanSection(value: unknown): string {
 
 /** A school id (pages shown only on that school's sub-domain), or undefined for everyone. */
 export function cleanAudience(value: unknown): string | undefined {
-  return typeof value === 'string' && SCHOOL_ID.test(value) ? value : undefined;
+  return isValidAudience(value) ? value : undefined;
 }
 
 /** HTML widget files: a plain { name: text } map with safe names. */

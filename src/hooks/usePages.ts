@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiFetch } from '../lib/api';
+import { useAdmin } from '../admin/AdminContext';
 import type { Page, PageSummary, StageKey } from '../content/types';
 
 interface Loadable<T> {
@@ -14,6 +15,8 @@ function useLoad<T>(path: string | null): Loadable<T> & { setData: (d: T) => voi
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(Boolean(path));
   const [tick, setTick] = useState(0);
+  // Load again when someone signs in or out: teachers and admins see more (school-only and teachers-only widgets).
+  const uid = useAdmin().user?.uid ?? '';
 
   useEffect(() => {
     if (!path) return;
@@ -31,7 +34,7 @@ function useLoad<T>(path: string | null): Loadable<T> & { setData: (d: T) => voi
     return () => {
       cancelled = true;
     };
-  }, [path, tick]);
+  }, [path, tick, uid]);
 
   const reload = useCallback(() => setTick((t) => t + 1), []);
   return { data, error, loading, reload, setData };

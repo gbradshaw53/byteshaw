@@ -7,6 +7,7 @@
  * The site's public address comes from SITE_URL (e.g. https://byteshaw.co.uk),
  * else from the request.
  */
+import { audienceAllows } from '../src/content/audience';
 import { Router, type Request } from 'express';
 import { getDb } from './firebaseAdmin';
 import { schoolForRequest } from './schools';
@@ -111,7 +112,8 @@ async function rawMetaFor(path: string, base: string, schoolId: string | null): 
 
   let page: PageInfo | null = null;
   try { page = await pageInfo(stage, decodeURIComponent(m[2])); } catch { /* storage not reachable: general tags */ }
-  if (!page || (page.audience && page.audience !== schoolId)) return notFound;
+  // Search engines aren't signed in: teachers-only pages are "not found" to them (the page still loads for teachers).
+  if (!page || !audienceAllows(page.audience, schoolId, { isAdmin: false, isTeacher: false })) return notFound;
   const description = describePage(stage, page);
   return {
     title: `${page.title} — ${stageName} Computer Science | ${SITE_NAME}`,

@@ -1,3 +1,4 @@
+import { audienceLabel } from '../components/admin/AudienceSelect';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpDown, BookOpen, BookMarked, CalendarDays, CalendarRange, ChevronRight, Map as MapIcon, Wrench, NotebookPen, Route, Presentation, Search, type LucideIcon } from 'lucide-react';
@@ -163,7 +164,7 @@ export default function TeachersPage() {
                           <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${k.tone}`} aria-hidden="true"><k.Icon size={22} /></span>
                           <span className="min-w-0 flex-1">
                             <strong className="line-clamp-2 text-[15px] leading-snug">{i.title || k.label}</strong>
-                            <span className="mt-0.5 block truncate text-[12.5px] font-semibold text-muted">{k.label} · {i.page.title}{i.audience ? ' · school only' : ''}</span>
+                            <span className="mt-0.5 block truncate text-[12.5px] font-semibold text-muted">{k.label} · {i.page.title}{i.audience ? ` · ${audienceLabel(i.audience)}` : ''}</span>
                           </span>
                           <ChevronRight size={18} className="shrink-0 text-muted opacity-0 transition group-hover:text-teal group-hover:opacity-100" aria-hidden="true" />
                         </Link>
