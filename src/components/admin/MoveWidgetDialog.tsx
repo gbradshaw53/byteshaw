@@ -192,8 +192,8 @@ export default function MoveWidgetDialog({ block, pageId, dirty, onClose, onMove
                       </button>
                       {expanded && (
                         <div className="border-t border-line p-1.5">
-                          {groupBySubsection(g.pages).map((sub) => (
-                            <div key={sub.subsection || '-'}>
+                          {groupBySubsection(g.pages).map((sub, j) => (
+                            <div key={sub.subsection || `-${j}`}>
                               {sub.subsection && <div className="mt-1 px-3 text-[11.5px] font-extrabold tracking-wide text-muted uppercase">{sub.subsection}</div>}
                               <ul className="m-0 grid list-none gap-0.5 p-0">
                                 {sub.pages.map((p) => <PageRow key={p.id} page={p} busy={busy} onPick={move} />)}

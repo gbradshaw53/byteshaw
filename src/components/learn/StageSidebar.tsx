@@ -12,7 +12,8 @@ import { useAdmin } from "../../admin/AdminContext";
 import { appAlert, appConfirm, appError, appPrompt } from "../ui/siteDialog";
 import type { Page } from "../../content/types";
 import { apiFetch } from "../../lib/api";
-import { moveHeading, movePage, placePage } from "../admin/useStageSections";
+import { placePage } from "../admin/useStageSections";
+import { entryPlace, moveEntry, pageKey, sectionEntries, subKey } from "../admin/pageOrder";
 
 /** A sub-section heading; admins get a small "+" to add a page to it. */
 function SubHeading({ name, onAdd }: { name: string; onAdd?: () => void }) {
@@ -237,10 +238,10 @@ export default function StageSidebar({
                 id={listId}
                 className={`m-0 grid min-w-0 grid-cols-1 list-none gap-0.5 p-0 ${group.section ? "mb-1 ml-3 border-l border-line pl-1" : ""}`}
               >
-                {groupBySubsection(group.pages).map((sub, si, subs) =>
+                {groupBySubsection(group.pages).map((sub, si) =>
                   sub.subsection ? (
                     // A sub-section is one entry (its first page); its pages are tabs on the page itself.
-                    <li key={`sub-${sub.subsection}`} className="group flex min-w-0 items-center">
+                    <li key={`sub-${sub.subsection}-${si}`} className="group flex min-w-0 items-center">
                       <NavLink
                         to={`/learn/${stage}/${sub.pages[0].slug}`}
                         onClick={guard}
@@ -250,7 +251,7 @@ export default function StageSidebar({
                         {sub.pages.length > 1 && <span className="shrink-0 text-xs font-semibold opacity-75">{sub.pages.length}</span>}
                       </NavLink>
                       {adminMode && (
-                        <MoveArrows name={sub.subsection} first={si === 0} last={si === subs.length - 1} onMove={(dir) => reorder(moveHeading(pages ?? [], group.section, sub.subsection, dir))} />
+                        <MoveArrows name={sub.subsection} {...entryPlace(sectionEntries(pages ?? [], group.section), subKey(sub.subsection))} onMove={(dir) => reorder(moveEntry(pages ?? [], group.section, subKey(sub.subsection), dir))} />
                       )}
                       {adminMode && (
                         <button type="button" onClick={() => newPage(group.section, sub.subsection)} title={`New page in ${sub.subsection}`} aria-label={`New page in ${sub.subsection}`} className="grid h-6 min-h-0 w-6 shrink-0 place-items-center rounded-md text-teal hover:bg-surface">
@@ -259,7 +260,7 @@ export default function StageSidebar({
                       )}
                     </li>
                   ) : (
-                    sub.pages.map((p, pi) => (
+                    sub.pages.map((p) => (
                       <li key={p.id} className="group flex min-w-0 items-center">
                         <NavLink
                           to={`/learn/${stage}/${p.slug}`}
@@ -271,7 +272,7 @@ export default function StageSidebar({
                           {p.title}
                         </NavLink>
                         {adminMode && (
-                          <MoveArrows name={p.title} first={pi === 0} last={pi === sub.pages.length - 1} onMove={(dir) => reorder(movePage(pages ?? [], p.id, dir))} />
+                          <MoveArrows name={p.title} {...entryPlace(sectionEntries(pages ?? [], group.section), pageKey(p.id))} onMove={(dir) => reorder(moveEntry(pages ?? [], group.section, pageKey(p.id), dir))} />
                         )}
                       </li>
                     ))

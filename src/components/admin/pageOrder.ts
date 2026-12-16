@@ -56,3 +56,53 @@ export function movePage(pages: PageSummary[], pageId: string, dir: -1 | 1): str
   ids.splice(ids.indexOf(neighbour.id) + (dir === 1 ? 1 : 0), 0, pageId);
   return ids;
 }
+
+/** One step in a section's order: a whole sub-section, or a page with no sub-section. */
+export interface SectionEntry {
+  /** `sub:<name>` or `page:<id>`. */
+  key: string;
+  pages: PageSummary[];
+  /** False when it holds only pages opened from lesson cards (not listed, so not counted when moving). */
+  listed: boolean;
+}
+
+export const subKey = (name: string) => `sub:${name}`;
+export const pageKey = (id: string) => `page:${id}`;
+
+/** A section's steps in order: each sub-section once (all its pages), and each page with no sub-section. */
+export function sectionEntries(pages: PageSummary[], section: string): SectionEntry[] {
+  const inSection = pages.filter((p) => (p.section || '') === section);
+  return groupBySubsection(inSection).flatMap((sub) =>
+    sub.subsection
+      ? [{ key: subKey(sub.subsection), pages: sub.pages, listed: sub.pages.some((p) => !p.unlisted) }]
+      : sub.pages.map((p) => ({ key: pageKey(p.id), pages: [p], listed: !p.unlisted })),
+  );
+}
+
+/** Whether an entry has a listed neighbour above / below it (for enabling its arrows). */
+export function entryPlace(entries: SectionEntry[], key: string): { first: boolean; last: boolean } {
+  const i = entries.findIndex((e) => e.key === key);
+  return { first: !entries.slice(0, Math.max(i, 0)).some((e) => e.listed), last: !entries.slice(i + 1).some((e) => e.listed) };
+}
+
+/**
+ * The stage's page order with one entry of a section (a sub-section with all its pages, or a page with
+ * no sub-section) moved past its next listed neighbour up (-1) or down (1); null when there's none.
+ */
+export function moveEntry(pages: PageSummary[], section: string, key: string, dir: -1 | 1): string[] | null {
+  const entries = sectionEntries(pages, section);
+  const i = entries.findIndex((e) => e.key === key);
+  if (i < 0) return null;
+  let j = i + dir;
+  while (j >= 0 && j < entries.length && !entries[j].listed) j += dir;
+  if (j < 0 || j >= entries.length) return null;
+  const neighbour = entries[j];
+  const rest = entries.filter((_, k) => k !== i);
+  rest.splice(rest.indexOf(neighbour) + (dir === 1 ? 1 : 0), 0, entries[i]);
+  const moved = rest.flatMap((e) => e.pages.map((p) => p.id));
+  // The section's pages take the places its pages had; other sections are unchanged.
+  const out = pages.map((p) => p.id);
+  const slots = pages.map((p, k) => ((p.section || '') === section ? k : -1)).filter((k) => k >= 0);
+  slots.forEach((slot, n) => (out[slot] = moved[n]));
+  return out;
+}

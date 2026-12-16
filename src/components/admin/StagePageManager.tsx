@@ -8,6 +8,7 @@ import { appChoose, appConfirm, appError, appPrompt } from '../ui/siteDialog';
 import { moveToHeading } from './moveToHeading';
 import StageSectionGroup, { type SectionActions } from './StageSectionGroup';
 import { moveHeading, placePage, useStageSections } from './useStageSections';
+import { moveEntry } from './pageOrder';
 
 interface Props {
   stage: StageKey;
@@ -156,6 +157,13 @@ export default function StagePageManager({ stage, pages, onChanged }: Props) {
     moveHeading: (sec, sub, dir) =>
       run(async () => {
         const ids = moveHeading(pages, sec, sub, dir);
+        if (!ids) return;
+        await apiFetch(`/api/stages/${stage}/order`, { method: 'PUT', body: { ids } });
+        onChanged();
+      }),
+    moveEntry: (sec, key, dir) =>
+      run(async () => {
+        const ids = moveEntry(pages, sec, key, dir);
         if (!ids) return;
         await apiFetch(`/api/stages/${stage}/order`, { method: 'PUT', body: { ids } });
         onChanged();

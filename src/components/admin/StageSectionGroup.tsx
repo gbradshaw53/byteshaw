@@ -4,6 +4,7 @@ import type { PageSummary, StageKey } from '../../content/types';
 import { IconButton } from '../../widgets/shared/fields';
 import type { SectionGroup, Shown } from './useStageSections';
 import AudienceSelect from './AudienceSelect';
+import { entryPlace, pageKey, sectionEntries, subKey, type SectionEntry } from './pageOrder';
 
 export interface SectionActions {
   busy: boolean;
@@ -18,6 +19,8 @@ export interface SectionActions {
   moveNextTo: (page: PageSummary, neighbour: PageSummary, dir: -1 | 1) => void;
   /** Moves a whole section (subsection null) or a sub-section inside it, with all its pages. */
   moveHeading: (section: string, subsection: string | null, dir: -1 | 1) => void;
+  /** Moves a sub-section (`sub:<name>`) or a page with no sub-section (`page:<id>`) one step in its section. */
+  moveEntry: (section: string, key: string, dir: -1 | 1) => void;
   remove: (page: PageSummary) => void;
 }
 
@@ -50,21 +53,26 @@ function HeadingAudience({ shown, label, onChange, busy }: { shown: Shown; label
 const visible = (pages: PageSummary[], lessonsShown: boolean, q: string) =>
   pages.filter((p) => (lessonsShown || !p.unlisted) && (!q || p.title.toLowerCase().includes(q)));
 
-function PageRows({ stage, rows, act }: { stage: StageKey; rows: PageSummary[]; act: SectionActions }) {
+/** A run of pages; `loose` when they have no sub-section (each then moves past sub-sections too). */
+function PageRows({ stage, rows, act, loose }: { stage: StageKey; rows: PageSummary[]; act: SectionActions; loose?: { section: string; entries: SectionEntry[] } }) {
   return (
     <ol className="m-0 grid list-none gap-1 p-0">
-      {rows.map((p, i) => (
+      {rows.map((p, i) => {
+        const place = loose ? entryPlace(loose.entries, pageKey(p.id)) : { first: i === 0, last: i === rows.length - 1 };
+        const move = (dir: -1 | 1) => (loose ? act.moveEntry(loose.section, pageKey(p.id), dir) : act.moveNextTo(p, rows[i + dir], dir));
+        return (
         <li key={p.id} className={`flex items-center gap-2 rounded-lg px-2.5 py-1 ${p.unlisted ? 'bg-surface/60' : 'bg-surface'}`}>
           <Link to={`/learn/${stage}/${p.slug}`} className="min-w-0 flex-1 truncate font-semibold hover:text-teal">
             {p.title}
           </Link>
           {p.unlisted && <span className="shrink-0 text-xs font-bold text-amber-ink">lesson card</span>}
           <IconButton label="Change section or sub-section" disabled={act.busy} onClick={() => act.changeSection(p)}><FolderInput size={15} /></IconButton>
-          <IconButton label="Move up" disabled={act.busy || i === 0} onClick={() => act.moveNextTo(p, rows[i - 1], -1)}><ArrowUp size={15} /></IconButton>
-          <IconButton label="Move down" disabled={act.busy || i === rows.length - 1} onClick={() => act.moveNextTo(p, rows[i + 1], 1)}><ArrowDown size={15} /></IconButton>
+          <IconButton label="Move up" disabled={act.busy || place.first} onClick={() => move(-1)}><ArrowUp size={15} /></IconButton>
+          <IconButton label="Move down" disabled={act.busy || place.last} onClick={() => move(1)}><ArrowDown size={15} /></IconButton>
           <IconButton label="Delete page" disabled={act.busy} onClick={() => act.remove(p)}><Trash2 size={15} /></IconButton>
         </li>
-      ))}
+        );
+      })}
     </ol>
   );
 }
@@ -75,8 +83,8 @@ export default function StageSectionGroup({ stage, group: g, expanded, onToggle,
   const listed = g.pages.length - lessons.length;
   const subCount = g.subs.filter((s) => s.subsection).length;
   const empty = !g.pages.length;
-  // Sub-sections that have pages can move up and down inside the section (pages with no sub-section count as one).
-  const movable = g.subs.filter((s) => s.pages.length).map((s) => s.subsection);
+  // Sub-sections and pages with no sub-section move one step at a time inside the section.
+  const entries = sectionEntries(g.pages, g.section);
 
   return (
     <section className="rounded-xl border border-line">
@@ -105,21 +113,24 @@ export default function StageSectionGroup({ stage, group: g, expanded, onToggle,
       {expanded && (
         <div className="grid gap-2 border-t border-line px-2 py-2">
           {empty && <p className="m-0 px-2.5 py-1 text-sm text-muted">No pages yet. Use + to add one, or the folder button on any page to move it here.</p>}
-          {g.subs.map((sub) => {
+          {g.subs.map((sub, j) => {
             const rows = visible(sub.pages, lessonsShown, q);
-            if (!sub.subsection) return rows.length ? <PageRows key="-" stage={stage} rows={rows} act={act} /> : null;
+            if (!sub.subsection) return rows.length ? <PageRows key={`-${j}`} stage={stage} rows={rows} act={act} loose={{ section: g.section, entries }} /> : null;
             if (q && !rows.length) return null;
             return (
-              <div key={sub.subsection} className="ml-3 border-l-2 border-line pl-2">
+              <div key={`${sub.subsection}-${j}`} className="ml-3 border-l-2 border-line pl-2">
                 <div className="flex items-center gap-2 px-1 py-1">
                   <span className="min-w-0 flex-1 truncate text-sm font-extrabold text-muted">{sub.subsection}</span>
                   <HeadingAudience shown={sub.shown} label={sub.subsection} busy={act.busy} onChange={(a) => act.setAudience(g.section, sub.subsection, a)} />
-                  {movable.includes(sub.subsection) && movable.length > 1 && (
-                    <>
-                      <IconButton label={`Move the sub-section ${sub.subsection} up`} disabled={act.busy || movable.indexOf(sub.subsection) === 0} onClick={() => act.moveHeading(g.section, sub.subsection, -1)}><ArrowUp size={14} /></IconButton>
-                      <IconButton label={`Move the sub-section ${sub.subsection} down`} disabled={act.busy || movable.indexOf(sub.subsection) === movable.length - 1} onClick={() => act.moveHeading(g.section, sub.subsection, 1)}><ArrowDown size={14} /></IconButton>
-                    </>
-                  )}
+                  {sub.pages.length > 0 && (() => {
+                    const place = entryPlace(entries, subKey(sub.subsection));
+                    return place.first && place.last ? null : (
+                      <>
+                        <IconButton label={`Move the sub-section ${sub.subsection} up`} disabled={act.busy || place.first} onClick={() => act.moveEntry(g.section, subKey(sub.subsection), -1)}><ArrowUp size={14} /></IconButton>
+                        <IconButton label={`Move the sub-section ${sub.subsection} down`} disabled={act.busy || place.last} onClick={() => act.moveEntry(g.section, subKey(sub.subsection), 1)}><ArrowDown size={14} /></IconButton>
+                      </>
+                    );
+                  })()}
                   <IconButton label={`Rename the sub-section ${sub.subsection}`} disabled={act.busy} onClick={() => act.renameSubsection(g.section, sub.subsection)}><Pencil size={14} /></IconButton>
                   {<IconButton label={`Remove the sub-section ${sub.subsection}`} disabled={act.busy} onClick={() => act.removeSubsection(g.section, sub.subsection)}><Trash2 size={14} /></IconButton>}
                   <IconButton label={`Add a page to ${sub.subsection}`} disabled={act.busy} onClick={() => act.addPage(g.section, sub.subsection)}><Plus size={14} /></IconButton>

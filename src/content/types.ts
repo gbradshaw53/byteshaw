@@ -290,11 +290,12 @@ export interface PageSummary {
 
 /** A section's pages under their sub-section headings (pages with none are a group with subsection ''), keeping page order. */
 export function groupBySubsection<T extends { subsection?: string }>(pages: T[]): { subsection: string; pages: T[] }[] {
-  // One group per name, where its first page is (pages saved apart still show under one heading).
+  // One group per sub-section name, where its first page is (pages saved apart still show under one heading).
+  // Pages with no sub-section keep their own places between sub-sections (one group per run of them).
   const groups: { subsection: string; pages: T[] }[] = [];
   for (const p of pages) {
     const subsection = p.subsection || '';
-    const group = groups.find((g) => g.subsection === subsection);
+    const group = subsection ? groups.find((g) => g.subsection === subsection) : groups[groups.length - 1]?.subsection === '' ? groups[groups.length - 1] : undefined;
     if (group) group.pages.push(p);
     else groups.push({ subsection, pages: [p] });
   }
