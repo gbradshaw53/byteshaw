@@ -53,7 +53,7 @@ function Lesson({ stage, slug }: { stage: Parameters<typeof usePage>[0]; slug: s
     <section className="section pt-8">
       <div className="wrap grid items-start gap-7 lg:grid-cols-[250px_minmax(0,1fr)]">
         <div className="order-2 lg:order-1">
-          <StageSidebar stage={stage} pages={list.data} onChanged={reloadAll} />
+          <StageSidebar stage={stage} pages={list.data} onChanged={reloadAll} onReordered={reloadList} />
         </div>
         <article className="order-1 min-w-0 lg:order-2">
           <nav aria-label="Breadcrumb" className="mb-3 text-sm text-muted">
@@ -79,7 +79,7 @@ function Lesson({ stage, slug }: { stage: Parameters<typeof usePage>[0]; slug: s
                   </button>
                 </div>
               )}
-              <SubsectionTabs stage={stage} pages={list.data} slug={slug} />
+              <SubsectionTabs stage={stage} pages={list.data} slug={slug} onReordered={reloadList} />
               <header className="mb-7">
                 <h1 className="mt-0 mb-2 text-[clamp(30px,4vw,44px)] leading-[1.05] tracking-tight">{shown.title || 'Untitled page'}</h1>
                 {shown.summary && <p className="m-0 text-lg text-muted">{shown.summary}</p>}

@@ -109,4 +109,4 @@ export function useStageSections(stage: StageKey, pages: PageSummary[]) {
   return { groups, sections, subsectionsOf, api };
 }
 
-export { moveHeading, placePage } from './pageOrder';
+export { moveHeading, movePage, placePage } from './pageOrder';

@@ -40,3 +40,19 @@ export function moveHeading(pages: PageSummary[], section: string, subsection: s
   }
   return groups.flatMap((g) => g.subs.flatMap((s) => s.pages.map((p) => p.id)));
 }
+
+/**
+ * The stage's page order with one page swapped with its neighbour in the same section and sub-section
+ * (listed pages only: lesson-card pages keep their places); null when it's already first or last.
+ */
+export function movePage(pages: PageSummary[], pageId: string, dir: -1 | 1): string[] | null {
+  const page = pages.find((p) => p.id === pageId);
+  if (!page) return null;
+  const same = (p: PageSummary) => !p.unlisted && (p.section || '') === (page.section || '') && (p.subsection || '') === (page.subsection || '');
+  const siblings = pages.filter(same);
+  const neighbour = siblings[siblings.indexOf(page) + dir];
+  if (!neighbour) return null;
+  const ids = pages.map((p) => p.id).filter((id) => id !== pageId);
+  ids.splice(ids.indexOf(neighbour.id) + (dir === 1 ? 1 : 0), 0, pageId);
+  return ids;
+}
