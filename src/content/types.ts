@@ -100,6 +100,11 @@ export interface ImageData {
   width?: number;
   /** Where a narrower picture sits (missing = centre). */
   align?: 'left' | 'center' | 'right';
+  /**
+   * Banner: the picture fills the width at a set height (px, 80–600), cropped to fit;
+   * zoom (100–400 %) enlarges it and x/y (0–100 %) choose which part shows. Missing = a normal picture.
+   */
+  banner?: { height: number; zoom: number; x: number; y: number };
 }
 
 export interface CalloutData {
