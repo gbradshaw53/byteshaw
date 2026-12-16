@@ -11,9 +11,14 @@ interface Scheme {
 let loading: Promise<Scheme[]> | null = null;
 const pageOf = new Map<string, string>();
 
-/** Every Scheme of Work on the site, in full (with the admin's sign-in, so school-only ones too). */
+/**
+ * Every Scheme of Work and year planner on the site, in full (with the admin's sign-in, so school-only ones too).
+ * Weekly planners sync from the year planner, which is usually on another page.
+ */
 function loadSchemes(): Promise<Scheme[]> {
-  loading ??= apiFetch<Scheme[]>('/api/widgets/full?type=scheme_of_work')
+  const ofType = (type: string) => apiFetch<Scheme[]>(`/api/widgets/full?type=${type}`).catch(() => [] as Scheme[]);
+  loading ??= Promise.all([ofType('scheme_of_work'), ofType('year_planner')])
+    .then((lists) => lists.flat())
     .then((list) => {
       for (const s of list) pageOf.set(s.block.id, s.pageId);
       return list;

@@ -37,7 +37,8 @@ export function clearWidgetIndex() {
 
 /** Whole widgets of a few types (e.g. every Scheme of Work), with the page each is on; rebuilt after a save. */
 const fullCache = new Map<string, Promise<{ pageId: string; audience?: string; block: CurriculumBlock }[]>>();
-const FULL_TYPES = new Set(['scheme_of_work']);
+// Schemes of work, and year planners (a weekly planner's "Sync from Year Planner" reads the site's year planner).
+const FULL_TYPES = new Set(['scheme_of_work', 'year_planner']);
 
 async function fullBlocks(type: string) {
   const db = getDb();
