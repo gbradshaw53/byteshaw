@@ -44,7 +44,7 @@ function inspectionEvidenceHtml(unit: SowExportContext['unitsToExport'][number])
   if (rows.length === 0) return '';
 
   return `
-    <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; border: 1px solid #e2e8f0; background-color: #f8fafc; border-radius: 8px; overflow: hidden;" cellpadding="0" cellspacing="0" border="0">
+    <table width="100%" style="width: 100%; border-collapse: collapse; margin-bottom: 24px; border: 1px solid #e2e8f0; background-color: #f8fafc; border-radius: 8px; overflow: hidden;" cellpadding="0" cellspacing="0" border="0">
       <tr style="background-color: #334155;">
         <td style="padding: 8px 14px; color: #ffffff; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">
           Inspection & Review Evidence (Teacher-Only)
@@ -55,14 +55,20 @@ function inspectionEvidenceHtml(unit: SowExportContext['unitsToExport'][number])
           ${rows.join('')}
         </td>
       </tr>
-    </table>
+    </table>${GAP}
   `;
 }
+
+/**
+ * A short empty line between tables: OneNote drops the margins round a pasted table, so boxes
+ * would touch; an empty paragraph survives the paste.
+ */
+const GAP = '<p style="margin: 0; font-size: 8px; line-height: 1;">&nbsp;</p>';
 
 /** One full-width overview box (heading bar + text), as a table so OneNote keeps it. */
 function overviewBox(title: string, text: string, border: string, bg: string, header: string): string {
   return `
-        <table style="width: 100%; border-collapse: collapse; margin: 0 0 16px 0; border: 1px solid ${border}; background-color: ${bg}; border-radius: 8px; overflow: hidden;" cellpadding="0" cellspacing="0" border="0">
+        <table width="100%" style="width: 100%; border-collapse: collapse; margin: 0 0 16px 0; border: 1px solid ${border}; background-color: ${bg}; border-radius: 8px; overflow: hidden;" cellpadding="0" cellspacing="0" border="0">
           <tr style="background-color: ${header};">
             <td style="padding: 8px 14px; color: #ffffff; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">
               ${title}
@@ -73,7 +79,7 @@ function overviewBox(title: string, text: string, border: string, bg: string, he
               ${parseMarkdownToHtml(text)}
             </td>
           </tr>
-        </table>`;
+        </table>${GAP}`;
 }
 
 /** OneNote / HTML Generator (Clean, spacious, HTML table layout for web and OneNote paste) */
@@ -97,7 +103,7 @@ export function generateOneNoteHtml(ctx: SowExportContext): string {
     html += `
       <div style="margin-bottom: 36px;">
         <!-- Unit Header Bar using Table -->
-        <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; background-color: ${theme.tableHeaderBg}; border-radius: 8px; overflow: hidden;" cellpadding="0" cellspacing="0" border="0">
+        <table width="100%" style="width: 100%; border-collapse: collapse; margin-bottom: 16px; background-color: ${theme.tableHeaderBg}; border-radius: 8px; overflow: hidden;" cellpadding="0" cellspacing="0" border="0">
           <tr>
             <td style="padding: 14px 18px; color: ${theme.tableHeaderText}; font-size: 16px; font-weight: bold; border: none; vertical-align: middle;">
               ${unit.unitTitle}
@@ -106,7 +112,7 @@ export function generateOneNoteHtml(ctx: SowExportContext): string {
               <span style="background-color: rgba(255,255,255,0.25); padding: 5px 12px; border-radius: 6px; font-family: sans-serif; font-weight: 700; color: #ffffff;">${unit.duration}</span>
             </td>
           </tr>
-        </table>
+        </table>${GAP}
     `;
 
     if (includeOverview) {
@@ -118,7 +124,7 @@ export function generateOneNoteHtml(ctx: SowExportContext): string {
         ${overviewBox('Core Vocabulary', vocabText, theme.cardBorderVocab, theme.cardBgVocab, theme.cardHeaderVocab)}
         ${unit.skills && unit.skills.length > 0 ? `
         <!-- Skills Covered (Whole Unit) -->
-        <table style="width: 100%; border-collapse: collapse; margin: 0 0 16px 0; border: 1px solid ${theme.cardBorderVocab}; background-color: ${theme.cardBgVocab}; border-radius: 8px; overflow: hidden;" cellpadding="0" cellspacing="0" border="0">
+        <table width="100%" style="width: 100%; border-collapse: collapse; margin: 0 0 16px 0; border: 1px solid ${theme.cardBorderVocab}; background-color: ${theme.cardBgVocab}; border-radius: 8px; overflow: hidden;" cellpadding="0" cellspacing="0" border="0">
           <tr style="background-color: ${theme.cardHeaderVocab};">
             <td style="padding: 8px 14px; color: #ffffff; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">
               Skills Covered
@@ -129,11 +135,11 @@ export function generateOneNoteHtml(ctx: SowExportContext): string {
               ${skillChipsHtml(unit.skills, '#f5d0fe', '#86198f', '0')}
             </td>
           </tr>
-        </table>
+        </table>${GAP}
         ` : ''}
         ${unit.themeTags && unit.themeTags.length > 0 ? `
         <!-- School Theme (Whole Unit) Two-Row Table -->
-        <table style="width: 100%; border-collapse: collapse; margin: 0 0 16px 0; border: 1px solid #fde047; background-color: #fefce8; border-radius: 8px; overflow: hidden;" cellpadding="0" cellspacing="0" border="0">
+        <table width="100%" style="width: 100%; border-collapse: collapse; margin: 0 0 16px 0; border: 1px solid #fde047; background-color: #fefce8; border-radius: 8px; overflow: hidden;" cellpadding="0" cellspacing="0" border="0">
           <tr style="background-color: #fef08a;">
             <td colspan="${unit.themeTags.length}" style="padding: 8px 14px; color: #713f12; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">
               ✨ School Theme Mapping (Whole Unit)
@@ -152,7 +158,7 @@ export function generateOneNoteHtml(ctx: SowExportContext): string {
               return `<td style="padding: 10px 14px; font-size: 11px; color: #451a03; border: 1px solid #fde047; vertical-align: top; line-height: 1.5;">${parseMarkdownToHtml(reason)}</td>`;
             }).join('')}
           </tr>
-        </table>
+        </table>${GAP}
         ` : ''}
       `;
     }
@@ -163,7 +169,7 @@ export function generateOneNoteHtml(ctx: SowExportContext): string {
 
     html += `
         <!-- Unit Lesson Roadmap Table -->
-        <table style="width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12px; border: 1px solid ${theme.tableBorder}; border-radius: 8px; overflow: hidden;">
+        <table width="100%" style="width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12px; border: 1px solid ${theme.tableBorder}; border-radius: 8px; overflow: hidden;">
           <thead>
             <tr style="background-color: ${theme.tableHeaderBg}; color: ${theme.tableHeaderText}; text-align: left; font-weight: bold;">
               <th style="padding: 12px 14px; border: 1px solid ${theme.tableBorder}; width: 8%; text-align: center;">No.</th>
@@ -251,7 +257,7 @@ export function generateOneNoteHtml(ctx: SowExportContext): string {
 
     html += `
           </tbody>
-        </table>
+        </table>${GAP}${GAP}
       </div>
     `;
   });
