@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowUpRight, BookOpen, ClipboardCheck, Flag, Gamepad2, HelpCircle, Play, RotateCcw, X, type LucideIcon } from 'lucide-react';
+import { ArrowUpRight, BookOpen, ClipboardCheck, Flag, Gamepad2, HelpCircle, Play, Presentation, RotateCcw, X, type LucideIcon } from 'lucide-react';
 import type { BlockType, CurriculumBlock } from '../../content/types';
 import { INLINE_TYPES } from '../../content/pageCard';
 import { getWidget } from '../../widgets/registry';
@@ -20,13 +20,15 @@ const CATEGORY_COLOUR: Record<WidgetCategory, string> = {
 };
 
 /** HTML pages say what kind of activity they are from their title (V7 had a card type for this). */
+const PRESENTATION = /presentation|slides|slide ?deck|powerpoint|\bdeck\b/i;
 const HTML_KINDS: [RegExp, string, LucideIcon][] = [
+  [PRESENTATION, 'Presentation', Presentation],
   [/starter|do now/i, 'Starter', Flag],
   [/plenary|review|recap/i, 'Plenary', RotateCcw],
   [/quiz|test|assessment|exam|questions/i, 'Quiz', ClipboardCheck],
   [/game|challenge|escape|adventure/i, 'Game', Gamepad2],
   [/revision|revise/i, 'Revision', RotateCcw],
-  [/lesson|slides|presentation|introduction|intro/i, 'Lesson', BookOpen],
+  [/lesson|introduction|intro/i, 'Lesson', BookOpen],
 ];
 
 /** The widget's icon: its picture with a small kind badge, or the coloured kind icon. */
@@ -59,6 +61,10 @@ export function tileInfo(block: CurriculumBlock) {
   if (type === 'html') {
     const match = HTML_KINDS.find(([rule]) => rule.test(block.title));
     [kind, Icon] = match ? [match[1], match[2]] : ['Activity', Play];
+  } else if ((type === 'tabbed_html' || type === 'server_app') && PRESENTATION.test(block.title)) {
+    // Slide decks in tabs, or live decks pupils follow, show as presentations too.
+    Icon = Presentation;
+    kind = type === 'server_app' ? 'Live presentation' : 'Presentation';
   }
   const chosen = block.tileIcon ? TILE_ICONS[block.tileIcon] : undefined;
   if (chosen) Icon = chosen.icon;

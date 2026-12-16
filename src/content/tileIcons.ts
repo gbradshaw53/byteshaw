@@ -1,7 +1,7 @@
 import {
   Award, Binary, BookOpen, Bot, Brain, Bug, Calculator, Calendar, ClipboardCheck, Cloud, Code2, Cpu, Database, FileText, Flag,
   FlaskConical, Gamepad2, Globe, GraduationCap, HardDrive, HelpCircle, Image, Keyboard, Layers, Lightbulb, Lock, Map,
-  MessageSquare, Monitor, Music, Network, Palette, PenTool, Play, Puzzle, Rocket, RotateCcw, Route, Search, Shield, Smartphone,
+  MessageSquare, Monitor, Music, Network, Palette, PenTool, Play, Presentation, Puzzle, Rocket, RotateCcw, Route, Search, Shield, Smartphone,
   Sparkles, Star, Target, Terminal, Trophy, Users, Video, Wifi, Wrench, type LucideIcon,
 } from 'lucide-react';
 
@@ -10,6 +10,7 @@ export const TILE_ICONS: Record<string, { icon: LucideIcon; label: string }> = {
   'book-open': { icon: BookOpen, label: 'Lesson' },
   'graduation-cap': { icon: GraduationCap, label: 'Course' },
   'file-text': { icon: FileText, label: 'Notes' },
+  presentation: { icon: Presentation, label: 'Presentation' },
   play: { icon: Play, label: 'Activity' },
   video: { icon: Video, label: 'Video' },
   image: { icon: Image, label: 'Picture' },
