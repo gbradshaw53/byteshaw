@@ -22,18 +22,25 @@ export interface SkillSuggestion {
 export function useSkillSuggestions() {
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  // ByteShaw: true when the server has no AI for this (it answers "not found"), so the popup says so.
+  const [unavailable, setUnavailable] = useState(false);
   const [suggestions, setSuggestions] = useState<SkillSuggestion[]>([]);
 
   const fetchSuggestions = async (title: string, context: string, librarySuggestions: string[]) => {
     setIsOpen(true);
     setLoading(true);
     setSuggestions([]);
+    setUnavailable(false);
     try {
       const res = await fetch('/api/suggest-sow-skills', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ title, context, librarySuggestions }),
       });
+      if (!res.ok) {
+        setUnavailable(true);
+        return;
+      }
       const data = await res.json();
       setSuggestions(Array.isArray(data.skills) ? data.skills : []);
     } catch (err) {
@@ -44,5 +51,5 @@ export function useSkillSuggestions() {
     }
   };
 
-  return { isOpen, loading, suggestions, fetchSuggestions, close: () => setIsOpen(false) };
+  return { isOpen, loading, unavailable, suggestions, fetchSuggestions, close: () => setIsOpen(false) };
 }

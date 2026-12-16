@@ -14,9 +14,11 @@ interface ThemeMappingSuggestionsPopupProps {
   currentTags: string[];
   onAdd: (items: { point: string; rationale: string }[]) => void;
   onClose: () => void;
+  /** ByteShaw: the server has no AI for this yet. */
+  unavailable?: boolean;
 }
 
-export function ThemeMappingSuggestionsPopup({ loading, suggestions, themeName, currentTags, onAdd, onClose }: ThemeMappingSuggestionsPopupProps) {
+export function ThemeMappingSuggestionsPopup({ loading, suggestions, themeName, currentTags, onAdd, onClose, unavailable }: ThemeMappingSuggestionsPopupProps) {
   const newSuggestions = suggestions.filter(
     (s) => !currentTags.some(
       (t) => t.toLowerCase() === s.point.toLowerCase() ||
@@ -65,6 +67,8 @@ export function ThemeMappingSuggestionsPopup({ loading, suggestions, themeName, 
         <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 py-8 justify-center">
           <Loader2 className="w-4 h-4 animate-spin text-amber-500" /> Analysing curriculum activities & generating pedagogical rationales...
         </div>
+      ) : unavailable ? (
+        <p className="text-xs text-slate-500 dark:text-slate-400 py-4 text-center">AI suggestions aren't switched on in ByteShaw yet. Add the strands yourself.</p>
       ) : newSuggestions.length === 0 ? (
         <p className="text-xs text-slate-400 dark:text-slate-500 py-4 text-center">
           {suggestions.length === 0

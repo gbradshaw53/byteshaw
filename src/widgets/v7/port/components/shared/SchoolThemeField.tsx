@@ -268,6 +268,7 @@ export function SchoolThemeField({
       {ai.isOpen && (
         <ThemeMappingSuggestionsPopup
           loading={ai.loading}
+          unavailable={ai.unavailable}
           suggestions={ai.suggestions}
           themeName={themeFieldLabel}
           currentTags={value}

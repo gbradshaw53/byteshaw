@@ -24,6 +24,8 @@ export interface ThemeMappingSuggestion {
 export function useThemeMappingSuggestions() {
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  // ByteShaw: true when the server has no AI for this (it answers "not found"), so the popup says so.
+  const [unavailable, setUnavailable] = useState(false);
   const [suggestions, setSuggestions] = useState<ThemeMappingSuggestion[]>([]);
 
   const fetchSuggestions = async (
@@ -35,12 +37,17 @@ export function useThemeMappingSuggestions() {
     setIsOpen(true);
     setLoading(true);
     setSuggestions([]);
+    setUnavailable(false);
     try {
       const res = await fetch('/api/suggest-theme-mapping', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ title, context, themeName, points }),
       });
+      if (!res.ok) {
+        setUnavailable(true);
+        return;
+      }
       const data = await res.json();
       setSuggestions(Array.isArray(data.mappings) ? data.mappings : []);
     } catch (err) {
@@ -51,5 +58,5 @@ export function useThemeMappingSuggestions() {
     }
   };
 
-  return { isOpen, loading, suggestions, fetchSuggestions, close: () => setIsOpen(false) };
+  return { isOpen, loading, unavailable, suggestions, fetchSuggestions, close: () => setIsOpen(false) };
 }
