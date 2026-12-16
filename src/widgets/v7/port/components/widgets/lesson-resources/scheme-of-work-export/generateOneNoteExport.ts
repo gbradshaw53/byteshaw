@@ -12,17 +12,9 @@ function skillChipsHtml(skills: string[] | undefined, bg: string, color: string,
   const labelHtml = label
     ? `<span style="font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: ${color}; margin-right: 4px;">${label}</span>`
     : '';
-  // Joined with a literal space, not just relying on each span's own
-  // margin — a paste target that strips/collapses inline CSS (several
-  // do, see parseMarkdownToHtml's own note on this) left consecutive
-  // chips with zero space between them, running their text together
-  // into one unreadable word (e.g. "SkillsAcademic Goal SettingSelf
-  // Assessment..."). A real space character survives regardless of
-  // what happens to the styling.
-  // ByteShaw: OneNote collapses even that space between highlighted spans, so the skills are
-  // separated by a visible " · " (non-breaking spaces around it survive) outside the highlight.
-  const sep = `<span style="color: ${color}; font-weight: 700;">&nbsp;&middot;&nbsp;</span>`;
-  return `<div style="margin-top: ${marginTop};">${labelHtml}${label ? '&nbsp;' : ''}${skills.map((s) => `<span style="display: inline-block; background-color: ${bg}; color: ${color}; border-radius: 5px; padding: 2px 7px; font-size: 10px; font-weight: 700; margin: 2px 0 0 0;">${escapeHtml(s)}</span>`).join(sep)}</div>`;
+  // ByteShaw: one piece of text, skills separated by " · " — OneNote dropped the spaces between
+  // separate highlighted spans and ran the skills together.
+  return `<div style="margin-top: ${marginTop};">${labelHtml}${label ? ' ' : ''}<span style="background-color: ${bg}; color: ${color}; border-radius: 5px; padding: 2px 7px; font-size: 10px; font-weight: 700; line-height: 1.6;">${skills.map((s) => escapeHtml(s)).join(' &middot; ')}</span></div>`;
 }
 
 // Opt-in "Inspection Evidence" block: Sequencing Rationale, Named-Group

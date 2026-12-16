@@ -10,7 +10,9 @@ function skillChipsHtml(skills: string[] | undefined, bg: string, color: string,
   const labelHtml = label
     ? `<span style="font-size: 7.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5pt; color: ${color}; margin-right: 3pt;">${label}</span>`
     : '';
-  return `<div style="margin-top: ${marginTop};">${labelHtml}${skills.map((s) => `<span style="display: inline-block; background-color: ${bg}; color: ${color}; border-radius: 3pt; padding: 2pt 6pt; font-size: 8.5pt; font-weight: bold; margin: 2pt 4pt 0 0;">${escapeHtml(s)}</span>`).join('')}</div>`;
+  // ByteShaw: one piece of text, skills separated by " · " — OneNote dropped the spaces between
+  // separate highlighted spans and ran the skills together.
+  return `<div style="margin-top: ${marginTop};">${labelHtml}${label ? ' ' : ''}<span style="background-color: ${bg}; color: ${color}; border-radius: 3pt; padding: 2pt 6pt; font-size: 8.5pt; font-weight: bold; line-height: 1.6;">${skills.map((s) => escapeHtml(s)).join(' &middot; ')}</span></div>`;
 }
 
 // Same opt-in Inspection Evidence block as the OneNote export (see
