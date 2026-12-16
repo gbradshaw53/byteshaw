@@ -17,6 +17,7 @@ import { widgetSaveRouter } from './server/routes/widgetSaveRoute';
 import { widgetRouter, widgetShortLinkRouter } from './server/routes/widgetRoutes';
 import { vendorFileFilter, vendorRouter } from './server/routes/vendorRoutes';
 import { serverAppRouter } from './server/routes/serverAppRoutes';
+import { aiPlanningRouter } from './server/routes/aiPlanningRoutes';
 import { startDevAppsRunner } from './server/devAppsRunner';
 import { initFirebaseAdmin } from './server/firebaseAdmin';
 import { injectMeta, metaFor, seoRouter, siteUrl } from './server/seo';
@@ -55,6 +56,7 @@ async function startServer() {
   app.use('/api', schoolRouter);
   app.use('/api', widgetRouter);
   app.use('/api', serverAppRouter);
+  app.use('/api', aiPlanningRouter);
   // /w/<widget id>: short links to a widget wherever it is.
   app.use(widgetShortLinkRouter);
   // Uploaded files, served to everyone at /uploads/<path>.

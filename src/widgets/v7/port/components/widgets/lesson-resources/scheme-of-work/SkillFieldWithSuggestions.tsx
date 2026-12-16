@@ -54,7 +54,7 @@ export function SkillFieldWithSuggestions({ label, icon, value, onChange, librar
       {ai.isOpen && (
         <SkillSuggestionsPopup
           loading={ai.loading}
-          unavailable={ai.unavailable}
+          notice={ai.notice}
           suggestions={ai.suggestions}
           currentSkills={value}
           onAdd={(skills) => onChange([...value, ...skills.filter((s) => !value.some((v) => v.toLowerCase() === s.toLowerCase()))])}

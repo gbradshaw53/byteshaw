@@ -15,8 +15,8 @@ interface SkillSuggestionsPopupProps {
   currentSkills: string[];
   onAdd: (skills: string[]) => void;
   onClose: () => void;
-  /** ByteShaw: the server has no AI for this yet. */
-  unavailable?: boolean;
+  /** ByteShaw: why there are no suggestions (e.g. not signed in as a teacher). */
+  notice?: string;
 }
 
 /** Small anchored popup listing AI-suggested skills as a tick-list, each
@@ -24,7 +24,7 @@ interface SkillSuggestionsPopupProps {
  * suggestions), opened by the "Suggest" button next to a Skills field.
  * Selected (all, by default) on open so one click adds everything;
  * individual items can be unchecked first. */
-export function SkillSuggestionsPopup({ loading, suggestions, currentSkills, onAdd, onClose, unavailable }: SkillSuggestionsPopupProps) {
+export function SkillSuggestionsPopup({ loading, suggestions, currentSkills, onAdd, onClose, notice }: SkillSuggestionsPopupProps) {
   const newSuggestions = suggestions.filter((s) => !currentSkills.some((c) => c.toLowerCase() === s.skill.toLowerCase()));
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
@@ -59,8 +59,8 @@ export function SkillSuggestionsPopup({ loading, suggestions, currentSkills, onA
         <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 py-3 justify-center">
           <Loader2 className="w-3.5 h-3.5 animate-spin" /> Thinking...
         </div>
-      ) : unavailable ? (
-        <p className="text-[11px] text-slate-500 dark:text-slate-400 py-2">AI suggestions aren't switched on in ByteShaw yet. Type your own, or pick from the school's list as you type.</p>
+      ) : notice ? (
+        <p className="text-[11px] text-slate-500 dark:text-slate-400 py-2">{notice}</p>
       ) : newSuggestions.length === 0 ? (
         <p className="text-[11px] text-slate-400 dark:text-slate-500 py-2">
           No new suggestions — the current skills already cover what the AI would tag.

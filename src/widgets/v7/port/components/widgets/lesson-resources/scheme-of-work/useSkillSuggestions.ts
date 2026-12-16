@@ -4,6 +4,7 @@
  */
 
 import { useState } from 'react';
+import { apiFetch } from '../../../../../../../lib/api';
 
 /** One AI-suggested skill tag plus a short, lesson-specific reason it was
  * suggested — shown under the tag in SkillSuggestionsPopup so a teacher
@@ -22,34 +23,27 @@ export interface SkillSuggestion {
 export function useSkillSuggestions() {
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  // ByteShaw: true when the server has no AI for this (it answers "not found"), so the popup says so.
-  const [unavailable, setUnavailable] = useState(false);
+  // ByteShaw: why there are no suggestions (not signed in as a teacher, server error), shown in the popup.
+  const [notice, setNotice] = useState('');
   const [suggestions, setSuggestions] = useState<SkillSuggestion[]>([]);
 
   const fetchSuggestions = async (title: string, context: string, librarySuggestions: string[]) => {
     setIsOpen(true);
     setLoading(true);
     setSuggestions([]);
-    setUnavailable(false);
+    setNotice('');
     try {
-      const res = await fetch('/api/suggest-sow-skills', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title, context, librarySuggestions }),
-      });
-      if (!res.ok) {
-        setUnavailable(true);
-        return;
-      }
-      const data = await res.json();
-      setSuggestions(Array.isArray(data.skills) ? data.skills : []);
+      // ByteShaw: sent with the teacher's sign-in (the server's AI is for teachers), via apiFetch.
+      const data = await apiFetch<{ skills?: unknown }>('/api/suggest-sow-skills', { method: 'POST', body: { title, context, librarySuggestions } });
+      setSuggestions(Array.isArray(data.skills) ? (data.skills as typeof suggestions) : []);
     } catch (err) {
-      console.error('Failed to fetch AI skill suggestions:', err);
+      console.error('AI suggestions failed:', err);
       setSuggestions([]);
+      setNotice(err instanceof Error ? err.message : 'AI suggestions aren\'t available right now.');
     } finally {
       setLoading(false);
     }
   };
 
-  return { isOpen, loading, unavailable, suggestions, fetchSuggestions, close: () => setIsOpen(false) };
+  return { isOpen, loading, notice, suggestions, fetchSuggestions, close: () => setIsOpen(false) };
 }
