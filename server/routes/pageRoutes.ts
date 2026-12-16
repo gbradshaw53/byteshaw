@@ -185,10 +185,17 @@ pageRouter.put('/stages/:stage/order', requireAdmin, wrap(async (req, res) => {
   }
   const db = getDb()!;
   const batch = db.batch();
-  const snaps = (await Promise.all((ids as string[]).map((id) => col.doc(id).get()))).filter((snap) => snap.exists && snap.get('stage') === stage);
+  // One read for all the pages, and writes only for pages whose place changed.
+  const refs = [...new Set(ids as string[])].map((id) => col.doc(id));
+  const snaps = (refs.length ? await db.getAll(...refs) : []).filter((snap) => snap.exists && snap.get('stage') === stage);
   // Each section's pages stay together (and each sub-section's inside it), whatever order was sent.
   const ordered = keepHeadingsTogether(snaps.map((snap) => ({ snap, section: snap.get('section') || '', subsection: snap.get('subsection') || '' })));
-  ordered.forEach(({ snap }, order) => batch.update(snap.ref, { order }));
-  await batch.commit();
+  let changed = 0;
+  ordered.forEach(({ snap }, order) => {
+    if (snap.get('order') === order) return;
+    batch.update(snap.ref, { order });
+    changed++;
+  });
+  if (changed) await batch.commit();
   res.json({ ok: true });
 }));

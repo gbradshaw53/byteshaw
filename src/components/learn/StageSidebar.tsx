@@ -59,14 +59,14 @@ export default function StageSidebar({
   stage,
   pages,
   onChanged,
-  onReordered,
+  onReorder,
 }: {
   stage: StageKey;
   pages: PageSummary[] | null;
   /** Admins: after a sub-section is added here (reload the page list and page). */
   onChanged?: () => void;
-  /** Admins: after pages or sub-sections change order (reload the page list only). */
-  onReordered?: () => void;
+  /** Admins: shows and saves a new page order (a sub-section or page moved up or down). */
+  onReorder?: (ids: string[]) => void;
 }) {
   const { hasUnsavedChanges, adminMode } = useAdmin();
   const { slug } = useParams();
@@ -130,16 +130,7 @@ export default function StageSidebar({
     }
   };
 
-  /** Admins: saves a new page order (a sub-section or page moved up or down). */
-  const reorder = async (ids: string[] | null) => {
-    if (!ids) return;
-    try {
-      await apiFetch(`/api/stages/${stage}/order`, { method: "PUT", body: { ids } });
-      (onReordered ?? onChanged)?.();
-    } catch (e) {
-      void appError((e as Error).message);
-    }
-  };
+  const reorder = (ids: string[] | null) => ids && onReorder?.(ids);
 
   /** Admins: a new page in a section (and sub-section), then opens it. */
   const newPage = async (section: string, subsection = "") => {

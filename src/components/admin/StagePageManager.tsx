@@ -14,6 +14,8 @@ interface Props {
   stage: StageKey;
   pages: PageSummary[];
   onChanged: () => void;
+  /** Shows a new page order at once and saves it in the background. */
+  onReorder: (ids: string[]) => void;
 }
 
 /**
@@ -21,7 +23,7 @@ interface Props {
  * section folds away), with search, add, move, change section, "Shown to" and
  * delete. Pages opened from lesson cards are tucked away until asked for.
  */
-export default function StagePageManager({ stage, pages, onChanged }: Props) {
+export default function StagePageManager({ stage, pages, onChanged, onReorder }: Props) {
   const navigate = useNavigate();
   const [title, setTitle] = useState('');
   const [section, setSection] = useState('');
@@ -154,28 +156,20 @@ export default function StagePageManager({ stage, pages, onChanged }: Props) {
         openSection(moved.section);
         onChanged();
       }),
-    moveHeading: (sec, sub, dir) =>
-      run(async () => {
-        const ids = moveHeading(pages, sec, sub, dir);
-        if (!ids) return;
-        await apiFetch(`/api/stages/${stage}/order`, { method: 'PUT', body: { ids } });
-        onChanged();
-      }),
-    moveEntry: (sec, key, dir) =>
-      run(async () => {
-        const ids = moveEntry(pages, sec, key, dir);
-        if (!ids) return;
-        await apiFetch(`/api/stages/${stage}/order`, { method: 'PUT', body: { ids } });
-        onChanged();
-      }),
+    moveHeading: (sec, sub, dir) => {
+      const ids = moveHeading(pages, sec, sub, dir);
+      if (ids) onReorder(ids);
+    },
+    moveEntry: (sec, key, dir) => {
+      const ids = moveEntry(pages, sec, key, dir);
+      if (ids) onReorder(ids);
+    },
     /** Moves a page before/after another (its visible neighbour), keeping every other page's place. */
-    moveNextTo: (page, neighbour, dir) =>
-      run(async () => {
-        const ids = pages.map((p) => p.id).filter((id) => id !== page.id);
-        ids.splice(ids.indexOf(neighbour.id) + (dir === 1 ? 1 : 0), 0, page.id);
-        await apiFetch(`/api/stages/${stage}/order`, { method: 'PUT', body: { ids } });
-        onChanged();
-      }),
+    moveNextTo: (page, neighbour, dir) => {
+      const ids = pages.map((p) => p.id).filter((id) => id !== page.id);
+      ids.splice(ids.indexOf(neighbour.id) + (dir === 1 ? 1 : 0), 0, page.id);
+      onReorder(ids);
+    },
     remove: async (p) => {
       if (!(await appConfirm(`Delete the page “${p.title}” and all its widgets? This can’t be undone.`, { title: 'Delete page', confirmLabel: 'Delete' }))) return;
       run(async () => {

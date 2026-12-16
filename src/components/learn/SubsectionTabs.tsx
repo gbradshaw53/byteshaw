@@ -3,8 +3,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { PageSummary, StageKey } from '../../content/types';
 import { useAdmin } from '../../admin/AdminContext';
-import { appConfirm, appError } from '../ui/siteDialog';
-import { apiFetch } from '../../lib/api';
+import { appConfirm } from '../ui/siteDialog';
 import { movePage } from '../admin/pageOrder';
 
 /** The other pages in the open page's sub-section (in order), or [] when it has none. */
@@ -18,7 +17,7 @@ export function subsectionPages(pages: PageSummary[] | null, slug: string): Page
  * Tabs for the pages of a sub-section (e.g. "Artificial Intelligence": Week 1 | Week 2), shown at the top
  * of each of them; the left navigation lists the sub-section once. Warns before leaving unsaved edits.
  */
-export default function SubsectionTabs({ stage, pages, slug, onReordered }: { stage: StageKey; pages: PageSummary[] | null; slug: string; onReordered?: () => void }) {
+export default function SubsectionTabs({ stage, pages, slug, onReorder }: { stage: StageKey; pages: PageSummary[] | null; slug: string; onReorder?: (ids: string[]) => void }) {
   const { hasUnsavedChanges, adminMode } = useAdmin();
   const navigate = useNavigate();
   const tabs = subsectionPages(pages, slug);
@@ -31,15 +30,9 @@ export default function SubsectionTabs({ stage, pages, slug, onReordered }: { st
   };
   const at = tabs.findIndex((p) => p.slug === slug);
   /** Admins: moves this page one tab left or right. */
-  const move = async (dir: -1 | 1) => {
+  const move = (dir: -1 | 1) => {
     const ids = movePage(pages ?? [], tabs[at].id, dir);
-    if (!ids) return;
-    try {
-      await apiFetch(`/api/stages/${stage}/order`, { method: 'PUT', body: { ids } });
-      onReordered?.();
-    } catch (e) {
-      void appError((e as Error).message);
-    }
+    if (ids) onReorder?.(ids);
   };
   const arrow = 'grid h-8 w-8 min-h-0 place-items-center rounded-full border border-dashed border-amber text-amber-ink hover:bg-amber-soft disabled:opacity-40';
   return (

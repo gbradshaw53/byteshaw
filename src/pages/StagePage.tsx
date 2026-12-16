@@ -3,6 +3,7 @@ import { isStage } from "../content/types";
 import { STAGES } from "../data/stages";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { useStagePages } from "../hooks/usePages";
+import { useOrderSaver } from "../hooks/useOrderSaver";
 import { useAdmin } from "../admin/AdminContext";
 import StagePageManager from "../components/admin/StagePageManager";
 import StorageNotice from "../components/learn/StorageNotice";
@@ -23,6 +24,7 @@ function StageContents({
   const { adminMode } = useAdmin();
   const info = STAGES.find((s) => s.id === stage)!;
   const pages = useStagePages(stage);
+  const reorder = useOrderSaver(stage, pages);
   usePageTitle(`${info.tabLabel} Computer Science`);
 
   return (
@@ -64,6 +66,7 @@ function StageContents({
               stage={stage}
               pages={pages.data}
               onChanged={pages.reload}
+              onReorder={reorder}
             />
           )}
 
