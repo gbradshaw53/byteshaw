@@ -235,12 +235,12 @@ export default function StageSidebar({
             {shown && (
               <ol
                 id={listId}
-                className={`m-0 grid list-none gap-0.5 p-0 ${group.section ? "mb-1 ml-3 border-l border-line pl-1" : ""}`}
+                className={`m-0 grid min-w-0 grid-cols-1 list-none gap-0.5 p-0 ${group.section ? "mb-1 ml-3 border-l border-line pl-1" : ""}`}
               >
                 {groupBySubsection(group.pages).map((sub, si, subs) =>
                   sub.subsection ? (
                     // A sub-section is one entry (its first page); its pages are tabs on the page itself.
-                    <li key={`sub-${sub.subsection}`} className="group flex items-center">
+                    <li key={`sub-${sub.subsection}`} className="group flex min-w-0 items-center">
                       <NavLink
                         to={`/learn/${stage}/${sub.pages[0].slug}`}
                         onClick={guard}
@@ -260,7 +260,7 @@ export default function StageSidebar({
                     </li>
                   ) : (
                     sub.pages.map((p, pi) => (
-                      <li key={p.id} className="group flex items-center">
+                      <li key={p.id} className="group flex min-w-0 items-center">
                         <NavLink
                           to={`/learn/${stage}/${p.slug}`}
                           onClick={guard}
