@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, LayoutGrid } from 'lucide-react';
-import type { CardContainerData } from '../../content/types';
+import type { CardContainerData, CardNumbering } from '../../content/types';
 import { Markdown } from '../../lib/markdown';
-import { ItemList, TextInput, newId } from '../shared/fields';
+import { ItemList, Select, TextInput, newId } from '../shared/fields';
 import type { WidgetDefinition, WidgetEditorProps, WidgetViewProps } from '../types';
 
 const EMPTY: CardContainerData = { units: [], cards: [] };
 const SAFE = /^(https?:\/\/|\/)/i;
+const NUMBERING: Record<CardNumbering, string> = { lesson: 'Lesson', part: 'Part', step: 'Step', activity: 'Activity', week: 'Week' };
 const TONES = ['border-t-teal', 'border-t-amber', 'border-t-coral', 'border-t-sky-600', 'border-t-violet-600'];
 
 /** Numbered lesson cards grouped into units, each opening a page (V7's card container). */
@@ -17,6 +18,7 @@ function View({ block }: WidgetViewProps) {
     ? [...data.units.map((u) => ({ name: u.name, cards: cards.filter((c) => c.unitId === u.id) })), { name: 'More', cards: cards.filter((c) => !data.units.some((u) => u.id === c.unitId)) }]
     : [{ name: '', cards }];
   let n = 0;
+  const label = data.numbering ? NUMBERING[data.numbering] : '';
 
   return (
     <div>
@@ -32,7 +34,7 @@ function View({ block }: WidgetViewProps) {
                 <>
                   <span className="flex items-start gap-3">
                     <span className="min-w-0 flex-1">
-                      <small className="font-extrabold text-teal">Lesson {n}</small>
+                      {label && <small className="font-extrabold text-teal">{label} {n}</small>}
                       <b className="mt-1 block leading-snug">{c.title}</b>
                     </span>
                     {c.picture && <img src={c.picture} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-xl border border-line object-cover" onError={(e) => e.currentTarget.remove()} />}
@@ -63,6 +65,12 @@ function Editor({ block, onChange }: WidgetEditorProps) {
     <>
       <TextInput label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
       <TextInput label="Intro text (optional)" value={block.content} onChange={(content) => onChange({ ...block, content })} />
+      <Select
+        label="Label over each card"
+        value={data.numbering ?? ''}
+        options={[{ value: '', label: 'None' }, ...Object.entries(NUMBERING).map(([value, name]) => ({ value, label: `${name} 1, ${name} 2…` }))]}
+        onChange={(v) => set({ numbering: (v || undefined) as CardNumbering | undefined })}
+      />
       <h4 className="m-0">Units</h4>
       <ItemList
         items={data.units}

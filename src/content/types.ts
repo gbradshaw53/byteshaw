@@ -188,7 +188,11 @@ export interface ResourceItem {
 export interface CardContainerData {
   units: { id: string; name: string }[];
   cards: { id: string; title: string; summary?: string; href: string; unitId?: string; /** Small picture (a /thumbs/ address). */ picture?: string }[];
+  /** A numbered label over each card ("Lesson 1", "Part 1"…); missing = no label. */
+  numbering?: CardNumbering;
 }
+
+export type CardNumbering = 'lesson' | 'part' | 'step' | 'activity' | 'week';
 
 /** A file of an HTML widget kept in file storage (V7's htmlImages entries). */
 export interface HtmlAsset {
