@@ -59,6 +59,23 @@ function inspectionEvidenceHtml(unit: SowExportContext['unitsToExport'][number])
   `;
 }
 
+/** One full-width overview box (heading bar + text), as a table so OneNote keeps it. */
+function overviewBox(title: string, text: string, border: string, bg: string, header: string): string {
+  return `
+        <table style="width: 100%; border-collapse: collapse; margin: 0 0 16px 0; border: 1px solid ${border}; background-color: ${bg}; border-radius: 8px; overflow: hidden;" cellpadding="0" cellspacing="0" border="0">
+          <tr style="background-color: ${header};">
+            <td style="padding: 8px 14px; color: #ffffff; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">
+              ${title}
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 12px 16px; font-size: 12px; color: #334155; line-height: 1.6;">
+              ${parseMarkdownToHtml(text)}
+            </td>
+          </tr>
+        </table>`;
+}
+
 /** OneNote / HTML Generator (Clean, spacious, HTML table layout for web and OneNote paste) */
 export function generateOneNoteHtml(ctx: SowExportContext): string {
   const { theme, block, unitsToExport, includeOverview, includeActivities, includeResources, includeAssessment, allBlocks, includeInspectionEvidence } = ctx;
@@ -94,60 +111,14 @@ export function generateOneNoteHtml(ctx: SowExportContext): string {
 
     if (includeOverview) {
       html += `
-        <!-- Unit Topic Overview 2-Column Table -->
-        <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px;" cellpadding="0" cellspacing="0" border="0">
-          <tr>
-            <!-- Summary of Topic (Left Column) -->
-            <td style="width: 56%; vertical-align: top; padding-right: 12px;">
-              <table style="width: 100%; border-collapse: collapse; border: 1px solid ${theme.cardBorderSummary}; background-color: ${theme.cardBgSummary}; border-radius: 8px; overflow: hidden;" cellpadding="0" cellspacing="0" border="0">
-                <tr style="background-color: ${theme.cardHeaderSummary};">
-                  <td style="padding: 8px 14px; color: #ffffff; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">
-                    Summary of Topic
-                  </td>
-                </tr>
-                <tr>
-                  <td style="padding: 16px; font-size: 12px; color: #334155; line-height: 1.65;">
-                    ${parseMarkdownToHtml(summaryText)}
-                  </td>
-                </tr>
-              </table>
-            </td>
-
-            <!-- Prior Knowledge & Core Vocabulary Stacked (Right Column) -->
-            <td style="width: 44%; vertical-align: top; padding-left: 12px;">
-              <!-- Prior Knowledge Required Box -->
-              <table style="width: 100%; border-collapse: collapse; border: 1px solid ${theme.cardBorderPrior}; background-color: ${theme.cardBgPrior}; border-radius: 8px; overflow: hidden; margin-bottom: 12px;" cellpadding="0" cellspacing="0" border="0">
-                <tr style="background-color: ${theme.cardHeaderPrior};">
-                  <td style="padding: 7px 12px; color: #ffffff; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">
-                    Prior Knowledge Required
-                  </td>
-                </tr>
-                <tr>
-                  <td style="padding: 12px 14px; font-size: 12px; color: #334155; line-height: 1.6;">
-                    ${parseMarkdownToHtml(priorText)}
-                  </td>
-                </tr>
-              </table>
-
-              <!-- Core Vocabulary Box -->
-              <table style="width: 100%; border-collapse: collapse; border: 1px solid ${theme.cardBorderVocab}; background-color: ${theme.cardBgVocab}; border-radius: 8px; overflow: hidden;" cellpadding="0" cellspacing="0" border="0">
-                <tr style="background-color: ${theme.cardHeaderVocab};">
-                  <td style="padding: 7px 12px; color: #ffffff; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">
-                    Core Vocabulary
-                  </td>
-                </tr>
-                <tr>
-                  <td style="padding: 12px 14px; font-size: 12px; color: #334155; line-height: 1.6;">
-                    ${parseMarkdownToHtml(vocabText)}
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-        </table>
+        <!-- Unit Topic Overview: Summary, Prior Knowledge and Core Vocabulary one under another, full width.
+             (ByteShaw: side by side, a long vocabulary list left a big empty gap under the summary in OneNote.) -->
+        ${overviewBox('Summary of Topic', summaryText, theme.cardBorderSummary, theme.cardBgSummary, theme.cardHeaderSummary)}
+        ${overviewBox('Prior Knowledge Required', priorText, theme.cardBorderPrior, theme.cardBgPrior, theme.cardHeaderPrior)}
+        ${overviewBox('Core Vocabulary', vocabText, theme.cardBorderVocab, theme.cardBgVocab, theme.cardHeaderVocab)}
         ${unit.skills && unit.skills.length > 0 ? `
         <!-- Skills Covered (Whole Unit) -->
-        <table style="width: 100%; border-collapse: collapse; margin: -12px 0 24px 0; border: 1px solid ${theme.cardBorderVocab}; background-color: ${theme.cardBgVocab}; border-radius: 8px; overflow: hidden;" cellpadding="0" cellspacing="0" border="0">
+        <table style="width: 100%; border-collapse: collapse; margin: 0 0 16px 0; border: 1px solid ${theme.cardBorderVocab}; background-color: ${theme.cardBgVocab}; border-radius: 8px; overflow: hidden;" cellpadding="0" cellspacing="0" border="0">
           <tr style="background-color: ${theme.cardHeaderVocab};">
             <td style="padding: 8px 14px; color: #ffffff; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">
               Skills Covered
@@ -162,7 +133,7 @@ export function generateOneNoteHtml(ctx: SowExportContext): string {
         ` : ''}
         ${unit.themeTags && unit.themeTags.length > 0 ? `
         <!-- School Theme (Whole Unit) Two-Row Table -->
-        <table style="width: 100%; border-collapse: collapse; margin: -12px 0 24px 0; border: 1px solid #fde047; background-color: #fefce8; border-radius: 8px; overflow: hidden;" cellpadding="0" cellspacing="0" border="0">
+        <table style="width: 100%; border-collapse: collapse; margin: 0 0 16px 0; border: 1px solid #fde047; background-color: #fefce8; border-radius: 8px; overflow: hidden;" cellpadding="0" cellspacing="0" border="0">
           <tr style="background-color: #fef08a;">
             <td colspan="${unit.themeTags.length}" style="padding: 8px 14px; color: #713f12; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">
               ✨ School Theme Mapping (Whole Unit)
