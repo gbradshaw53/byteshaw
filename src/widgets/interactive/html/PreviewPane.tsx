@@ -47,7 +47,7 @@ export default function PreviewPane(p: Props) {
         <iframe
           ref={p.iframeRef}
           key={p.version}
-          title={`${p.title || 'HTML activity'} – live preview`}
+          title={`${p.title || 'HTML page'} – live preview`}
           sandbox={HTML_SANDBOX}
           allow={HTML_ALLOW}
           srcDoc={p.srcDoc}

@@ -19,7 +19,7 @@ const CATEGORY_COLOUR: Record<WidgetCategory, string> = {
   'Teacher planning': 'bg-teal-dark',
 };
 
-/** HTML activities say what kind of activity they are from their title (V7 had a card type for this). */
+/** HTML pages say what kind of activity they are from their title (V7 had a card type for this). */
 const HTML_KINDS: [RegExp, string, LucideIcon][] = [
   [/starter|do now/i, 'Starter', Flag],
   [/plenary|review|recap/i, 'Plenary', RotateCcw],

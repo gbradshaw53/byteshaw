@@ -195,7 +195,7 @@ export interface HtmlAsset {
   contentType?: string;
 }
 
-/** One tab of a tabbed HTML lesson: an HTML activity of its own (same fields as the HTML widget). */
+/** One tab of a "Tabbed HTML pages" widget: an HTML page of its own (same fields as the HTML widget). */
 export interface TabbedHtmlTab {
   id: string;
   label: string;
@@ -239,7 +239,7 @@ export interface CurriculumBlock extends V7WidgetFields {
   gcsePythonData?: { milestones?: unknown[]; timePlan?: unknown[] };
   /** Flowchart designers (V7's `data`): the starting diagram pupils see. */
   data?: FlowchartData;
-  /** Tabbed HTML lesson (V7's tabbed_html): its tabs. */
+  /** Tabbed HTML pages (V7's tabbed_html): its tabs. */
   tabbedHtmlTabs?: TabbedHtmlTab[];
   /** Short description on the widget's icon tile (V7's cardDescription). */
   cardDescription?: string;

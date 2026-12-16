@@ -33,13 +33,13 @@ const STARTER_JS = `document.getElementById('go').addEventListener('click', () =
 `;
 
 /**
- * HTML activity (CompshawV7's HTML App widget): a page with its own CSS,
+ * HTML page (CompshawV7's HTML App widget): a page with its own CSS,
  * JavaScript and pictures, edited in a code editor with a live preview.
  */
 export const htmlWidget: WidgetDefinition = {
   type: 'html',
-  label: 'HTML activity',
-  description: 'Your own HTML, CSS and JavaScript, with a code editor and live preview.',
+  label: 'HTML page',
+  description: 'Upload or paste an HTML file (slides, tick sheets, worksheets, interactive activities), with a code editor and live preview.',
   category: 'Interactive',
   icon: FileCode2,
   create: () => ({

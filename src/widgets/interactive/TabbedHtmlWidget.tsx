@@ -8,8 +8,8 @@ import HtmlEditor from './html/HtmlEditor';
 import { appConfirm } from '../../components/ui/siteDialog';
 
 /**
- * Tabbed HTML lesson (CompshawV7's tabbed_html): several HTML activities in
- * tabs. Each tab is an HTML activity of its own, shown and edited with the
+ * Tabbed HTML pages (CompshawV7's tabbed_html): several HTML pages in
+ * tabs. Each tab is an HTML page of its own, shown and edited with the
  * HTML widget's viewer and editor; its files live in its own upload folder.
  */
 
@@ -127,8 +127,8 @@ function TabbedHtmlEditor({ block, onChange }: WidgetEditorProps) {
 
 export const tabbedHtmlWidget: WidgetDefinition = {
   type: 'tabbed_html',
-  label: 'Tabbed HTML lesson',
-  description: 'Several HTML activities in tabs (slides, activities, worksheets).',
+  label: 'Tabbed HTML pages',
+  description: 'Several HTML pages in tabs (slides, tick sheets, worksheets, activities).',
   category: 'Interactive',
   icon: Layers,
   create: () => ({ title: '', content: '', tabbedHtmlTabs: [{ id: 'tab-1', label: 'Tab 1', htmlAppData: { html: EMPTY_TAB_HTML, height: 640 } }] }),

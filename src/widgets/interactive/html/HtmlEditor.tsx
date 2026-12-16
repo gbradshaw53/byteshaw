@@ -216,7 +216,7 @@ export default function HtmlEditor({ block, onChange }: WidgetEditorProps) {
   const panel = (
     <div className="@container grid min-w-0 gap-4" onBlur={flush}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-bold tracking-wider text-teal uppercase">HTML activity editor</span>
+        <span className="text-xs font-bold tracking-wider text-teal uppercase">HTML page editor</span>
         <EditorToolbar
           showPreview={showPreview}
           onTogglePreview={() => setShowPreview((v) => !v)}
@@ -325,7 +325,7 @@ export default function HtmlEditor({ block, onChange }: WidgetEditorProps) {
 
   if (!expanded) return panel;
   return createPortal(
-    <div className="fixed inset-0 z-[100] overflow-auto bg-page p-4 sm:p-6" role="dialog" aria-modal="true" aria-label="HTML activity editor (full window)">
+    <div className="fixed inset-0 z-[100] overflow-auto bg-page p-4 sm:p-6" role="dialog" aria-modal="true" aria-label="HTML page editor (full window)">
       {panel}
     </div>,
     document.body,

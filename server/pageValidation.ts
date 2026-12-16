@@ -66,7 +66,7 @@ function cleanAssets(value: unknown, widget: number): CurriculumBlock['htmlImage
   return out.length ? out : undefined;
 }
 
-/** Tabbed HTML lesson tabs: each an HTML activity, checked like an HTML widget. */
+/** Tabbed HTML pages tabs: each an HTML page, checked like an HTML widget. */
 function cleanTabs(value: unknown, widget: number): CurriculumBlock['tabbedHtmlTabs'] {
   if (value === undefined || value === null) return [];
   if (!Array.isArray(value) || value.length > 30) throw new ValidationError(`Widget ${widget} has an invalid list of tabs.`);
