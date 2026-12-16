@@ -7,7 +7,7 @@ import { inputClass } from '../../widgets/shared/fields';
 import { appChoose, appConfirm, appError, appPrompt } from '../ui/siteDialog';
 import { moveToHeading } from './moveToHeading';
 import StageSectionGroup, { type SectionActions } from './StageSectionGroup';
-import { placePage, useStageSections } from './useStageSections';
+import { moveHeading, placePage, useStageSections } from './useStageSections';
 
 interface Props {
   stage: StageKey;
@@ -153,6 +153,13 @@ export default function StagePageManager({ stage, pages, onChanged }: Props) {
         openSection(moved.section);
         onChanged();
       }),
+    moveHeading: (sec, sub, dir) =>
+      run(async () => {
+        const ids = moveHeading(pages, sec, sub, dir);
+        if (!ids) return;
+        await apiFetch(`/api/stages/${stage}/order`, { method: 'PUT', body: { ids } });
+        onChanged();
+      }),
     /** Moves a page before/after another (its visible neighbour), keeping every other page's place. */
     moveNextTo: (page, neighbour, dir) =>
       run(async () => {
@@ -208,7 +215,8 @@ export default function StagePageManager({ stage, pages, onChanged }: Props) {
       )}
 
       <div className="grid gap-2">
-        {groups.map((g) => {
+        {groups.map((g, _i, all) => {
+          const withPages = all.filter((x) => x.pages.length).map((x) => x.section);
           const key = g.section || '-';
           if (q && !g.pages.some((p) => p.title.toLowerCase().includes(q))) return null;
           return (
@@ -222,6 +230,7 @@ export default function StagePageManager({ stage, pages, onChanged }: Props) {
               onToggleLessons={() => setShowLessons((s) => toggle(s, key))}
               query={q}
               act={act}
+              place={{ index: withPages.indexOf(g.section), count: withPages.length }}
             />
           );
         })}

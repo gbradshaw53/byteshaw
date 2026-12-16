@@ -109,20 +109,4 @@ export function useStageSections(stage: StageKey, pages: PageSummary[]) {
   return { groups, sections, subsectionsOf, api };
 }
 
-/**
- * The stage's page order with `pageId` placed at the end of its section and
- * sub-section (pages with no sub-section go before the section's sub-sections),
- * so headings stay together. `pageId` may be a new page not in `pages` yet.
- */
-export function placePage(pages: PageSummary[], pageId: string, section: string, subsection: string): string[] {
-  const others = pages.filter((x) => x.id !== pageId);
-  const ids = others.map((x) => x.id);
-  const inSection = others.filter((x) => (x.section || '') === section);
-  const sameSub = inSection.filter((x) => (x.subsection || '') === subsection);
-  let at = ids.length;
-  if (sameSub.length) at = ids.indexOf(sameSub[sameSub.length - 1].id) + 1;
-  else if (inSection.length && !subsection) at = ids.indexOf(inSection[0].id);
-  else if (inSection.length) at = ids.indexOf(inSection[inSection.length - 1].id) + 1;
-  ids.splice(at, 0, pageId);
-  return ids;
-}
+export { moveHeading, placePage } from './pageOrder';
