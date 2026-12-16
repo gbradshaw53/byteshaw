@@ -19,7 +19,10 @@ function skillChipsHtml(skills: string[] | undefined, bg: string, color: string,
   // into one unreadable word (e.g. "SkillsAcademic Goal SettingSelf
   // Assessment..."). A real space character survives regardless of
   // what happens to the styling.
-  return `<div style="margin-top: ${marginTop};">${labelHtml}${skills.map((s) => `<span style="display: inline-block; background-color: ${bg}; color: ${color}; border-radius: 5px; padding: 2px 7px; font-size: 10px; font-weight: 700; margin: 2px 4px 0 0;">${escapeHtml(s)}</span>`).join(' ')}</div>`;
+  // ByteShaw: OneNote collapses even that space between highlighted spans, so the skills are
+  // separated by a visible " · " (non-breaking spaces around it survive) outside the highlight.
+  const sep = `<span style="color: ${color}; font-weight: 700;">&nbsp;&middot;&nbsp;</span>`;
+  return `<div style="margin-top: ${marginTop};">${labelHtml}${label ? '&nbsp;' : ''}${skills.map((s) => `<span style="display: inline-block; background-color: ${bg}; color: ${color}; border-radius: 5px; padding: 2px 7px; font-size: 10px; font-weight: 700; margin: 2px 0 0 0;">${escapeHtml(s)}</span>`).join(sep)}</div>`;
 }
 
 // Opt-in "Inspection Evidence" block: Sequencing Rationale, Named-Group
