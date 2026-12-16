@@ -8,6 +8,7 @@ import { usePage, useStagePages } from '../hooks/usePages';
 import { usePageDraft } from '../hooks/usePageDraft';
 import { ReaderPreview, useAdmin } from '../admin/AdminContext';
 import StageSidebar from '../components/learn/StageSidebar';
+import SubsectionTabs, { subsectionPages } from '../components/learn/SubsectionTabs';
 import StorageNotice from '../components/learn/StorageNotice';
 import { BlockEditor, BlockView } from '../components/learn/BlockList';
 import PageEditorBar from '../components/admin/PageEditorBar';
@@ -57,6 +58,7 @@ function Lesson({ stage, slug }: { stage: Parameters<typeof usePage>[0]; slug: s
         <article className="order-1 min-w-0 lg:order-2">
           <nav aria-label="Breadcrumb" className="mb-3 text-sm text-muted">
             <Link to={`/learn/${stage}`} className="hover:text-ink">{info.tabLabel}</Link>
+            {shown && subsectionPages(list.data, slug)[0]?.subsection && <> › {subsectionPages(list.data, slug)[0].subsection}</>}
             {shown && <> › <span className="text-ink">{shown.title}</span></>}
           </nav>
 
@@ -77,6 +79,7 @@ function Lesson({ stage, slug }: { stage: Parameters<typeof usePage>[0]; slug: s
                   </button>
                 </div>
               )}
+              <SubsectionTabs stage={stage} pages={list.data} slug={slug} />
               <header className="mb-7">
                 <h1 className="mt-0 mb-2 text-[clamp(30px,4vw,44px)] leading-[1.05] tracking-tight">{shown.title || 'Untitled page'}</h1>
                 {shown.summary && <p className="m-0 text-lg text-muted">{shown.summary}</p>}

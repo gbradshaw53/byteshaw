@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate, useParams } from "react-router-dom";
 import { ChevronDown, ListPlus, Plus } from "lucide-react";
 import {
   groupBySection,
+  groupBySubsection,
   type PageSummary,
   type StageKey,
 } from "../../content/types";
@@ -210,22 +211,40 @@ export default function StageSidebar({
                 id={listId}
                 className={`m-0 grid list-none gap-0.5 p-0 ${group.section ? "mb-1 ml-3 border-l border-line pl-1" : ""}`}
               >
-                {group.pages.map((p, i) => (
-                  <li key={p.id}>
-                    {p.subsection && p.subsection !== group.pages[i - 1]?.subsection && (
-                      <SubHeading name={p.subsection} onAdd={adminMode ? () => newPage(group.section, p.subsection) : undefined} />
-                    )}
-                    <NavLink
-                      to={`/learn/${stage}/${p.slug}`}
-                      onClick={guard}
-                      className={({ isActive }) =>
-                        `flex gap-2 rounded-lg px-3 py-1.5 text-[14px] ${isActive ? "bg-teal font-bold text-white" : "hover:bg-surface"}`
-                      }
-                    >
-                      {p.title}
-                    </NavLink>
-                  </li>
-                ))}
+                {groupBySubsection(group.pages).map((sub) =>
+                  sub.subsection ? (
+                    // A sub-section is one entry (its first page); its pages are tabs on the page itself.
+                    <li key={`sub-${sub.subsection}`} className="flex items-center">
+                      <NavLink
+                        to={`/learn/${stage}/${sub.pages[0].slug}`}
+                        onClick={guard}
+                        className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg px-3 py-1.5 text-[14px] ${sub.pages.some((p) => p.slug === slug) ? "bg-teal font-bold text-white" : "hover:bg-surface"}`}
+                      >
+                        <span className="min-w-0 flex-1 truncate">{sub.subsection}</span>
+                        {sub.pages.length > 1 && <span className="shrink-0 text-xs font-semibold opacity-75">{sub.pages.length}</span>}
+                      </NavLink>
+                      {adminMode && (
+                        <button type="button" onClick={() => newPage(group.section, sub.subsection)} title={`New page in ${sub.subsection}`} aria-label={`New page in ${sub.subsection}`} className="grid h-6 min-h-0 w-6 shrink-0 place-items-center rounded-md text-teal hover:bg-surface">
+                          <Plus size={14} />
+                        </button>
+                      )}
+                    </li>
+                  ) : (
+                    sub.pages.map((p) => (
+                      <li key={p.id}>
+                        <NavLink
+                          to={`/learn/${stage}/${p.slug}`}
+                          onClick={guard}
+                          className={({ isActive }) =>
+                            `flex gap-2 rounded-lg px-3 py-1.5 text-[14px] ${isActive ? "bg-teal font-bold text-white" : "hover:bg-surface"}`
+                          }
+                        >
+                          {p.title}
+                        </NavLink>
+                      </li>
+                    ))
+                  ),
+                )}
                 {adminMode &&
                   emptySubs(group.section).map((x) => (
                     <li key={`empty-${x.name}`}>
