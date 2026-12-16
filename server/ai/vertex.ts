@@ -29,6 +29,9 @@ async function token(): Promise<string> {
   return t;
 }
 
+/** Added to every request: ByteShaw is a UK site, so answers use UK spelling. */
+const UK_ENGLISH = '\n\nWrite in British English with UK spelling throughout (e.g. organising, colour, analyse, behaviour, programme for a scheme or plan, centre, modelling, visualisation), never American spelling.';
+
 /** Asks Gemini for a JSON answer; throws on failure or after `timeoutMs`, so callers can fall back. */
 export async function generateJson<T = unknown>(systemInstruction: string, userMessage: string, timeoutMs = 15000): Promise<T> {
   const url = `https://${LOCATION}-aiplatform.googleapis.com/v1/projects/${project()}/locations/${LOCATION}/publishers/google/models/${MODEL}:generateContent`;
@@ -36,7 +39,7 @@ export async function generateJson<T = unknown>(systemInstruction: string, userM
     method: 'POST',
     headers: { Authorization: `Bearer ${await token()}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: systemInstruction }] },
+      systemInstruction: { parts: [{ text: systemInstruction + UK_ENGLISH }] },
       contents: [{ role: 'user', parts: [{ text: userMessage }] }],
       generationConfig: { responseMimeType: 'application/json', temperature: 0.4 },
     }),
