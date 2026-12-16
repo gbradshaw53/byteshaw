@@ -290,26 +290,35 @@ export interface PageSummary {
 
 /** A section's pages under their sub-section headings (pages with none are a group with subsection ''), keeping page order. */
 export function groupBySubsection<T extends { subsection?: string }>(pages: T[]): { subsection: string; pages: T[] }[] {
+  // One group per name, where its first page is (pages saved apart still show under one heading).
   const groups: { subsection: string; pages: T[] }[] = [];
   for (const p of pages) {
     const subsection = p.subsection || '';
-    const last = groups[groups.length - 1];
-    if (last && last.subsection === subsection) last.pages.push(p);
+    const group = groups.find((g) => g.subsection === subsection);
+    if (group) group.pages.push(p);
     else groups.push({ subsection, pages: [p] });
   }
   return groups;
 }
 
-/** Pages listed under their section headings, keeping page order. */
+/** Pages listed under their section headings, keeping page order; one heading per section, where its first page is. */
 export function groupBySection<T extends { section?: string }>(pages: T[]): { section: string; pages: T[] }[] {
   const groups: { section: string; pages: T[] }[] = [];
   for (const p of pages) {
     const section = p.section || '';
-    const last = groups[groups.length - 1];
-    if (last && last.section === section) last.pages.push(p);
+    const group = groups.find((g) => g.section === section);
+    if (group) group.pages.push(p);
     else groups.push({ section, pages: [p] });
   }
   return groups;
+}
+
+/**
+ * Pages in an order that keeps each section's pages together (and each sub-section's inside it), each
+ * heading where its first page is: what the stage page, sidebar and page manager show.
+ */
+export function keepHeadingsTogether<T extends { section?: string; subsection?: string }>(pages: T[]): T[] {
+  return groupBySection(pages).flatMap((g) => groupBySubsection(g.pages).flatMap((sub) => sub.pages));
 }
 
 export interface Page extends PageSummary {

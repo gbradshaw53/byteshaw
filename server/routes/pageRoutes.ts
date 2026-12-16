@@ -10,7 +10,7 @@ import { cleanAudience, cleanBlocks, cleanSection, cleanSummary, cleanTitle, slu
 import { audienceFilter } from '../tenant';
 import { headingAudience } from './sectionRoutes';
 import { loadBlocks, PageTooBigError, pruneParts, storeBlocks, type StoredBlock } from '../pageBlocks';
-import { isStage, type CurriculumBlock, type Page, type PageSummary } from '../../src/content/types';
+import { isStage, type CurriculumBlock, type Page, type PageSummary, keepHeadingsTogether } from '../../src/content/types';
 
 /**
  * Pages live in the Firestore collection `pages` (ByteShaw's own database):
@@ -66,7 +66,7 @@ pageRouter.get('/pages', wrap(async (req, res) => {
   const stage = req.query.stage;
   if (!isStage(stage)) return res.status(400).json({ error: 'Unknown stage.' });
   const snap = await col.where('stage', '==', stage).select('stage', 'slug', 'title', 'summary', 'section', 'subsection', 'unlisted', 'audience', 'card', 'order', 'updatedAt').get();
-  let list = snap.docs.map((d) => toSummary(d.id, d.data())).sort((a, b) => a.order - b.order);
+  let list = keepHeadingsTogether(snap.docs.map((d) => toSummary(d.id, d.data())).sort((a, b) => a.order - b.order));
   const canSee = await audienceFilter(req);
   list = list.filter((p) => canSee(p.audience));
   res.json(list);
@@ -185,10 +185,10 @@ pageRouter.put('/stages/:stage/order', requireAdmin, wrap(async (req, res) => {
   }
   const db = getDb()!;
   const batch = db.batch();
-  const snaps = await Promise.all((ids as string[]).map((id) => col.doc(id).get()));
-  snaps.forEach((snap, order) => {
-    if (snap.exists && snap.get('stage') === stage) batch.update(snap.ref, { order });
-  });
+  const snaps = (await Promise.all((ids as string[]).map((id) => col.doc(id).get()))).filter((snap) => snap.exists && snap.get('stage') === stage);
+  // Each section's pages stay together (and each sub-section's inside it), whatever order was sent.
+  const ordered = keepHeadingsTogether(snaps.map((snap) => ({ snap, section: snap.get('section') || '', subsection: snap.get('subsection') || '' })));
+  ordered.forEach(({ snap }, order) => batch.update(snap.ref, { order }));
   await batch.commit();
   res.json({ ok: true });
 }));
